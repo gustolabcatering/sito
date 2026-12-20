@@ -1,28 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Blocchi from '../components/Blocchi.astro';
+import { GALLERY } from '../data/gallery.js';
 import Icona from '../components/Icona.astro';
 import { u, img, foto, CONTATTI } from '../lib/site.js';
-const foto_ = [
-  { src: img('hero.webp'), t: 'Buffet con bottoncini, tramezzini e dolci', c: 'buffet', big: true },
-  { src: img('tavolata.webp'), t: 'Tavolata per un evento', c: 'buffet' },
-  { src: foto('rustici-mix-2'), t: 'Rustici mix', c: 'salato' },
-  { src: foto('pizzette-miste-di-pasta-di-pizza-2'), t: 'Pizzette miste di pasta di pizza', c: 'salato' },
-  { src: foto('lasagna-bianca-2'), t: 'Lasagna bianca', c: 'primi' },
-  { src: foto('polpette-al-sugo-2'), t: 'Polpette al sugo', c: 'primi' },
-  { src: foto('verdure-grigliate-2'), t: 'Verdure grigliate', c: 'primi' },
-  { src: foto('ciambelline-bombette-2'), t: 'Ciambelline e bombette fritte', c: 'dolci', big: true },
-  { src: foto('plumcake-ciambellone-2'), t: 'Plumcake e ciambellone', c: 'dolci' },
-  { src: foto('tramezzini-mignon'), t: 'Tramezzini mignon', c: 'salato' },
-  { src: foto('vol-au-vent-mix'), t: 'Vol-au-vent mix', c: 'salato' },
-  { src: foto('torta'), t: 'Torta', c: 'dolci' },
-  { src: foto('biscotti'), t: 'Biscotti', c: 'dolci' },
-  { src: foto('millefoglie'), t: 'Millefoglie', c: 'dolci' },
-  { src: foto('tiramisu'), t: 'Tiramisù', c: 'dolci' },
-  { src: foto('cheesecake'), t: 'Cheesecake', c: 'dolci' },
-  { src: foto('mini-suppli'), t: 'Mini supplì', c: 'salato' },
-  { src: foto('nobile'), t: 'Bottoncino gourmet Nobile', c: 'salato' },
-];
+const foto_ = GALLERY;
 const filtri = [['tutte', 'Tutte'], ['buffet', 'Buffet ed eventi'], ['salato', 'Salato'], ['primi', 'Primi e secondi'], ['dolci', 'Dolci']];
 ---
 <Base title="Gallery" description="Foto dei buffet e delle specialità homemade di GustoLab Catering: salato, primi, secondi e dolci preparati in casa." current="gallery">

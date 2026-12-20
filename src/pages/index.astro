@@ -4,6 +4,7 @@ import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
 import Icona from '../components/Icona.astro';
 import MenuPeriodo from '../components/MenuPeriodo.astro';
+import { GALLERY } from '../data/gallery.js';
 import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
 
 const punti = [
@@ -123,6 +124,24 @@ const insta = [
     </div>
   </section>
 
+  <section class="wrap section" aria-labelledby="t-gallery">
+    <h2 class="section-title" id="t-gallery">Dalla nostra cucina <a href={u('/gallery/')}>Vedi tutta la gallery</a></h2>
+    <div class="carosello">
+      <ul class="car-track" tabindex="0" aria-label="Foto dei nostri buffet e delle specialità">
+        {GALLERY.filter((f) => f.home).map((f) => (
+          <li>
+            <a href={u('/gallery/')}>
+              <img src={f.src} alt={f.t} loading="lazy" width="480" height="360" />
+              <span>{f.t}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button type="button" class="car-nav prev" aria-label="Foto precedenti" disabled>‹</button>
+      <button type="button" class="car-nav next" aria-label="Foto successive">›</button>
+    </div>
+  </section>
+
   <Recensioni />
 
   <section class="wrap section">
@@ -166,6 +185,21 @@ const insta = [
   .passi li { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
   .passi .n { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
   .passi h3 { font-size: 28px; }
+  .carosello { position: relative; }
+  .car-track { list-style: none; padding: 0 0 6px; margin: 0; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .car-track::-webkit-scrollbar { display: none; }
+  .car-track li { flex: 0 0 calc((100% - 3 * 14px) / 3.4); scroll-snap-align: start; }
+  .car-track a { position: relative; display: block; border-radius: var(--radius-md); overflow: hidden; text-decoration: none; }
+  .car-track img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.3s ease; }
+  .car-track a:hover img { transform: scale(1.03); }
+  .car-track span { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 255, 255, 0.92); color: var(--ink); font-size: 13px; border-radius: var(--radius-pill); padding: 2px 10px; }
+  .car-nav { position: absolute; top: calc(50% - 24px); width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-card); color: var(--brand-strong); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-float); }
+  .car-nav:disabled { opacity: 0; pointer-events: none; }
+  .car-nav.prev { left: -18px; } .car-nav.next { right: -18px; }
+  @media (max-width: 719px) {
+    .car-track li { flex-basis: 78%; }
+    .car-nav { display: none; }
+  }
   .famiglia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   .famiglia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
   .famiglia h2 { font-size: 44px; color: var(--brand-strong); margin-bottom: 12px; }
@@ -192,3 +226,21 @@ const insta = [
     .insta-btn { display: none; }
   }
 </style>
+
+<script>
+  // Carosello "Dalla nostra cucina": frecce su desktop, scorrimento col dito su mobile. Niente autoplay.
+  document.querySelectorAll<HTMLElement>('.carosello').forEach((c) => {
+    const track = c.querySelector<HTMLElement>('.car-track')!;
+    const prev = c.querySelector<HTMLButtonElement>('.prev')!;
+    const next = c.querySelector<HTMLButtonElement>('.next')!;
+    const passo = () => (track.querySelector('li')?.getBoundingClientRect().width ?? 300) + 14;
+    const stato = () => {
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -passo() }));
+    next.addEventListener('click', () => track.scrollBy({ left: passo() }));
+    track.addEventListener('scroll', stato, { passive: true });
+    stato();
+  });
+</script>
