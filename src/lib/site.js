@@ -128,3 +128,29 @@ export function prezzoMinimo(cat) {
 }
 
 export const MENU = catalogo.menu;
+
+// ---- Carrello unico (stesso formato del preventivo) -----------------------
+// Il preventivo salva il carrello in localStorage "gl-prev" con i prodotti indicati per posizione
+// nel suo catalogo. Qui si ricostruisce lo stesso ordine: per ogni categoria del catalogo, nel
+// Salato prima i bottoncini (classici e poi gourmet), poi i gruppi. Se il preventivo cambia
+// l'ordine, va aggiornato anche qui (scripts/sync-dati.mjs lo controlla a ogni pubblicazione).
+export const CARRELLO = (() => {
+  const p = [];
+  for (const c of catalogo.cat) {
+    if (c.c === 'Salato') {
+      p.push({ n: 'Bottoncini classici', p: 1, u: 'pz', step: 1 });
+      for (const [g] of catalogo.gourmet.gusti) p.push({ n: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1 });
+    }
+    for (const g of c.groups) for (const i of g.items) p.push({ n: i.n, p: i.p, u: i.u, step: i.step ?? 1 });
+  }
+  const m = catalogo.menu.flatMap((g) => g.menu.map((x) => ({
+    id: x.id, n: g.menu.length > 1 ? `${g.gruppo} ${x.nome}` : g.gruppo, p: x.prezzo, tipo: x.tipo,
+  })));
+  return { p: p.map((x, id) => ({ id, ...x })), m };
+})();
+const ID_PER_NOME = Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id]));
+/** Posizione del prodotto nel carrello del preventivo, dal nome (o chiave per i bottoncini). */
+export function idCarrello(nome) {
+  if (!(nome in ID_PER_NOME)) throw new Error(`Carrello: prodotto "${nome}" non trovato`);
+  return ID_PER_NOME[nome];
+}

@@ -1,0 +1,29 @@
+---
+// Pannello "Il tuo preventivo" a lato dei prodotti (desktop). Il contenuto lo disegna Carrello.astro.
+import { u } from '../lib/site.js';
+---
+<aside class="pannello card" data-carrello aria-label="Il tuo preventivo">
+  <h2>Il tuo preventivo</h2>
+  <ul class="righe"><li class="vuoto">Non hai ancora aggiunto nulla.</li></ul>
+  <div class="piede">
+    <p class="tot"><span>Totale indicativo</span><strong class="totale">0,00 €</strong></p>
+    <p class="small muted">IVA inclusa. Il prezzo finale te lo confermiamo noi.</p>
+    <a href={u('/preventivo/')} class="btn btn-primary vai">Continua: riepilogo e invio</a>
+  </div>
+</aside>
+
+<style>
+  .pannello { position: sticky; top: calc(var(--header-h) + 84px); max-height: calc(100vh - var(--header-h) - 100px); display: flex; flex-direction: column; padding: 18px; }
+  h2 { font-size: 30px; margin-bottom: 8px; }
+  .righe { list-style: none; padding: 0; overflow: auto; flex: 1 1 auto; }
+  .righe :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .righe :global(li .t) { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .righe :global(li .stp) { grid-column: 1 / -1; justify-self: start; min-height: 38px; }
+  .righe :global(li .stp button) { width: 32px; height: 32px; }
+  .righe :global(.vuoto) { display: block; color: var(--ink-muted); border: 0; }
+  .piede { padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .tot { display: flex; justify-content: space-between; align-items: baseline; }
+  .tot strong { font-size: 26px; color: var(--brand-strong); font-variant-numeric: tabular-nums; }
+  .vai { margin-top: 6px; }
+  .vai:global(.off) { opacity: 0.5; pointer-events: none; }
+</style>

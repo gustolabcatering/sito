@@ -1,39 +1,132 @@
 ---
-// "Aggiungi al preventivo" dalle pagine del sito, senza cambiare pagina.
-// I prodotti vanno in localStorage "gl-sito"; la pagina /preventivo/ li sposta nel suo carrello ("gl-prev") all'apertura.
-// Sui pulsanti "Calcola preventivo" compare il numero di prodotti scelti.
-import { u } from '../lib/site.js';
+// Carrello unico del sito: Specialità e Menu buffet funzionano come un negozio.
+// Lo stato è lo stesso del preventivo (localStorage "gl-prev": qty per prodotto, mq per menu),
+// quindi la pagina /preventivo/ (riepilogo e invio) lo ritrova identico.
+// - [data-acq]: zona "Aggiungi" di una scheda → diventa − quantità + quando il prodotto è nel carrello
+// - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
+// - pulsanti "Calcola preventivo": numerino; barra mobile: totale
+import { u, CARRELLO } from '../lib/site.js';
+const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step]), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]) });
 ---
+<script type="application/json" id="gl-carrello" set:html={dati} />
 <div class="toast" role="status" aria-live="polite" hidden>
   <span class="testo"><strong class="tit">Aggiunto al preventivo</strong><span class="msg"></span></span>
   <a href={u('/preventivo/')}>Vedi preventivo</a>
 </div>
 
 <script>
-  type Sito = { p: [string, number][]; m: [string, number][] };
-  const leggi = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
-  const conta = () => {
-    const s = leggi<Sito>('gl-sito', { p: [], m: [] });
-    const g = leggi<{ qty?: Record<string, number>; mq?: Record<string, number> }>('gl-prev', {});
-    const nomi = new Set(s.p.map(([n]) => n));
-    const menu = new Set(s.m.map(([id]) => id));
-    const dalPrev = Object.values(g.qty ?? {}).filter((q) => q > 0).length;
-    const menuPrev = Object.entries(g.mq ?? {}).filter(([id, q]) => q > 0 && !menu.has(id)).length;
-    return nomi.size + menu.size + dalPrev + menuPrev;
+  type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
+  const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
+    p: [string, number, string, number][]; m: [string, string, number, string][];
   };
-  const badge = () => {
-    const n = conta();
-    document.querySelectorAll<HTMLAnchorElement>('a[href$="/preventivo/"].btn').forEach((a) => {
+  const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
+  const PREV = document.querySelector<HTMLAnchorElement>('a[href$="/preventivo/"]')?.getAttribute('href') ?? 'preventivo/';
+
+  const leggi = (): Stato => {
+    try {
+      const s = JSON.parse(localStorage.getItem('gl-prev') || '{}');
+      return { qty: s.qty || {}, mq: s.mq || {}, nPers: s.nPers || 1, F: s.F || {} };
+    } catch { return { qty: {}, mq: {}, nPers: 1, F: {} }; }
+  };
+  const scrivi = (s: Stato) => { try { localStorage.setItem('gl-prev', JSON.stringify(s)); return true; } catch { return false; } };
+  const tondo = (n: number) => Math.round(n * 10) / 10;
+  const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const fmtQ = (q: number, un: string) => un === 'kg' ? `${q.toLocaleString('it-IT')} kg` : un === 'porz' ? `${q} porz.` : `${q} pz`;
+  const fmtM = (q: number, tipo: string) => tipo === 'persona' ? `${q} pers.` : `${q} ${q === 1 ? 'pacchetto' : 'pacchetti'}`;
+
+  const righe = (s: Stato) => [
+    ...Object.entries(s.mq).filter(([id, q]) => q > 0 && MENU[id]).map(([id, q]) => ({ tipo: 'm', id, n: MENU[id].n, q, txt: fmtM(q, MENU[id].tipo), tot: MENU[id].p * q })),
+    ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).map(([id, q]) => { const [n, p, un] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q }; }),
+  ];
+
+  // passo: prodotti col loro step (0,5 kg, 1 pz…); menu a pacchetto 1; menu a persona: si parte da 10, poi 1 alla volta
+  function cambia(tipo: string, id: string, verso: 1 | -1) {
+    const s = leggi();
+    let primo = false;
+    if (tipo === 'm') {
+      const m = MENU[id]; if (!m) return;
+      const q = s.mq[id] || 0;
+      const nq = verso > 0 ? (q ? q + 1 : m.tipo === 'persona' ? 10 : 1) : Math.max(0, q - 1);
+      primo = !q && nq > 0;
+      if (nq) s.mq[id] = nq; else delete s.mq[id];
+    } else {
+      const r = C.p[+id]; if (!r) return;
+      const step = r[3] || 1, q = s.qty[id] || 0;
+      const nq = Math.max(0, tondo(q + verso * step));
+      primo = !q && nq > 0;
+      if (nq) s.qty[id] = nq; else delete s.qty[id];
+    }
+    if (!scrivi(s)) { avvisa('Apri il preventivo per scegliere i prodotti.', 'Non riesco a salvare'); return; }
+    aggiorna();
+    if (primo && !document.querySelector('[data-carrello]:not([hidden])')?.checkVisibility?.()) {
+      const r = righe(s).find((x) => x.tipo === tipo && x.id === id);
+      if (r) avvisa(`${r.n} · ${r.txt}`);
+    }
+  }
+
+  const stepper = (tipo: string, id: string, txt: string, nome: string) => `
+    <div class="stp" role="group" aria-label="Quantità di ${nome}">
+      <button type="button" data-c="-" data-t="${tipo}" data-i="${id}" aria-label="Togli">−</button>
+      <span>${txt}</span>
+      <button type="button" data-c="+" data-t="${tipo}" data-i="${id}" aria-label="Aggiungi">+</button>
+    </div>`;
+
+  function aggiorna() {
+    const s = leggi();
+    const rr = righe(s);
+    const totale = rr.reduce((a, r) => a + r.tot, 0);
+    // schede prodotto e menu
+    document.querySelectorAll<HTMLElement>('[data-acq]').forEach((el) => {
+      const tipo = el.dataset.t!, id = el.dataset.i!;
+      const r = rr.find((x) => x.tipo === tipo && x.id === id);
+      const btn = el.querySelector<HTMLElement>('.add');
+      let stp = el.querySelector<HTMLElement>('.stp');
+      if (r) {
+        if (btn) btn.hidden = true;
+        if (!stp) { el.insertAdjacentHTML('beforeend', stepper(tipo, id, r.txt, r.n)); stp = el.querySelector('.stp'); }
+        stp!.querySelector('span')!.textContent = r.txt;
+      } else {
+        if (btn) btn.hidden = false;
+        stp?.remove();
+      }
+    });
+    // pannelli "Il tuo preventivo"
+    document.querySelectorAll<HTMLElement>('[data-carrello]').forEach((el) => {
+      const lista = el.querySelector<HTMLElement>('.righe')!;
+      lista.innerHTML = rr.length
+        ? rr.map((r) => `<li><span class="n">${r.n}</span><span class="t">${eur(r.tot)}</span>${stepper(r.tipo, r.id, r.txt, r.n)}</li>`).join('')
+        : '<li class="vuoto">Non hai ancora aggiunto nulla. Tocca "Aggiungi" sui prodotti che ti interessano.</li>';
+      el.querySelector('.totale')!.textContent = eur(totale);
+      el.querySelector<HTMLAnchorElement>('.vai')!.classList.toggle('off', !rr.length);
+    });
+    // numerino sui pulsanti "Calcola preventivo"
+    document.querySelectorAll<HTMLAnchorElement>('a[href$="/preventivo/"].btn:not(.vai)').forEach((a) => {
       let b = a.querySelector<HTMLElement>('.cnt');
       if (!b) { b = document.createElement('span'); b.className = 'cnt'; a.append(b); }
-      b.textContent = String(n);
-      b.hidden = n === 0;
-      b.setAttribute('aria-label', `${n} ${n === 1 ? 'prodotto scelto' : 'prodotti scelti'}`);
+      b.textContent = String(rr.length);
+      b.hidden = rr.length === 0;
     });
-  };
+    // barra mobile: con prodotti nel carrello mostra il totale
+    const mob = document.querySelector<HTMLElement>('.mob-bar');
+    if (mob) {
+      const a = mob.querySelector<HTMLAnchorElement>('a.btn')!;
+      if (!a.dataset.orig) a.dataset.orig = a.firstChild?.textContent ?? '';
+      a.firstChild!.textContent = rr.length ? `Il tuo preventivo · ${eur(totale)} ` : a.dataset.orig;
+      mob.dataset.pieno = String(rr.length > 0);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const add = t.closest<HTMLElement>('[data-acq] .add');
+    if (add) { const z = add.closest<HTMLElement>('[data-acq]')!; cambia(z.dataset.t!, z.dataset.i!, 1); return; }
+    const c = t.closest<HTMLElement>('[data-c]');
+    if (c) cambia(c.dataset.t!, c.dataset.i!, c.dataset.c === '+' ? 1 : -1);
+  });
+
   const toast = document.querySelector<HTMLElement>('.toast');
   let timer = 0;
-  const avvisa = (testo: string, titolo = 'Aggiunto al preventivo') => {
+  function avvisa(testo: string, titolo = 'Aggiunto al preventivo') {
     if (!toast) return;
     toast.querySelector('.tit')!.textContent = titolo;
     toast.querySelector('.msg')!.textContent = testo;
@@ -41,27 +134,23 @@ import { u } from '../lib/site.js';
     toast.classList.remove('esci');
     clearTimeout(timer);
     timer = window.setTimeout(() => { toast.classList.add('esci'); setTimeout(() => (toast.hidden = true), 250); }, 3500);
-  };
-  const fmt = (q: number, un: string) =>
-    un === 'kg' ? `${q.toLocaleString('it-IT')} kg` : un === 'porz' ? `${q} porz.` : un === 'persone' ? `${q} persone` : un === 'pacchetto' ? `${q} pacchetto` : `${q} pz`;
+  }
 
-  document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add]');
-    if (!b) return;
-    const { add, tipo, q, nome, un } = b.dataset;
-    const qq = Number(q) || 1;
-    const s = leggi<Sito>('gl-sito', { p: [], m: [] });
-    const lista = tipo === 'menu' ? s.m : s.p;
-    const r = lista.find(([k]) => k === add);
-    if (r) r[1] = Math.round((r[1] + qq) * 10) / 10; else lista.push([add!, qq]);
-    try { localStorage.setItem('gl-sito', JSON.stringify(s)); } catch { avvisa('Apri il preventivo per scegliere i prodotti.', 'Non riesco a salvare'); return; }
-    badge();
-    avvisa(`${nome} · ${fmt(qq, un || '')}`);
-    b.classList.add('ok');
-    setTimeout(() => b.classList.remove('ok'), 1200);
-  });
-  badge();
-  window.addEventListener('pageshow', badge); // torna indietro dal preventivo: numero aggiornato
+  // vecchie aggiunte salvate con la versione precedente del sito: passano nel carrello
+  try {
+    const a = JSON.parse(localStorage.getItem('gl-sito') || 'null');
+    if (a) {
+      const s = leggi();
+      (a.p || []).forEach(([n, q]: [string, number]) => { const id = C.p.findIndex((x) => x[0] === n); if (id >= 0) s.qty[id] = tondo((s.qty[id] || 0) + q); });
+      (a.m || []).forEach(([id, q]: [string, number]) => { if (MENU[id]) s.mq[id] = (s.mq[id] || 0) + q; });
+      scrivi(s); localStorage.removeItem('gl-sito');
+    }
+  } catch { /* niente */ }
+
+  aggiorna();
+  window.addEventListener('pageshow', aggiorna);
+  window.addEventListener('storage', (e) => { if (e.key === 'gl-prev') aggiorna(); });
+  void PREV;
 </script>
 
 <style>
@@ -73,9 +162,14 @@ import { u } from '../lib/site.js';
   .msg { font-size: 14px; opacity: 0.85; overflow-wrap: anywhere; }
   .toast a { flex: none; color: #fff; font-weight: 600; white-space: nowrap; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: var(--radius-pill); text-decoration: none; }
   .toast a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-  @media (max-width: 719px) { .toast { width: calc(100vw - 24px); justify-content: space-between; } }
   @keyframes entra { from { opacity: 0; transform: translate(-50%, 8px); } }
-  :global(.btn .cnt) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface-card); color: var(--brand-strong); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
-  :global(.btn .cnt[hidden]) { display: none; }
+  @media (max-width: 719px) { .toast { width: calc(100vw - 24px); justify-content: space-between; } }
   @media (min-width: 720px) { .toast { bottom: 32px; } }
+  /* elementi creati dallo script: stili globali */
+  :global(.btn .cnt) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface-card); color: var(--brand-strong); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
+  :global(.btn .cnt[hidden]), :global([data-acq] .add[hidden]) { display: none; }
+  :global(.stp) { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--brand-strong); font-weight: 600; padding: 0 4px; }
+  :global(.stp button) { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--brand-strong); font-size: 22px; line-height: 1; cursor: pointer; }
+  :global(.stp button:hover) { background: var(--surface-card); }
+  :global(.stp span) { font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

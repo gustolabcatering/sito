@@ -24,7 +24,9 @@ const unita = m.tipo === 'persona' ? 'a persona' : 'il pacchetto';
     <p class="price">{euro(m.prezzo)} <span>{unita}</span></p>
     <ul>{m.voci.filter((v) => !v.startsWith('§')).map((v) => <li>{v}</li>)}</ul>
     {allergeni && <p class="small muted">Contiene: {allergeni}</p>}
-    <button type="button" class="btn btn-primary btn-sm add" data-add={m.id} data-tipo="menu" data-q={m.tipo === 'persona' ? 10 : 1} data-un={m.tipo === 'persona' ? 'persone' : 'pacchetto'} data-nome={`${gruppo} ${m.nome}`}>Aggiungi al preventivo</button>
+    <div class="acq" data-acq data-t="m" data-i={m.id}>
+      <button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button>
+    </div>
   </div>
 </article>
 
@@ -40,5 +42,6 @@ const unita = m.tipo === 'persona' ? 'a persona' : 'il pacchetto';
   .price { font-size: 24px; font-weight: 600; color: var(--brand-strong); }
   .price span { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
   ul { padding-left: 18px; font-size: 15px; }
-  .btn { align-self: flex-start; margin-top: auto; }
+  .acq { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; }
+  .acq :global(.stp) { min-width: 220px; }
 </style>

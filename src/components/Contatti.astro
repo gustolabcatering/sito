@@ -61,7 +61,8 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     const altri = [...document.querySelectorAll<HTMLAnchorElement>(`a[href="${prev}"]`)].filter((a) => !bar.contains(a) && !a.closest('header'));
     const visibili = new Set<Element>();
     const aggiorna = () => {
-      const nascondi = visibili.size > 0 || window.scrollY < 120;
+      const pieno = bar.dataset.pieno === 'true';
+      const nascondi = !pieno && (visibili.size > 0 || window.scrollY < 120);
       bar.dataset.nascosta = String(nascondi && panel?.hidden !== false);
     };
     const io = new IntersectionObserver((voci) => {
@@ -70,6 +71,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     });
     altri.forEach((a) => io.observe(a));
     window.addEventListener('scroll', aggiorna, { passive: true });
+    new MutationObserver(aggiorna).observe(bar, { attributes: true, attributeFilter: ['data-pieno'] });
     toggles.forEach((t) => t.addEventListener('click', aggiorna));
     aggiorna();
   }

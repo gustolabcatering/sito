@@ -1,6 +1,6 @@
 ---
 // Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo, descrizione breve, allergeni.
-import { foto, prezzo } from '../lib/site.js';
+import { foto, prezzo, idCarrello } from '../lib/site.js';
 const { item } = Astro.props;
 const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
 function breve(t = '', n = 110) {
@@ -32,15 +32,18 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
       {veg && <span class="badge badge-veg">{veg}</span>}
       {(item.all ?? []).map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}
     </div>
-    <button type="button" class="btn btn-secondary btn-sm add" data-add={item.chiave ?? item.n} data-tipo="prodotto" data-q={item.step ?? 1} data-un={item.u} data-nome={item.n}>
-      <span aria-hidden="true">+</span> Aggiungi<span class="lungo">&nbsp;al preventivo</span>
-    </button>
+    <div class="acq" data-acq data-t="p" data-i={idCarrello(item.chiave ?? item.n)}>
+      <button type="button" class="btn btn-secondary btn-sm add">
+        <span aria-hidden="true">+</span> Aggiungi<span class="lungo">&nbsp;al preventivo</span>
+      </button>
+    </div>
   </div>
 </article>
 
 <style>
   .pcard { display: flex; flex-direction: column; }
-  .add { margin-top: 8px; align-self: stretch; }
+  .acq { margin-top: 8px; display: flex; flex-direction: column; }
+  .add { align-self: stretch; }
   @media (max-width: 719px) { .add { min-height: 40px; padding: 0 10px; font-size: 14px; } .add .lungo { display: none; } }
   .add.ok { background: var(--brand); color: var(--on-brand); }
   .pcard > img, .track img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }

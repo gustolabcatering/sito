@@ -33,11 +33,20 @@ const cambia = (da, a, tutte = false) => {
   if (!html.includes(da)) throw new Error(`Preventivo: non trovo "${da.slice(0, 60)}" in src.html. Aggiorna scripts/sync-dati.mjs.`);
   html = tutte ? html.split(da).join(a) : html.replace(da, a);
 };
+// Il carrello del sito (src/lib/site.js, CARRELLO) usa lo stesso ordine dei prodotti del preventivo:
+// se queste righe cambiano nel preventivo, va aggiornato anche il sito.
+for (const riga of ["if(c.c==='Salato')s.groups.push(bott);", "SEZ.forEach(s=>s.groups.forEach(g=>g.items.forEach(i=>{i.id=P.length;", "bott.items.push({n:'Bottoncini classici'", "bott.items.push({n:'Bottoncini gourmet '+g"]) {
+  if (!html.includes(riga)) throw new Error(`Preventivo: è cambiato l'ordine dei prodotti ("${riga.slice(0, 40)}…"). Aggiorna CARRELLO in src/lib/site.js.`);
+}
 cambia('__DATA__', JSON.stringify(data).replace(/<\//g, '<\\/'));
 cambia("url('foto/", "url('../foto/", true);
 cambia('<div class="wrap">', '<div class="pwrap">');
 cambia('<div class="grid">', '<div class="pgrid">', true);
 cambia('<header><div class="hin">', '<div class="prev-head"><div class="hin">');
+// Nel sito questa pagina è solo riepilogo e invio: i prodotti si scelgono nelle pagine Specialità e Menu buffet
+cambia('<h1>Calcola preventivo</h1>', '<h1>Riepilogo e invio</h1>');
+cambia('<p>Scegli i prodotti, noi prepariamo tutto in casa per il tuo evento.</p>',
+  '<p>Controlla prodotti e quantità, poi inserisci i dati del tuo evento e inviaci la richiesta.</p><p class="altri"><a href="../specialita/">← Aggiungi altri prodotti</a> · <a href="../menu-buffet/">Menu buffet</a></p>');
 // Prodotti e menu aggiunti dalle pagine del sito (chiave "gl-sito"): entrano nel carrello del preventivo
 cambia("const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};",
   "const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};\n" +
@@ -84,6 +93,12 @@ const extra = `
 .prev-app .prev-head .srch input{background:#fff;border:1px solid var(--linea)}
 .prev-app nav.side,.prev-app aside.cart{top:calc(var(--header-h) + 16px);max-height:calc(100vh - var(--header-h) - 32px)}
 .prev-app .chips{top:var(--header-h)}
+/* solo riepilogo: niente catalogo, carrello al centro su tutte le misure */
+.prev-app .srch,.prev-app nav.side,.prev-app #main,.prev-app #bar,.prev-app .chips{display:none!important}
+.prev-app .pwrap{grid-template-columns:minmax(0,680px)!important;justify-content:center;padding:24px 16px 120px!important}
+.prev-app aside.cart{display:flex!important;position:static;max-height:none}
+.prev-app .prev-head .altri{margin-top:8px}
+.prev-app .prev-head .altri a{color:var(--terra-d);font-weight:500}
 .prev-app .dal-sito{animation:dalSito 2.2s ease}
 @keyframes dalSito{0%,40%{box-shadow:0 0 0 4px var(--terra);border-radius:16px}100%{box-shadow:0 0 0 0 transparent}}
 `;

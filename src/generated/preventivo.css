@@ -197,5 +197,11 @@
 .prev-app .prev-head .srch input{background:#fff;border:1px solid var(--linea)}
 .prev-app nav.side,.prev-app aside.cart{top:calc(var(--header-h) + 16px);max-height:calc(100vh - var(--header-h) - 32px)}
 .prev-app .chips{top:var(--header-h)}
+/* solo riepilogo: niente catalogo, carrello al centro su tutte le misure */
+.prev-app .srch,.prev-app nav.side,.prev-app #main,.prev-app #bar,.prev-app .chips{display:none!important}
+.prev-app .pwrap{grid-template-columns:minmax(0,680px)!important;justify-content:center;padding:24px 16px 120px!important}
+.prev-app aside.cart{display:flex!important;position:static;max-height:none}
+.prev-app .prev-head .altri{margin-top:8px}
+.prev-app .prev-head .altri a{color:var(--terra-d);font-weight:500}
 .prev-app .dal-sito{animation:dalSito 2.2s ease}
 @keyframes dalSito{0%,40%{box-shadow:0 0 0 4px var(--terra);border-radius:16px}100%{box-shadow:0 0 0 0 transparent}}
