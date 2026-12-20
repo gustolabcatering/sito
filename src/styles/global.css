@@ -46,6 +46,12 @@ main > .section:nth-child(even of .section:not([hidden])) {
   box-shadow: 0 0 0 100vmax var(--surface-panna);
   clip-path: inset(0 -100vmax);
 }
+/* Fascia bianca a tutta larghezza (es. "Le nostre specialità" in Home) */
+main > .section.fascia-bianca {
+  background: var(--surface-card);
+  box-shadow: 0 0 0 100vmax var(--surface-card);
+  clip-path: inset(0 -100vmax);
+}
 .section-title {
   font-size: 40px; color: var(--brand-strong);
   border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 22px;
