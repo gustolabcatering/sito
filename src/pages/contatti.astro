@@ -25,7 +25,7 @@ const mapSrc = 'https://www.google.com/maps?q=Via+Capoterra+1,+00012+Guidonia+Mo
           <h2>{c.t}</h2>
           <p class="v">{c.v}</p>
           <p class="small muted">{c.d}</p>
-          <a href={c.href} class="btn btn-secondary btn-sm">{c.cta}</a>
+          <a href={c.href} class="btn btn-secondary btn-sm" target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener' : undefined}>{c.cta}</a>
         </article>
       ))}
     </div>

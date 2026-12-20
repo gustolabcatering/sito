@@ -31,7 +31,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
       ))}
     </ul>
   </div>
-  <div class="mob-bar">
+  <div class="mob-bar" data-nascosta="true">
     <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola preventivo</a>
     <button type="button" class="toggle round" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Apri i contatti" set:html={svg(ic.chat, 22)} />
   </div>
@@ -52,6 +52,27 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   };
   toggles.forEach((t) => t.addEventListener('click', () => set(panel?.hidden ?? true)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+
+  // Barra mobile: nascosta finché sullo schermo c'è già un altro pulsante "Calcola preventivo"
+  // (es. quello dell'hero) o finché non si è scesi un po'. Compare scorrendo, sparisce se torna visibile un altro pulsante.
+  const bar = document.querySelector<HTMLElement>('.mob-bar');
+  const prev = bar?.querySelector('a')?.getAttribute('href');
+  if (bar && prev) {
+    const altri = [...document.querySelectorAll<HTMLAnchorElement>(`a[href="${prev}"]`)].filter((a) => !bar.contains(a) && !a.closest('header'));
+    const visibili = new Set<Element>();
+    const aggiorna = () => {
+      const nascondi = visibili.size > 0 || window.scrollY < 120;
+      bar.dataset.nascosta = String(nascondi && panel?.hidden !== false);
+    };
+    const io = new IntersectionObserver((voci) => {
+      voci.forEach((v) => (v.isIntersecting ? visibili.add(v.target) : visibili.delete(v.target)));
+      aggiorna();
+    });
+    altri.forEach((a) => io.observe(a));
+    window.addEventListener('scroll', aggiorna, { passive: true });
+    toggles.forEach((t) => t.addEventListener('click', aggiorna));
+    aggiorna();
+  }
 </script>
 
 <style>
@@ -71,6 +92,8 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     .contatti-rapidi { left: 0; right: 0; bottom: 0; gap: 0; align-items: stretch; }
     .panel { width: auto; margin: 0 12px 10px; }
     .fab { display: none; }
+    .mob-bar { transition: transform 0.25s ease, opacity 0.25s ease; }
+    .mob-bar[data-nascosta='true'] { transform: translateY(110%); opacity: 0; pointer-events: none; }
     .mob-bar { display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(250, 244, 232, 0.96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
     .mob-bar .btn { flex: 1; }
     .round { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--brand); background: var(--surface-card); color: var(--brand-strong); display: grid; place-items: center; cursor: pointer; }

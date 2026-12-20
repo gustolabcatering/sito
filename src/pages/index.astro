@@ -125,9 +125,9 @@ const insta = [
   <Recensioni />
 
   <section class="wrap section">
-    <h2 class="section-title">Seguici su Instagram <a href={CONTATTI.instagram} class="btn btn-primary btn-sm insta-btn">Segui {CONTATTI.instagramNome}</a></h2>
+    <h2 class="section-title">Seguici su Instagram <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="btn btn-primary btn-sm insta-btn">Segui {CONTATTI.instagramNome}</a></h2>
     <p class="muted">Le novità del listino, i menu del momento e i buffet appena preparati.</p>
-    <a href={CONTATTI.instagram} class="insta" aria-label={`Apri il profilo Instagram ${CONTATTI.instagramNome}`}>
+    <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="insta" aria-label={`Apri il profilo Instagram ${CONTATTI.instagramNome}`}>
       {insta.map(([f, a]) => <img src={foto(f)} alt={a} loading="lazy" width="200" height="200" />)}
     </a>
   </section>
