@@ -64,6 +64,17 @@ const schema = {
       <slot />
     </main>
     <Footer />
+    <script>
+      // Contenuti a tempo (es. Menu di Capodanno): visibili solo tra data-mostra-dal e data-mostra-al (MM-GG)
+      {
+        const oggi = new Date(); const md = (oggi.getMonth() + 1) * 100 + oggi.getDate();
+        const n = (v: string) => { const [m, g] = v.split('-').map(Number); return m * 100 + g; };
+        document.querySelectorAll<HTMLElement>('[data-mostra-dal][data-mostra-al]').forEach((el) => {
+          const a = n(el.dataset.mostraDal!), b = n(el.dataset.mostraAl!);
+          el.hidden = !(a <= b ? md >= a && md <= b : md >= a || md <= b);
+        });
+      }
+    </script>
     {rapidi && <Contatti />}
     {rapidi && <Carrello />}
   </body>

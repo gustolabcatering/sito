@@ -15,7 +15,7 @@ const gruppi = MENU.map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
     <nav class="vai" aria-label="Vai al menu">
       <span class="small muted">Vai a:</span>
       {gruppi.map((g) => <a href={`#${g.id}`} class="chip">{g.gruppo.replace('Menu ', '')}</a>)}
-      {MENU_FESTE.attivo && <a href="#feste" class="chip">Menu delle feste</a>}
+      {MENU_FESTE.attivo && <a href="#feste" class="chip" data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>Menu di Capodanno</a>}
     </nav>
   </section>
 
@@ -31,7 +31,7 @@ const gruppi = MENU.map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
   ))}
 
   {MENU_FESTE.attivo && (
-    <section class="wrap section" id="feste">
+    <section class="wrap section" id="feste" data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>
       <h2 class="section-title">Menu delle feste</h2>
       <article class="card feste">
         <div>
@@ -39,7 +39,9 @@ const gruppi = MENU.map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
           <h3>{MENU_FESTE.nome}</h3>
           <p class="price">{euro(MENU_FESTE.prezzo)} <span>a persona</span></p>
           <p class="muted">{MENU_FESTE.testo}</p>
-          <a href={CONTATTI.whatsapp} class="btn btn-primary btn-sm">Prenota su WhatsApp</a>
+          <p class="small muted">{MENU_FESTE.allergeni ? `Contiene: ${MENU_FESTE.allergeni}` : 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.'}</p>
+          <p class="small muted">Ordini entro il 28 dicembre.</p>
+          <a href={`${CONTATTI.whatsapp}?text=${encodeURIComponent(`Ciao GustoLab Catering! Vorrei prenotare il ${MENU_FESTE.nome}.`)}`} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Prenota su WhatsApp</a>
         </div>
         <ul>{MENU_FESTE.voci.map((v) => <li>{v}</li>)}</ul>
       </article>

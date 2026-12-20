@@ -139,3 +139,6 @@ main > .section:nth-child(even of .section:not([hidden]))::after, main > .sectio
 main > .section.fascia-bianca { background: var(--surface-card); box-shadow: 0 0 0 100vmax var(--surface-card); }
 /* le fasce e i fili a tutta larghezza non devono creare scorrimento orizzontale */
 main { overflow-x: clip; }
+
+/* contenuti a tempo (Menu di Capodanno ecc.) */
+[data-mostra-dal][hidden] { display: none !important; }

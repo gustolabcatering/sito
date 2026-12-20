@@ -7,6 +7,7 @@ const voci = [
   { id: 'gallery', label: 'Gallery', href: u('/gallery/') },
   { id: 'contatti', label: 'Contatti', href: u('/contatti/') },
 ];
+import { MENU_FESTE } from '../data/menu-extra.js';
 const menuBuffet = [
   ['classico', 'Buffet Classico'], ['salato', 'Buffet Salato'], ['apericena', 'Apericena'],
 ];
@@ -35,6 +36,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
         <div class="dd-menu">
           <div class="dd-box">
             {menuBuffet.map(([id, l]) => <a href={u(`/menu-buffet/#${id}`)}>{l}</a>)}
+            {MENU_FESTE.attivo && <a href={u('/menu-buffet/#feste')} data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>{MENU_FESTE.nome}</a>}
           </div>
         </div>
       </div>

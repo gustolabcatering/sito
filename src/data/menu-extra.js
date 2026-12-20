@@ -10,9 +10,14 @@ export const ALLERGENI_MENU = {
   'ap-wi': 'glutine, latte, uova, sedano',
 };
 
-// Menu delle feste: mostrato solo se attivo. Va spento a fine periodo.
+// Menu delle feste. Si mostra e si nasconde da solo in base alla data (mese-giorno, nel browser):
+// dal 1° dicembre al 28 dicembre, cioè fino a 3 giorni prima di Capodanno (preavviso minimo).
+// Per un altro anno basta lasciarlo così; per toglierlo del tutto: attivo: false.
 export const MENU_FESTE = {
-  attivo: false, // tolto dal preventivo l'8 dicembre: riattivare solo su indicazione di Simone
+  attivo: true,
+  dal: '12-01',
+  al: '12-28',
+  allergeni: null, // da avere da Simone: finché è null il sito invita a chiederli
   nome: 'Menu di Capodanno',
   prezzo: 35,
   testo: 'Antipasti, primo, secondi e contorni per festeggiare a casa, senza pensieri.',
