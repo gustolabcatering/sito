@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
+import Icona from '../components/Icona.astro';
 import { u, img, CONTATTI } from '../lib/site.js';
 const valori = [
-  ['Semplicità', 'Piatti semplici, in cui i sapori naturali degli ingredienti sono i protagonisti.'],
-  ['Gusto', 'Ingredienti scelti con cura, locali e di stagione, per ricette genuine.'],
-  ['Tradizione', 'Ricette tramandate di generazione in generazione, con la passione di sempre.'],
+  ['foglia', 'Semplicità', 'Piatti semplici, in cui i sapori naturali degli ingredienti sono i protagonisti.'],
+  ['cappello', 'Gusto', 'Ingredienti scelti con cura, locali e di stagione, per ricette genuine.'],
+  ['libro', 'Tradizione', 'Ricette tramandate di generazione in generazione, con la passione di sempre.'],
 ];
 ---
 <Base title="Chi siamo" description="GustoLab Catering Homemade è un catering a conduzione familiare tra Roma e Guidonia, specializzato in frolle, lievitati e cucina vegetariana." current="chi-siamo">
@@ -28,7 +29,7 @@ const valori = [
   <section class="wrap section">
     <h2 class="section-title">I nostri valori</h2>
     <div class="grid grid-3">
-      {valori.map(([t, d]) => <div class="card val"><h3>{t}</h3><p class="small muted">{d}</p></div>)}
+      {valori.map(([ic, t, d]) => <div class="card val"><Icona nome={ic} size={40} sottile class="ic-val" /><h3>{t}</h3><p class="small muted">{d}</p></div>)}
     </div>
     <div class="card info">
       <div><h3>Sicurezza alimentare</h3><p class="small muted">Lavoriamo secondo le procedure HACCP. Certificazione {CONTATTI.haccp}.</p></div>
@@ -44,7 +45,9 @@ const valori = [
   .storia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   .storia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
   .storia p + p { margin-top: 14px; }
-  .val { padding: 18px; }
+  .val { position: relative; padding: 18px 70px 18px 18px; }
+  .val :global(.ic-val) { position: absolute; top: 18px; right: 18px; color: var(--brand-strong); }
+  @media (max-width: 719px) { .val :global(.ic-val) { width: 30px; height: 30px; top: 50%; transform: translateY(-50%); } .val { padding-right: 60px; } }
   .val h3, .info h3 { font-size: 26px; color: var(--brand-strong); margin-bottom: 6px; }
   .info { margin-top: 22px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   @media (max-width: 719px) {

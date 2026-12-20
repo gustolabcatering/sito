@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Blocchi from '../components/Blocchi.astro';
+import Icona from '../components/Icona.astro';
 import { u, CONTATTI } from '../lib/site.js';
 const canali = [
-  { t: 'WhatsApp', v: CONTATTI.telefono, d: 'Il modo più veloce per chiederci un preventivo o un consiglio.', cta: 'Scrivici su WhatsApp', href: CONTATTI.whatsapp },
-  { t: 'Telefono', v: CONTATTI.telefono, d: 'Chiamaci per parlare del tuo evento.', cta: 'Chiama', href: CONTATTI.tel },
-  { t: 'Email', v: CONTATTI.email, d: 'Per richieste dettagliate o se preferisci scrivere.', cta: 'Scrivi una email', href: `mailto:${CONTATTI.email}` },
-  { t: 'Instagram', v: CONTATTI.instagramNome, d: 'Le novità del listino e i buffet appena preparati.', cta: 'Seguici', href: CONTATTI.instagram },
+  { ic: 'whatsapp', t: 'WhatsApp', v: CONTATTI.telefono, d: 'Il modo più veloce per chiederci un preventivo o un consiglio.', cta: 'Scrivici su WhatsApp', href: CONTATTI.whatsapp },
+  { ic: 'telefono', t: 'Telefono', v: CONTATTI.telefono, d: 'Chiamaci per parlare del tuo evento.', cta: 'Chiama', href: CONTATTI.tel },
+  { ic: 'email', t: 'Email', v: CONTATTI.email, d: 'Per richieste dettagliate o se preferisci scrivere.', cta: 'Scrivi una email', href: `mailto:${CONTATTI.email}` },
+  { ic: 'instagram', t: 'Instagram', v: CONTATTI.instagramNome, d: 'Le novità del listino e i buffet appena preparati.', cta: 'Seguici', href: CONTATTI.instagram },
 ];
 const mapSrc = 'https://www.google.com/maps?q=Via+Capoterra+1,+00012+Guidonia+Montecelio+RM&output=embed';
 ---
@@ -22,6 +23,7 @@ const mapSrc = 'https://www.google.com/maps?q=Via+Capoterra+1,+00012+Guidonia+Mo
     <div class="grid grid-4 canali">
       {canali.map((c) => (
         <article class="card">
+          <span class="ico"><Icona nome={c.ic} /></span>
           <h2>{c.t}</h2>
           <p class="v">{c.v}</p>
           <p class="small muted">{c.d}</p>
@@ -58,6 +60,7 @@ const mapSrc = 'https://www.google.com/maps?q=Via+Capoterra+1,+00012+Guidonia+Mo
 
 <style>
   .canali article { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .ico { width: 48px; height: 48px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; margin-bottom: 4px; }
   .canali h2 { font-size: 26px; }
   .canali .v { font-weight: 500; overflow-wrap: anywhere; }
   .canali .btn { align-self: flex-start; margin-top: auto; }

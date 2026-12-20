@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Blocchi from '../components/Blocchi.astro';
+import Icona from '../components/Icona.astro';
 import { u, img, foto, CONTATTI } from '../lib/site.js';
 const foto_ = [
   { src: img('hero.webp'), t: 'Buffet con bottoncini, tramezzini e dolci', c: 'buffet', big: true },
@@ -46,7 +47,7 @@ const filtri = [['tutte', 'Tutte'], ['buffet', 'Buffet ed eventi'], ['salato', '
         </li>
       ))}
     </ul>
-    <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="margin-top:20px">Segui {CONTATTI.instagramNome}</a>
+    <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="margin-top:20px"><Icona nome="instagram" size={18} /> Segui {CONTATTI.instagramNome}</a>
   </section>
 
   <dialog class="lightbox" aria-label="Foto a tutto schermo">

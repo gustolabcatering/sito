@@ -2,14 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
+import Icona from '../components/Icona.astro';
 import MenuPeriodo from '../components/MenuPeriodo.astro';
 import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
 
 const punti = [
-  ['Homemade', 'Impasti a lunga lievitazione, frolle e ricette di famiglia.'],
-  ['Su misura', 'Menu adattati a intolleranze e allergie, anche senza lattosio.'],
-  ['Vegetariano', 'Bottoncini, primi e contorni pensati per chi non mangia carne.'],
-  ['Prezzi chiari', 'Componi il preventivo online e vedi il totale prima di ordinare.'],
+  ['casa', 'Homemade', 'Impasti a lunga lievitazione, frolle e ricette di famiglia.'],
+  ['misura', 'Su misura', 'Menu adattati a intolleranze e allergie, anche senza lattosio.'],
+  ['foglia', 'Vegetariano', 'Bottoncini, primi e contorni pensati per chi non mangia carne.'],
+  ['etichetta', 'Prezzi chiari', 'Componi il preventivo online e vedi il totale prima di ordinare.'],
 ];
 const specialita = [
   { t: 'Bottoncini gourmet', d: 'Panini soffici a lunga lievitazione, farciti in tanti gusti.', img: img('cat-bottoncini.webp'), alt: 'Bottoncini gourmet colorati con semi, su vassoio', href: u('/specialita/salato/') },
@@ -27,9 +28,9 @@ const promo = [
   return { ...p, prezzo: persona ? `${euro(min)} a persona` : `da ${euro(min)} il pacchetto` };
 });
 const passi = [
-  ['Scegli', 'Un menu già pronto oppure i prodotti del listino, salati e dolci.'],
-  ['Ordina', 'Invia la richiesta su WhatsApp o via email: ti confermiamo tutti i dettagli.'],
-  ['Ritira o ricevi', 'In sede a Guidonia oppure a domicilio, gratis entro 5 km.'],
+  ['lista', 'Scegli', 'Un menu già pronto oppure i prodotti del listino, salati e dolci.'],
+  ['invia', 'Ordina', 'Invia la richiesta su WhatsApp o via email: ti confermiamo tutti i dettagli.'],
+  ['furgone', 'Ritira o ricevi', 'In sede a Guidonia oppure a domicilio, gratis entro 5 km.'],
 ];
 const insta = [
   ['pizzette-miste-di-pasta-di-pizza-2', 'Pizzette miste'], ['nobile', 'Bottoncino gourmet Nobile'], ['tiramisu', 'Tiramisù'],
@@ -54,7 +55,7 @@ const insta = [
 
   <section class="punti">
     <div class="wrap grid grid-4">
-      {punti.map(([t, d]) => <div><h2>{t}</h2><p class="small muted">{d}</p></div>)}
+      {punti.map(([ic, t, d]) => <div><Icona nome={ic} size={34} sottile class="ic-punto" /><h2>{t}</h2><p class="small muted">{d}</p></div>)}
     </div>
   </section>
 
@@ -103,7 +104,7 @@ const insta = [
   <section class="wrap section">
     <h2 class="section-title">Come funziona</h2>
     <ol class="grid grid-3 passi">
-      {passi.map(([t, d], i) => <li class="card"><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
+      {passi.map(([ic, t, d], i) => <li class="card"><Icona nome={ic} size={40} sottile class="ic-passo" /><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
     </ol>
     <p class="small muted nota">Organizziamo il catering per compleanni, anniversari, lauree, battesimi, comunioni, cene aziendali e inaugurazioni.</p>
   </section>
@@ -125,7 +126,7 @@ const insta = [
   <Recensioni />
 
   <section class="wrap section">
-    <h2 class="section-title">Seguici su Instagram <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="btn btn-primary btn-sm insta-btn">Segui {CONTATTI.instagramNome}</a></h2>
+    <h2 class="section-title">Seguici su Instagram <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="btn btn-primary btn-sm insta-btn"><Icona nome="instagram" size={18} /> Segui {CONTATTI.instagramNome}</a></h2>
     <p class="muted">Le novità del listino, i menu del momento e i buffet appena preparati.</p>
     <a href={CONTATTI.instagram} target="_blank" rel="noopener" class="insta" aria-label={`Apri il profilo Instagram ${CONTATTI.instagramNome}`}>
       {insta.map(([f, a]) => <img src={foto(f)} alt={a} loading="lazy" width="200" height="200" />)}
@@ -160,7 +161,9 @@ const insta = [
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .nota { margin-top: 12px; }
   .passi { list-style: none; padding: 0; }
-  .passi li { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .punti :global(.ic-punto) { color: var(--brand-strong); margin-bottom: 8px; }
+  .passi :global(.ic-passo) { position: absolute; top: 20px; right: 20px; color: var(--brand-strong); }
+  .passi li { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
   .passi .n { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
   .passi h3 { font-size: 28px; }
   .famiglia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }

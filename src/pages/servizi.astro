@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Blocchi from '../components/Blocchi.astro';
+import Icona from '../components/Icona.astro';
 import { u, img, CONTATTI } from '../lib/site.js';
 const eventi = [
   ['eventi-privati.webp', 'Eventi privati', 'Compleanni, anniversari, feste in casa e tra amici.'],
@@ -8,9 +9,9 @@ const eventi = [
   ['occasioni-speciali.webp', 'Occasioni speciali', 'Lauree, battesimi, comunioni e cresime.'],
 ];
 const passi = [
-  ['Scegli', 'Un menu buffet già pronto oppure i prodotti del listino, salati e dolci. Nel preventivo online vedi subito il totale.'],
-  ['Ordina', 'Inviaci la richiesta su WhatsApp o via email con data, numero di persone ed eventuali intolleranze. Ti confermiamo tutti i dettagli.'],
-  ['Ritira o ricevi', 'Ritiri in sede a Guidonia oppure consegniamo a domicilio, con tutto imballato per il trasporto.'],
+  ['lista', 'Scegli', 'Un menu buffet già pronto oppure i prodotti del listino, salati e dolci. Nel preventivo online vedi subito il totale.'],
+  ['invia', 'Ordina', 'Inviaci la richiesta su WhatsApp o via email con data, numero di persone ed eventuali intolleranze. Ti confermiamo tutti i dettagli.'],
+  ['furgone', 'Ritira o ricevi', 'Ritiri in sede a Guidonia oppure consegniamo a domicilio, con tutto imballato per il trasporto.'],
 ];
 ---
 <Base title="Servizi di catering" description="Catering homemade per eventi privati, aziendali e occasioni speciali a Guidonia Montecelio: ritiro in sede o consegna a domicilio, gratis entro 5 km." current="servizi">
@@ -36,7 +37,7 @@ const passi = [
   <section class="wrap section">
     <h2 class="section-title">Come funziona</h2>
     <ol class="grid grid-3 passi">
-      {passi.map(([t, d], i) => <li class="card"><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
+      {passi.map(([ic, t, d], i) => <li class="card"><Icona nome={ic} size={40} sottile class="ic-passo" /><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
     </ol>
   </section>
 
@@ -68,7 +69,8 @@ const passi = [
   .ev div { padding: 14px 16px 18px; }
   .ev h3 { font-size: 28px; }
   .passi { list-style: none; padding: 0; }
-  .passi li { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .passi :global(.ic-passo) { position: absolute; top: 20px; right: 20px; color: var(--brand-strong); }
+  .passi li { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
   .passi .n { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
   .passi h3 { font-size: 28px; }
   .due { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; }

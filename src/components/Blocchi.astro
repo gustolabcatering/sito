@@ -1,13 +1,17 @@
 ---
 // Blocchi ricorrenti in fondo alle pagine: "Hai un'esigenza particolare?" e il riquadro preventivo.
 import { CONTATTI, img } from '../lib/site.js';
+import Icona from './Icona.astro';
 const { esigenza = true, cta = true, telefono = false } = Astro.props;
 ---
 {esigenza && (
   <section class="wrap section">
     <div class="esigenza">
+      <span class="ico"><Icona nome="modulo" /></span>
+      <div>
       <h2>Hai un'esigenza particolare?</h2>
       <p>Per eventi su misura o richieste fuori listino, <a href={CONTATTI.form} target="_blank" rel="noopener">descrivici la tua richiesta</a> oppure <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">contattaci su WhatsApp</a>.</p>
+      </div>
     </div>
   </section>
 )}
@@ -28,7 +32,8 @@ const { esigenza = true, cta = true, telefono = false } = Astro.props;
 )}
 
 <style>
-  .esigenza { background: var(--surface-card); border: 1px dashed var(--brand); border-radius: var(--radius-md); padding: 18px 22px; }
+  .esigenza .ico { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; }
+  .esigenza { display: flex; gap: 18px; align-items: flex-start; background: var(--surface-card); border: 1px dashed var(--brand); border-radius: var(--radius-md); padding: 18px 22px; }
   .esigenza h2 { font-size: 28px; color: var(--brand-strong); margin-bottom: 6px; }
   .cta { background: var(--surface-tint); border-radius: var(--radius-md); padding: 40px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
   .cta h2 { font-size: 40px; color: var(--brand-strong); }
