@@ -1,7 +1,7 @@
 /* GustoLab — stili globali. I colori vengono dal design system "GustoLab". */
 :root {
   --surface-bg: #faf4e8;
-  --surface-panna: #fffdf9; /* bianco panna: fasce alterne tra le sezioni */
+  --surface-panna: #fffefc; /* bianco panna: fasce alterne tra le sezioni */
   --surface-card: #ffffff;
   --surface-sunken: #f0e6d2;
   --surface-tint: #f6e3d6;
