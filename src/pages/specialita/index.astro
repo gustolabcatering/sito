@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import { u, foto, CATEGORIE, prodotti, prezzoMinimo } from '../../lib/site.js';
+const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+---
+<Base title="Le nostre specialità" description="Salato, primi e secondi piatti, contorni e dolci fatti in casa da GustoLab Catering: prezzi e allergeni prodotto per prodotto." current="specialita">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › Specialità</p>
+    <p class="eyebrow" style="margin-top:22px">Listino 2027</p>
+    <h1>Le nostre specialità</h1>
+    <p class="lead">Tutto preparato in casa, con gli allergeni indicati prodotto per prodotto. I prezzi sono quelli del listino: nel preventivo online vedi subito il totale.</p>
+    <a href={u('/listino-prezzi/')} class="btn btn-secondary btn-sm" style="margin-top:18px">Vedi il listino prezzi</a>
+  </section>
+
+  <section class="wrap section" style="padding-top:28px">
+    <div class="grid grid-3">
+      {CATEGORIE.map((c) => (
+        <a href={u(`/specialita/${c.slug}/`)} class="card cat">
+          <img src={foto(c.cover)} alt={c.nome} loading="lazy" width="400" height="300" />
+          <span class="b">
+            <h2>{c.nome}</h2>
+            <span class="muted">{c.breve}</span>
+            <span class="foot"><strong>{prezzoMinimo(c)}</strong><span>{prodotti(c).length} prodotti <Fragment set:html={arrow} /></span></span>
+          </span>
+        </a>
+      ))}
+      <a href={u('/listino-prezzi/#feste')} class="card cat feste">
+        <img src={foto('pastiera-napoletana')} alt="Pastiera napoletana" loading="lazy" width="400" height="300" />
+        <span class="b">
+          <span class="eyebrow small">Solo in stagione</span>
+          <h2>Per le festività</h2>
+          <span class="muted">Pastiera, frappe, castagnole e biscotti natalizi, quando è il loro momento.</span>
+          <span class="foot"><span></span><span>Vedi i prezzi <Fragment set:html={arrow} /></span></span>
+        </span>
+      </a>
+    </div>
+    <p class="small muted" style="margin-top:22px">In ogni categoria trovi il filtro <span class="badge badge-veg">Vegetariano</span> per vedere solo i prodotti senza carne né pesce.</p>
+    <p class="small muted" style="margin-top:10px">Gli allergeni indicati sono quelli principali di ogni ricetta. Per intolleranze o allergie scrivici prima di ordinare: per i menu personalizzati potrebbe essere applicato un piccolo sovrapprezzo.</p>
+  </section>
+
+  <Blocchi />
+</Base>
+
+<style>
+  .cat { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
+  .cat img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .b { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  h2 { font-size: 34px; color: var(--brand-strong); }
+  .foot { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--brand-strong); }
+  .foot span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
+  .feste { background: var(--surface-tint); border: 1px dashed var(--brand); }
+  @media (max-width: 719px) {
+    .cat img { aspect-ratio: 16 / 9; }
+    h2 { font-size: 30px; }
+  }
+</style>

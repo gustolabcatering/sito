@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Recensioni from '../components/Recensioni.astro';
+import Blocchi from '../components/Blocchi.astro';
+import { u, img, CONTATTI } from '../lib/site.js';
+const valori = [
+  ['Semplicità', 'Piatti semplici, in cui i sapori naturali degli ingredienti sono i protagonisti.'],
+  ['Gusto', 'Ingredienti scelti con cura, locali e di stagione, per ricette genuine.'],
+  ['Tradizione', 'Ricette tramandate di generazione in generazione, con la passione di sempre.'],
+];
+---
+<Base title="Chi siamo" description="GustoLab Catering Homemade è un catering a conduzione familiare tra Roma e Guidonia, specializzato in frolle, lievitati e cucina vegetariana." current="chi-siamo">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › Chi siamo</p>
+    <p class="eyebrow" style="margin-top:22px">La nostra storia</p>
+    <h1>Una cucina di famiglia</h1>
+    <p class="lead">GustoLab Catering Homemade è un catering a conduzione familiare tra Roma e Guidonia.</p>
+  </section>
+
+  <section class="wrap section storia">
+    <img src={img('cucina.webp')} alt="Mani che preparano una pizza con pomodoro fresco" width="560" height="420" />
+    <div>
+      <p>GustoLab nasce dalla passione per la cucina tradizionale. Prepariamo tutto in casa, con ingredienti di prima qualità, per rendere speciali le feste e gli eventi dei nostri clienti.</p>
+      <p>Siamo specializzati in frolle e lievitati: i nostri bottoncini a lunga lievitazione sono il prodotto che i clienti ci chiedono di più. Diamo grande attenzione anche alla cucina vegetariana e a chi ha intolleranze.</p>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">I nostri valori</h2>
+    <div class="grid grid-3">
+      {valori.map(([t, d]) => <div class="card val"><h3>{t}</h3><p class="small muted">{d}</p></div>)}
+    </div>
+    <div class="card info">
+      <div><h3>Sicurezza alimentare</h3><p class="small muted">Lavoriamo secondo le procedure HACCP. Certificazione {CONTATTI.haccp}.</p></div>
+      <div><h3>Dove siamo</h3><p class="small muted">{CONTATTI.indirizzo}. Si riceve su appuntamento.</p></div>
+    </div>
+  </section>
+
+  <Recensioni set="chi-siamo" titolo="Cosa dicono di noi" />
+  <Blocchi esigenza={false} />
+</Base>
+
+<style>
+  .storia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .storia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  .storia p + p { margin-top: 14px; }
+  .val { padding: 18px; }
+  .val h3, .info h3 { font-size: 26px; color: var(--brand-strong); margin-bottom: 6px; }
+  .info { margin-top: 22px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 719px) {
+    .storia, .info { grid-template-columns: 1fr; gap: 18px; }
+  }
+</style>

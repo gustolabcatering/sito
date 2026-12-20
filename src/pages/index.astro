@@ -1,0 +1,188 @@
+---
+import Base from '../layouts/Base.astro';
+import Recensioni from '../components/Recensioni.astro';
+import Blocchi from '../components/Blocchi.astro';
+import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
+
+const punti = [
+  ['Homemade', 'Impasti a lunga lievitazione, frolle e ricette di famiglia.'],
+  ['Su misura', 'Menu adattati a intolleranze e allergie, anche senza lattosio.'],
+  ['Vegetariano', 'Bottoncini, primi e contorni pensati per chi non mangia carne.'],
+  ['Prezzi chiari', 'Componi il preventivo online e vedi il totale prima di ordinare.'],
+];
+const specialita = [
+  { t: 'Bottoncini gourmet', d: 'Panini soffici a lunga lievitazione, farciti in tanti gusti.', img: img('cat-bottoncini.webp'), alt: 'Bottoncini gourmet colorati con semi, su vassoio', href: u('/specialita/salato/') },
+  { t: 'Salato', d: 'Pizzette, rustici, tramezzini, torte rustiche e fritti.', img: img('cat-salato.webp'), alt: 'Rustici di pasta sfoglia dorati con wurstel', href: u('/specialita/salato/') },
+  { t: 'Primi e secondi', d: 'Lasagne, timballi, arrosti e polpette al sugo, a porzione.', img: img('cat-primi-secondi.webp'), alt: 'Lasagna al sugo e polpette al sugo in teglia', href: u('/specialita/primi-piatti/') },
+  { t: 'Dolci', d: 'Crostate, ciambelloni, tartellette e torte su richiesta.', img: img('cat-dolci.webp'), alt: 'Bombe zuccherate con crema e cioccolato', href: u('/specialita/dolci/') },
+];
+const promo = [
+  { g: MENU[0], t: 'Buffet Classico', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, ciambellone e crostata.', all: 'glutine, latte, uova', img: 'menu-classico.webp', label: ['Buffet', 'Classico'], cta: 'Scegli il formato', href: u('/menu-buffet/#classico') },
+  { g: MENU[1], t: 'Buffet Salato', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, plumcake salato e torta rustica.', all: 'glutine, latte, uova', img: 'menu-salato.webp', label: ['Buffet', 'Salato'], cta: 'Scegli il formato', href: u('/menu-buffet/#salato') },
+  { g: MENU[2], t: 'Apericena', sub: 'Summer · Winter', per: 'Ordine per almeno 10 persone', desc: 'Bottoncini gourmet, tris di fritti o pasta fredda, finger food e tartellette dolci.', all: 'glutine, latte, uova, sedano o sesamo', img: 'menu-apericena.webp', label: ['Menu', 'Apericena'], cta: 'Scegli la versione', href: u('/menu-buffet/#apericena') },
+].map((p) => {
+  const min = Math.min(...p.g.menu.map((m) => m.prezzo));
+  const persona = p.g.menu[0].tipo === 'persona';
+  return { ...p, prezzo: persona ? `${euro(min)} a persona` : `da ${euro(min)} il pacchetto` };
+});
+const passi = [
+  ['Scegli', 'Un menu già pronto oppure i prodotti del listino, salati e dolci.'],
+  ['Ordina', 'Invia la richiesta su WhatsApp o via email: ti confermiamo tutti i dettagli.'],
+  ['Ritira o ricevi', 'In sede a Guidonia oppure a domicilio, gratis entro 5 km.'],
+];
+const insta = [
+  ['pizzette-miste-di-pasta-di-pizza-2', 'Pizzette miste'], ['nobile', 'Bottoncino gourmet Nobile'], ['tiramisu', 'Tiramisù'],
+  ['tramezzini-mignon', 'Tramezzini mignon'], ['vol-au-vent-mix', 'Vol-au-vent mix'], ['cheesecake', 'Cheesecake'],
+];
+---
+<Base title="GustoLab Catering Homemade – Catering a Guidonia e Roma" description="Catering homemade a Guidonia Montecelio: bottoncini, rustici, primi e dolci preparati in casa per compleanni, feste ed eventi aziendali. Preventivo online con il totale subito.">
+  <section class="wrap hero">
+    <div class="txt">
+      <p class="eyebrow">Catering homemade</p>
+      <h1>Delizie homemade per ogni occasione</h1>
+      <p class="payoff">il gusto che sa di casa</p>
+      <p class="lead">Rustici, bottoncini, primi e dolci preparati in casa per compleanni, feste ed eventi aziendali.</p>
+      <div class="btns">
+        <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola il tuo preventivo</a>
+        <a href={CONTATTI.whatsapp} class="btn btn-secondary">Contattaci su WhatsApp</a>
+      </div>
+      <p class="small muted">Vedi subito il totale · Consegna gratuita entro 5 km · Ritiro in sede</p>
+    </div>
+    <img src={img('hero.webp')} alt="Buffet GustoLab con bottoncini farciti, tramezzini, bombe e mini dolci" width="640" height="512" fetchpriority="high" />
+  </section>
+
+  <section class="punti">
+    <div class="wrap grid grid-4">
+      {punti.map(([t, d]) => <div><h2>{t}</h2><p class="small muted">{d}</p></div>)}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Le nostre specialità <a href={u('/listino-prezzi/')}>Vedi tutto il listino</a></h2>
+    <div class="grid grid-4 scroller scroller-narrow" role="region" aria-label="Le nostre specialità">
+      {specialita.map((s) => (
+        <a href={s.href} class="card spec">
+          <img src={s.img} alt={s.alt} loading="lazy" width="400" height="300" />
+          <span class="b"><h3>{s.t}</h3><span class="small muted">{s.d}</span></span>
+        </a>
+      ))}
+    </div>
+    <p class="scroller-hint">Scorri per vederle tutte →</p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Menu buffet in promozione <a href={u('/menu-buffet/')}>Tutti i menu e i formati</a></h2>
+    <div class="grid grid-3 scroller" role="region" aria-label="Menu in promozione">
+      {promo.map((p) => (
+        <article class="card promo">
+          <div class="media">
+            <img src={img(p.img)} alt={`${p.t}: alcuni prodotti del menu`} loading="lazy" width="600" height="400" />
+            <span class="label"><small>{p.label[0]}</small>{p.label[1]}</span>
+          </div>
+          <div class="b">
+            <p class="tags"><span class="badge badge-brand">In promozione</span> <span class="badge">{p.sub}</span></p>
+            <h3>{p.t}</h3>
+            <p class="small muted">{p.per}</p>
+            <p class="price">{p.prezzo}</p>
+            <p class="small">{p.desc}</p>
+            <p class="small muted">Contiene: {p.all}</p>
+            <a href={p.href} class="btn btn-secondary btn-sm">{p.cta}</a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="scroller-hint">Scorri per vederli tutti →</p>
+    <p class="small muted nota">Per menu personalizzati con intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
+  </section>
+
+  <Blocchi cta={false} />
+
+  <section class="wrap section">
+    <h2 class="section-title">Come funziona</h2>
+    <ol class="grid grid-3 passi">
+      {passi.map(([t, d], i) => <li class="card"><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
+    </ol>
+    <p class="small muted nota">Organizziamo il catering per compleanni, anniversari, lauree, battesimi, comunioni, cene aziendali e inaugurazioni.</p>
+  </section>
+
+  <section class="wrap section famiglia">
+    <img src={img('cucina.webp')} alt="Mani che preparano una pizza con pomodoro fresco" loading="lazy" width="560" height="420" />
+    <div>
+      <h2>Una cucina di famiglia</h2>
+      <p>GustoLab nasce dalla passione per la cucina tradizionale ed è gestito in famiglia. Siamo specializzati in frolle e lievitati, con un'attenzione particolare alla cucina vegetariana.</p>
+      <div class="valori">
+        <div><h3>Semplicità</h3><p class="small muted">Piatti semplici, con i sapori naturali in primo piano.</p></div>
+        <div><h3>Gusto</h3><p class="small muted">Ingredienti scelti con cura, locali e di stagione.</p></div>
+        <div><h3>Tradizione</h3><p class="small muted">Ricette tramandate di generazione in generazione.</p></div>
+      </div>
+      <a href={u('/chi-siamo/')}>La nostra storia</a>
+    </div>
+  </section>
+
+  <Recensioni />
+
+  <section class="wrap section">
+    <h2 class="section-title">Seguici su Instagram <a href={CONTATTI.instagram} class="btn btn-primary btn-sm insta-btn">Segui {CONTATTI.instagramNome}</a></h2>
+    <p class="muted">Le novità del listino, i menu del momento e i buffet appena preparati.</p>
+    <a href={CONTATTI.instagram} class="insta" aria-label={`Apri il profilo Instagram ${CONTATTI.instagramNome}`}>
+      {insta.map(([f, a]) => <img src={foto(f)} alt={a} loading="lazy" width="200" height="200" />)}
+    </a>
+  </section>
+
+  <Blocchi esigenza={false} telefono={true} />
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 48px; }
+  .hero .txt { display: flex; flex-direction: column; gap: 18px; }
+  .hero h1 { font-size: 68px; line-height: 0.98; }
+  .hero .payoff { font-size: 34px; margin-top: -8px; }
+  .hero img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-md); }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .punti { background: var(--surface-card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
+  .punti h2 { font-size: 26px; color: var(--brand-strong); }
+  .spec { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
+  .spec img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+  .spec .b { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .spec h3 { font-size: 28px; }
+  .promo { display: flex; flex-direction: column; }
+  .promo .media { position: relative; padding: 14px 14px 0; }
+  .promo .media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-sm); }
+  .label { position: absolute; left: 50%; top: calc(50% + 7px); transform: translate(-50%, -50%); background: rgba(250, 244, 232, 0.94); border-radius: var(--radius-pill); padding: 6px 20px 8px; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 28px; line-height: 1; color: var(--brand-strong); }
+  .label small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
+  .promo .b { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .promo h3 { font-size: 32px; }
+  .promo .price { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
+  .promo .btn { align-self: flex-start; margin-top: auto; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nota { margin-top: 12px; }
+  .passi { list-style: none; padding: 0; }
+  .passi li { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .passi .n { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  .passi h3 { font-size: 28px; }
+  .famiglia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .famiglia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  .famiglia h2 { font-size: 44px; color: var(--brand-strong); margin-bottom: 12px; }
+  .valori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0; }
+  .valori h3 { font-size: 22px; }
+  .insta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+  .insta img { aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); width: 100%; }
+  @media (max-width: 1023px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 52px; }
+  }
+  @media (max-width: 719px) {
+    .hero { padding-top: 28px; gap: 20px; }
+    .hero h1 { font-size: 44px; }
+    .hero .payoff { font-size: 26px; }
+    .btns { flex-direction: column; }
+    .punti .grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+    .punti h2 { font-size: 22px; }
+    .spec h3 { font-size: 24px; }
+    .famiglia { grid-template-columns: 1fr; gap: 18px; }
+    .famiglia h2 { font-size: 34px; }
+    .valori { grid-template-columns: 1fr; gap: 8px; }
+    .insta { grid-template-columns: repeat(3, 1fr); }
+    .insta-btn { display: none; }
+  }
+</style>

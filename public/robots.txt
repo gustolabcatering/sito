@@ -1,0 +1,7 @@
+# Fase di prova: il sito non deve essere indicizzato.
+# Al lancio sostituire con:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://www.gustolab.it/sitemap-index.xml
+User-agent: *
+Disallow: /

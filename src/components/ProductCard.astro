@@ -1,0 +1,74 @@
+---
+// Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo, descrizione breve, allergeni.
+import { foto, prezzo } from '../lib/site.js';
+const { item } = Astro.props;
+const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
+function breve(t = '', n = 110) {
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n);
+  return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche vegetariano' : null;
+---
+<article class="pcard card" data-veg={item.veg ? 'si' : 'no'}>
+  {foto_.length === 0 && (
+    <div class="ph" aria-hidden="true"><span>{item.n[0]}</span><small>Foto in arrivo</small></div>
+  )}
+  {foto_.length === 1 && <img src={foto(foto_[0])} alt={item.n} loading="lazy" width="400" height="300" />}
+  {foto_.length > 1 && (
+    <div class="gal">
+      <div class="track" tabindex="0" aria-label={`Foto di ${item.n}`}>
+        {foto_.map((f, i) => <img src={foto(f)} alt={i === 0 ? item.n : `${item.n}, foto ${i + 1}`} loading="lazy" width="400" height="300" />)}
+      </div>
+      <span class="count">{foto_.length} foto</span>
+      <div class="dots" aria-hidden="true">{foto_.map((_, i) => <i class:list={{ on: i === 0 }} />)}</div>
+    </div>
+  )}
+  <div class="body">
+    <h3>{item.n}</h3>
+    <p class="price">{prezzo(item.p, item.u)}</p>
+    {item.desc && <p class="desc">{breve(item.desc)}</p>}
+    <div class="tags">
+      {veg && <span class="badge badge-veg">{veg}</span>}
+      {(item.all ?? []).map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}
+    </div>
+  </div>
+</article>
+
+<style>
+  .pcard { display: flex; flex-direction: column; }
+  .pcard > img, .track img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .ph { aspect-ratio: 4 / 3; background: var(--surface-tint); color: var(--brand-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ph span { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1; }
+  .ph small { font-size: 12px; font-weight: 500; }
+  .gal { position: relative; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .track img { flex: 0 0 100%; scroll-snap-align: start; }
+  .count { position: absolute; top: 8px; right: 8px; font-size: 12px; background: rgba(59, 42, 32, 0.75); color: #fff; border-radius: 10px; padding: 1px 8px; }
+  .dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
+  .dots i.on { background: #fff; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  h3 { font-family: var(--font-sans); font-weight: 500; font-size: 16px; line-height: 1.3; }
+  .price { font-weight: 600; color: var(--brand-strong); }
+  .desc { font-size: 14px; color: var(--ink-muted); }
+  .tags { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+  @media (max-width: 719px) {
+    .pcard > img, .track img, .ph { aspect-ratio: 1 / 1; }
+    .body { padding: 10px 10px 12px; gap: 4px; }
+    h3, .price { font-size: 15px; }
+    .desc { display: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.pcard .gal').forEach((gal) => {
+    const track = gal.querySelector<HTMLElement>('.track');
+    const dots = gal.querySelectorAll('.dots i');
+    track?.addEventListener('scroll', () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    }, { passive: true });
+  });
+</script>

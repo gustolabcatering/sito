@@ -1,5 +1,38 @@
-# gustolab.it
+# gustolab.it — sito di GustoLab Catering Homemade
 
-Sito di GustoLab Catering Homemade, costruito con Astro e pubblicato su GitHub Pages.
+Sito statico fatto con [Astro](https://astro.build), pubblicato su GitHub Pages.
 
-In costruzione: le istruzioni complete arrivano con la base del progetto.
+- **Test:** https://gustolabcatering.github.io/sito/ (non indicizzato da Google)
+- **Preventivo:** resta su https://preventivi.gustolab.it (repository `preventivi`)
+
+## Lavorare da VS Code
+
+1. Installa [Node.js](https://nodejs.org) (versione LTS) e l'estensione **Astro** di VS Code.
+2. Clona il repository e apri la cartella in VS Code.
+3. Nel terminale: `npm install` (solo la prima volta).
+4. `npm run dev` e apri l'indirizzo che compare (di solito http://localhost:4321/sito/). Le modifiche si vedono subito.
+5. Prima di iniziare fai sempre `git pull`: anche Claude lavora su questo repository.
+6. Fai commit e push su `main`: il sito si ripubblica da solo in 1–2 minuti (scheda **Actions** su GitHub).
+
+## Dove sono le cose
+
+| Cosa | File |
+|---|---|
+| Contatti, P.IVA, link, categorie | `src/lib/site.js` |
+| Prodotti, prezzi, allergeni, menu | `src/data/catalogo.json` (copia dal preventivo) |
+| Testi dei menu buffet e menu delle feste | `src/data/menu-extra.js` |
+| Recensioni | `src/data/recensioni.js` |
+| Pagine per zona | `src/data/zone.js` |
+| Colori, font, componenti base | `src/styles/global.css` |
+| Pagine | `src/pages/` |
+| Foto prodotti / immagini del sito | `public/foto/`, `public/img/` |
+
+Per aggiornare prezzi e prodotti dal preventivo: `npm run sync-dati -- ../preventivi` (percorso del clone di `preventivi`), poi copia le foto nuove in `public/foto/`.
+
+## Checklist per il lancio su www.gustolab.it
+
+1. `astro.config.mjs`: `site: 'https://www.gustolab.it'` e `base: '/'`.
+2. Aggiungi `public/CNAME` con `www.gustolab.it`.
+3. `src/layouts/Base.astro`: `NOINDEX = false`.
+4. `public/robots.txt`: togli `Disallow: /` e aggiungi la sitemap.
+5. DNS: punta `www` a GitHub Pages (togliendo Google Sites) e attiva HTTPS nelle impostazioni Pages.

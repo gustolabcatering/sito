@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Blocchi from '../components/Blocchi.astro';
+import { u, img, CONTATTI } from '../lib/site.js';
+const eventi = [
+  ['eventi-privati.webp', 'Eventi privati', 'Compleanni, anniversari, feste in casa e tra amici.'],
+  ['eventi-aziendali.webp', 'Eventi aziendali', 'Inaugurazioni, riunioni, pranzi e aperitivi di lavoro.'],
+  ['occasioni-speciali.webp', 'Occasioni speciali', 'Lauree, battesimi, comunioni e cresime.'],
+];
+const passi = [
+  ['Scegli', 'Un menu buffet già pronto oppure i prodotti del listino, salati e dolci. Nel preventivo online vedi subito il totale.'],
+  ['Ordina', 'Inviaci la richiesta su WhatsApp o via email con data, numero di persone ed eventuali intolleranze. Ti confermiamo tutti i dettagli.'],
+  ['Ritira o ricevi', 'Ritiri in sede a Guidonia oppure consegniamo a domicilio, con tutto imballato per il trasporto.'],
+];
+---
+<Base title="Servizi di catering" description="Catering homemade per eventi privati, aziendali e occasioni speciali a Guidonia Montecelio: ritiro in sede o consegna a domicilio, gratis entro 5 km." current="servizi">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › Servizi</p>
+    <p class="eyebrow" style="margin-top:22px">Catering per ogni occasione</p>
+    <h1>Servizi</h1>
+    <p class="lead">Dalla cena in famiglia al compleanno fino all'evento aziendale: prepariamo tutto in casa e tu scegli se ritirare o ricevere a domicilio.</p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Per quali eventi</h2>
+    <div class="grid grid-3">
+      {eventi.map(([f, t, d]) => (
+        <article class="card ev">
+          <img src={img(f)} alt={t} loading="lazy" width="400" height="300" />
+          <div><h3>{t}</h3><p class="small muted">{d}</p></div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Come funziona</h2>
+    <ol class="grid grid-3 passi">
+      {passi.map(([t, d], i) => <li class="card"><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="wrap section due">
+    <div>
+      <h2 class="section-title">Consegna e ritiro</h2>
+      <table class="card">
+        <thead><tr><th>Opzione</th><th>Dettagli</th><th>Costo</th></tr></thead>
+        <tbody>
+          <tr><td>Ritiro in sede</td><td>{CONTATTI.indirizzo}, su appuntamento</td><td class="g">Gratis</td></tr>
+          <tr><td>Consegna entro 5 km</td><td>Puntuale, con tutto imballato per il trasporto</td><td class="g">Gratis</td></tr>
+          <tr><td>Consegna oltre 5 km</td><td>Scrivici la zona e la concordiamo insieme</td><td>Da concordare</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:12px"><a href={u('/catering-guidonia-montecelio/')}>Le zone di Guidonia Montecelio che serviamo</a></p>
+    </div>
+    <div>
+      <h2 class="section-title">Intolleranze e allergie</h2>
+      <p>Ogni prodotto del listino riporta gli allergeni principali. Possiamo adattare i menu a intolleranze e allergie, anche senza lattosio: indicale nella richiesta e ti diciamo cosa possiamo preparare.</p>
+      <p class="small muted" style="margin-top:10px">Per i menu personalizzati potrebbe essere applicato un piccolo sovrapprezzo.</p>
+    </div>
+  </section>
+
+  <Blocchi />
+</Base>
+
+<style>
+  .ev img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .ev div { padding: 14px 16px 18px; }
+  .ev h3 { font-size: 28px; }
+  .passi { list-style: none; padding: 0; }
+  .passi li { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .passi .n { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  .passi h3 { font-size: 28px; }
+  .due { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.g { color: var(--brand-strong); font-weight: 600; }
+  @media (max-width: 719px) {
+    .due { grid-template-columns: 1fr; gap: 0; }
+    th, td { padding: 10px; font-size: 14px; }
+  }
+</style>

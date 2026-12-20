@@ -1,0 +1,44 @@
+---
+// Blocchi ricorrenti in fondo alle pagine: "Hai un'esigenza particolare?" e il riquadro preventivo.
+import { CONTATTI, img } from '../lib/site.js';
+const { esigenza = true, cta = true, telefono = false } = Astro.props;
+---
+{esigenza && (
+  <section class="wrap section">
+    <div class="esigenza">
+      <h2>Hai un'esigenza particolare?</h2>
+      <p>Per eventi su misura o richieste fuori listino, <a href={CONTATTI.form}>descrivici la tua richiesta</a> oppure <a href={CONTATTI.whatsapp}>contattaci su WhatsApp</a>.</p>
+    </div>
+  </section>
+)}
+{cta && (
+  <section class="wrap section">
+    <div class="cta">
+      <div class="txt">
+        <h2>Richiedi un preventivo e lasciati deliziare!</h2>
+        <p>Scegli i prodotti, vedi subito il totale e inviaci la richiesta.</p>
+        <div class="btns">
+          <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola il tuo preventivo</a>
+          <a href={CONTATTI.whatsapp} class="btn btn-secondary">Contattaci su WhatsApp</a>
+        </div>
+      </div>
+      {telefono && <img src={img('preventivo-mobile.webp')} alt="La pagina Calcola preventivo sul telefono" loading="lazy" width="180" height="300" />}
+    </div>
+  </section>
+)}
+
+<style>
+  .esigenza { background: var(--surface-card); border: 1px dashed var(--brand); border-radius: var(--radius-md); padding: 18px 22px; }
+  .esigenza h2 { font-size: 28px; color: var(--brand-strong); margin-bottom: 6px; }
+  .cta { background: var(--surface-tint); border-radius: var(--radius-md); padding: 40px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .cta h2 { font-size: 40px; color: var(--brand-strong); }
+  .cta .txt p { margin-top: 10px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  .cta img { width: 180px; height: auto; }
+  @media (max-width: 719px) {
+    .cta { padding: 24px 18px; flex-direction: column; text-align: center; }
+    .cta h2 { font-size: 32px; }
+    .btns { flex-direction: column; }
+    .cta img { width: 150px; }
+  }
+</style>

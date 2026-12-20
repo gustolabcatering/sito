@@ -1,0 +1,129 @@
+// Dati di contatto e funzioni comuni a tutto il sito.
+import catalogo from '../data/catalogo.json';
+
+export const CONTATTI = {
+  telefono: '+39 338 286 3573',
+  tel: 'tel:+393382863573',
+  whatsapp: 'https://wa.me/393382863573',
+  email: 'gustolabcatering@gmail.com',
+  instagram: 'https://www.instagram.com/gustolab_catering',
+  instagramNome: '@gustolab_catering',
+  form: 'https://forms.gle/5XBZp2mbBDvximnRA',
+  preventivo: 'https://preventivi.gustolab.it',
+  indirizzo: 'Via Capoterra 1, Guidonia',
+  maps: 'https://maps.google.com/?cid=4542292457395254358',
+  recensioni: 'https://maps.google.com/?cid=4542292457395254358',
+  piva: '17629701008',
+  haccp: 'C417-116554-964266',
+};
+
+export const RECENSIONI_GOOGLE = { media: '5,0', totale: 39 };
+
+/** Percorso interno con la base del sito (es. /sito/ in fase di prova). */
+export function u(path = '') {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (!path || path === '/') return base + '/';
+  return base + (path.startsWith('/') ? path : '/' + path);
+}
+
+export function foto(slug) {
+  return u(`/foto/${slug}.webp`);
+}
+
+export function img(nome) {
+  return u(`/img/${nome}`);
+}
+
+const UNITA = { kg: 'al kg', pz: 'al pezzo', porz: 'a porzione' };
+
+export function euro(n) {
+  return n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+export function prezzo(p, u) {
+  return `${euro(p)} ${UNITA[u] ?? ''}`.trim();
+}
+
+export function allergeni(list) {
+  if (!list || !list.length) return 'Senza allergeni principali';
+  return list.map((a, i) => (i === 0 ? a[0].toUpperCase() + a.slice(1) : a)).join(', ');
+}
+
+// ---- Catalogo -------------------------------------------------------------
+
+const ALL_B = ['glutine', 'latte', 'uova'];
+const GOURMET_VEG = ['Mediterraneo', 'Bosco', 'Nobile', 'Vesuvio'];
+const EXTRA_AL = { Nobile: ['frutta a guscio'] };
+
+const BOTTONCINI = [
+  {
+    t: 'Bottoncini classici',
+    items: [
+      {
+        n: 'Bottoncini classici', p: 1, u: 'pz', all: ALL_B, foto: 'classico',
+        desc: 'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',
+      },
+    ],
+  },
+  {
+    t: 'Bottoncini gourmet',
+    items: catalogo.gourmet.gusti.map(([g, ing]) => ({
+      n: `Bottoncino ${g}`, p: catalogo.gourmet.prezzo, u: 'pz',
+      all: [...ALL_B, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
+      desc: ing.endsWith('.') ? ing : ing + '.', veg: GOURMET_VEG.includes(g),
+    })),
+  },
+];
+
+const byName = Object.fromEntries(catalogo.cat.map((c) => [c.c, c]));
+
+export const CATEGORIE = [
+  {
+    slug: 'salato', nome: 'Salato', cover: 'rustici-mix',
+    titolo: 'Salato per buffet e aperitivi',
+    breve: 'Bottoncini classici e gourmet, pizze, rustici, tramezzini, finger food e fritti.',
+    intro: 'I nostri bottoncini, classici o gourmet in 10 gusti, e poi pizze al taglio, rustici di sfoglia, tramezzini, finger food e fritti, tutto preparato in casa. Si ordina al kg o al pezzo: nel preventivo online vedi subito il totale.',
+    gruppi: [...BOTTONCINI, ...byName['Salato'].groups],
+  },
+  {
+    slug: 'primi-piatti', nome: 'Primi piatti', cover: 'lasagna-al-ragu',
+    titolo: 'Primi piatti in teglia',
+    breve: 'Lasagne, cannelloni, timballi e paste fredde, in teglia o a porzione.',
+    intro: 'Lasagne, cannelloni, timballi, crêpes e paste fredde preparati in casa, da servire caldi o freddi. Si ordinano al kg: nel preventivo online vedi subito il totale.',
+    gruppi: byName['Primi piatti'].groups,
+  },
+  {
+    slug: 'secondi-piatti', nome: 'Secondi piatti', cover: 'polpette-al-sugo',
+    titolo: 'Secondi piatti pronti da servire',
+    breve: 'Polpette, arrosti, involtini e saltimbocca, pronti da servire.',
+    intro: 'Polpette, arrosti, involtini, saltimbocca e rollè preparati in casa, al kg o a porzione, da scaldare e servire.',
+    gruppi: byName['Secondi piatti'].groups,
+  },
+  {
+    slug: 'contorni', nome: 'Contorni', cover: 'patate-al-forno',
+    titolo: 'Contorni di verdure e patate',
+    breve: 'Patate al forno, verdure grigliate e pastellate, insalata russa.',
+    intro: 'Patate al forno, verdure grigliate, ripassate o pastellate e insalata russa, per completare il buffet.',
+    gruppi: byName['Contorni'].groups,
+  },
+  {
+    slug: 'dolci', nome: 'Dolci', cover: 'crostata-di-frutta',
+    titolo: 'Dolci fatti in casa',
+    breve: 'Torte, crostate, monoporzioni e dolcetti per chiudere in bellezza.',
+    intro: 'Torte, crostate, biscotti, monoporzioni e dolcetti preparati in casa per chiudere in bellezza ogni festa.',
+    gruppi: byName['Dolce'].groups,
+  },
+];
+
+export const FESTIVITA = byName['Per le festività'];
+
+export function prodotti(cat) {
+  return cat.gruppi.flatMap((g) => g.items);
+}
+
+export function prezzoMinimo(cat) {
+  const i = prodotti(cat).reduce((a, b) => (b.p < a.p ? b : a));
+  return `da ${prezzo(i.p, i.u)}`;
+}
+
+export const MENU = catalogo.menu;

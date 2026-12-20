@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import { u, img, CONTATTI } from '../../lib/site.js';
+import { ZONE } from '../../data/zone.js';
+
+export function getStaticPaths() {
+  return ZONE.map((z) => ({ params: { zona: z.slug }, props: { z } }));
+}
+const { z } = Astro.props;
+const altre = ZONE.filter((x) => x.slug !== z.slug);
+---
+<Base title={z.titolo} description={z.descrizione} current="servizi">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/catering-guidonia-montecelio/')}>Guidonia Montecelio</a> › {z.nome}</p>
+    <p class="eyebrow" style="margin-top:22px">Catering homemade</p>
+    <h1>{z.titolo}</h1>
+    <p class="lead">{z.intro}</p>
+    <ul class="focus">{z.focus.map((f) => <li class="badge">{f}</li>)}</ul>
+  </section>
+
+  <section class="wrap section corpo">
+    <div>
+      {z.paragrafi.map((p) => <p>{p}</p>)}
+      <div class="btns">
+        <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola il tuo preventivo</a>
+        <a href={u('/menu-buffet/')} class="btn btn-secondary">Vedi i menu buffet</a>
+      </div>
+    </div>
+    <img src={img('hero.webp')} alt="Buffet GustoLab con bottoncini farciti, tramezzini e mini dolci" loading="lazy" width="560" height="448" />
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Altre zone di Guidonia Montecelio</h2>
+    <p class="altre">
+      {altre.map((x) => <a href={u(`/catering-guidonia-montecelio/${x.slug}/`)} class="chip">{x.nome}</a>)}
+      <a href={u('/catering-guidonia-montecelio/')} class="chip">Tutte le frazioni</a>
+    </p>
+  </section>
+
+  <Blocchi />
+</Base>
+
+<style>
+  .focus { list-style: none; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+  .focus .badge { font-size: 14px; padding: 3px 10px; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); }
+  .corpo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+  .corpo p + p { margin-top: 14px; }
+  .corpo img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-md); }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .altre { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 719px) {
+    .corpo { grid-template-columns: 1fr; gap: 20px; }
+    .btns { flex-direction: column; }
+  }
+</style>

@@ -1,0 +1,16 @@
+{
+  "name": "gustolab-sito",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sito gustolab.it — GustoLab Catering Homemade",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "sync-dati": "node scripts/sync-dati.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  }
+}

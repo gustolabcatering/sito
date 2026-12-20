@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Blocchi from '../components/Blocchi.astro';
+import { u, CONTATTI } from '../lib/site.js';
+const canali = [
+  { t: 'WhatsApp', v: CONTATTI.telefono, d: 'Il modo più veloce per chiederci un preventivo o un consiglio.', cta: 'Scrivici su WhatsApp', href: CONTATTI.whatsapp },
+  { t: 'Telefono', v: CONTATTI.telefono, d: 'Chiamaci per parlare del tuo evento.', cta: 'Chiama', href: CONTATTI.tel },
+  { t: 'Email', v: CONTATTI.email, d: 'Per richieste dettagliate o se preferisci scrivere.', cta: 'Scrivi una email', href: `mailto:${CONTATTI.email}` },
+  { t: 'Instagram', v: CONTATTI.instagramNome, d: 'Le novità del listino e i buffet appena preparati.', cta: 'Seguici', href: CONTATTI.instagram },
+];
+const mapSrc = 'https://www.google.com/maps?q=Via+Capoterra+1,+00012+Guidonia+Montecelio+RM&output=embed';
+---
+<Base title="Contatti" description="Contatta GustoLab Catering: WhatsApp e telefono +39 338 286 3573, email gustolabcatering@gmail.com. Via Capoterra 1, Guidonia, su appuntamento." current="contatti">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › Contatti</p>
+    <p class="eyebrow" style="margin-top:22px">Siamo qui per te</p>
+    <h1>Contatti</h1>
+    <p class="lead">Scrivici per un preventivo, una domanda sugli ingredienti o un evento su misura. Ti rispondiamo il prima possibile.</p>
+  </section>
+
+  <section class="wrap section">
+    <div class="grid grid-4 canali">
+      {canali.map((c) => (
+        <article class="card">
+          <h2>{c.t}</h2>
+          <p class="v">{c.v}</p>
+          <p class="small muted">{c.d}</p>
+          <a href={c.href} class="btn btn-secondary btn-sm">{c.cta}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section dove">
+    <div>
+      <h2 class="section-title">Dove siamo</h2>
+      <p><strong>Via Capoterra 1, Guidonia (Roma)</strong></p>
+      <p class="muted">Si riceve su appuntamento: scrivici per concordare il ritiro o un incontro.</p>
+      <p class="muted">Consegna gratuita entro 5 km. Oltre, la consegna si concorda.</p>
+      <a href={CONTATTI.maps} class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Apri in Google Maps</a>
+    </div>
+    <div class="map" data-src={mapSrc}>
+      <button type="button" class="btn btn-secondary btn-sm">Mostra la mappa</button>
+      <p class="small muted">La mappa è di Google: caricandola accetti i suoi cookie.</p>
+    </div>
+  </section>
+
+  <Blocchi />
+</Base>
+
+<script>
+  document.querySelector<HTMLElement>('.map button')?.addEventListener('click', (e) => {
+    const box = (e.currentTarget as HTMLElement).closest<HTMLElement>('.map');
+    if (!box) return;
+    box.innerHTML = `<iframe src="${box.dataset.src}" title="Mappa: Via Capoterra 1, Guidonia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  });
+</script>
+
+<style>
+  .canali article { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .canali h2 { font-size: 26px; }
+  .canali .v { font-weight: 500; overflow-wrap: anywhere; }
+  .canali .btn { align-self: flex-start; margin-top: auto; }
+  .dove { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: start; }
+  .dove p { margin-bottom: 8px; }
+  .map { min-height: 320px; border-radius: var(--radius-md); background: var(--surface-tint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; text-align: center; padding: 16px; }
+  .map :global(iframe) { width: 100%; height: 360px; border: 0; }
+  @media (max-width: 719px) {
+    .canali { grid-template-columns: 1fr; }
+    .dove { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>

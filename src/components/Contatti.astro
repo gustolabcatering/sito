@@ -1,0 +1,78 @@
+---
+// Pulsante "Contattaci" (desktop) e barra in basso (mobile) con il pannello dei contatti rapidi.
+import { CONTATTI } from '../lib/site.js';
+const ic = {
+  wa: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+  tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  form: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+};
+const voci = [
+  { href: CONTATTI.whatsapp, t: 'Scrivici su WhatsApp', s: 'Il modo più veloce', i: ic.wa },
+  { href: CONTATTI.tel, t: 'Chiamaci', s: CONTATTI.telefono, i: ic.tel },
+  { href: `mailto:${CONTATTI.email}`, t: 'Scrivici una email', s: CONTATTI.email, i: ic.mail },
+  { href: CONTATTI.form, t: 'Descrivi la tua richiesta', s: 'Per eventi su misura', i: ic.form },
+];
+const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+---
+<div class="contatti-rapidi">
+  <div id="pannello-contatti" class="panel" hidden>
+    <p class="title">Come preferisci contattarci?</p>
+    <p class="small muted">Ti rispondiamo il prima possibile.</p>
+    <ul>
+      {voci.map((v) => (
+        <li>
+          <a href={v.href} target={v.href.startsWith('http') ? '_blank' : undefined} rel={v.href.startsWith('http') ? 'noopener' : undefined}>
+            <span class="ico" set:html={svg(v.i)} />
+            <span><strong>{v.t}</strong><span class="small muted">{v.s}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="mob-bar">
+    <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola preventivo</a>
+    <button type="button" class="toggle round" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Apri i contatti" set:html={svg(ic.chat, 22)} />
+  </div>
+  <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false">
+    <Fragment set:html={svg(ic.chat, 18)} /><span>Contattaci</span>
+  </button>
+</div>
+
+<script>
+  const panel = document.getElementById('pannello-contatti');
+  const toggles = document.querySelectorAll<HTMLButtonElement>('.contatti-rapidi .toggle');
+  const set = (open: boolean) => {
+    if (panel) panel.hidden = !open;
+    toggles.forEach((t) => {
+      t.setAttribute('aria-expanded', String(open));
+      if (t.classList.contains('round')) t.setAttribute('aria-label', open ? 'Chiudi i contatti' : 'Apri i contatti');
+    });
+  };
+  toggles.forEach((t) => t.addEventListener('click', () => set(panel?.hidden ?? true)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+</script>
+
+<style>
+  .contatti-rapidi { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .panel { width: 320px; background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-float); padding: 16px; }
+  .panel[hidden] { display: none; }
+  .title { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.1; }
+  ul { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  li a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); }
+  li a:hover { background: var(--surface-sunken); color: var(--ink); }
+  li a > span:last-child { display: flex; flex-direction: column; }
+  .ico { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; }
+  .fab { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: var(--radius-pill); border: 0; background: var(--brand); color: var(--on-brand); font: 600 15px var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; }
+  .fab:hover { background: var(--brand-strong); }
+  .mob-bar { display: none; }
+  @media (max-width: 719px) {
+    .contatti-rapidi { left: 0; right: 0; bottom: 0; gap: 0; align-items: stretch; }
+    .panel { width: auto; margin: 0 12px 10px; }
+    .fab { display: none; }
+    .mob-bar { display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(250, 244, 232, 0.96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
+    .mob-bar .btn { flex: 1; }
+    .round { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--brand); background: var(--surface-card); color: var(--brand-strong); display: grid; place-items: center; cursor: pointer; }
+  }
+</style>

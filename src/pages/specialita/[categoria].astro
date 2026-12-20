@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import { u, foto, CATEGORIE, prodotti, prezzoMinimo } from '../../lib/site.js';
+
+export function getStaticPaths() {
+  return CATEGORIE.map((c) => ({ params: { categoria: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const tutti = prodotti(cat);
+const nVeg = tutti.filter((i) => i.veg).length;
+const altre = CATEGORIE.filter((c) => c.slug !== cat.slug);
+const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+---
+<Base title={cat.titolo} description={cat.intro} current="specialita" sub={cat.slug} image={foto(cat.cover)}>
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/specialita/')}>Specialità</a> › {cat.nome}</p>
+  </section>
+  <nav class="catnav" aria-label="Categorie">
+    <div class="wrap">
+      {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.nome}</a>)}
+    </div>
+  </nav>
+  <section class="wrap">
+    <h1>{cat.titolo}</h1>
+    <p class="lead">{cat.intro}</p>
+    <div class="filtri" role="group" aria-label="Filtra i prodotti">
+      <button type="button" class="chip" data-f="tutti" aria-pressed="true">Tutti ({tutti.length})</button>
+      {nVeg > 0 && <button type="button" class="chip chip-veg" data-f="veg" aria-pressed="false">Vegetariani ({nVeg})</button>}
+    </div>
+  </section>
+
+  <section class="wrap prodotti">
+    {cat.gruppi.map((g) => (
+      <div class="gruppo">
+        {g.t && <h2>{g.t} <span>{g.items.length} prodotti</span></h2>}
+        <div class="grid grid-4">
+          {g.items.map((item) => <ProductCard item={item} />)}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Scopri le altre specialità</h2>
+    <div class="altre">
+      {altre.map((c) => (
+        <a href={u(`/specialita/${c.slug}/`)} class="card altra">
+          <img src={foto(c.cover)} alt="" loading="lazy" width="56" height="56" />
+          <span><strong>{c.nome}</strong><span class="small muted">{prezzoMinimo(c)}</span></span>
+          <Fragment set:html={arrow} />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <Blocchi />
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filtri .chip');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const soloVeg = b.dataset.f === 'veg';
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.prodotti .pcard').forEach((c) => {
+      c.hidden = soloVeg && c.dataset.veg !== 'si';
+    });
+    document.querySelectorAll<HTMLElement>('.prodotti .gruppo').forEach((g) => {
+      g.hidden = !g.querySelector('.pcard:not([hidden])');
+    });
+  }));
+</script>
+
+<style>
+  .catnav { position: sticky; top: var(--header-h); z-index: 20; background: var(--surface-bg); padding: 14px 0; border-bottom: 1px solid var(--line); margin: 16px 0 28px; }
+  .catnav .wrap { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .catnav .wrap::-webkit-scrollbar { display: none; }
+  h1 { font-size: 60px; }
+  .lead { margin-top: 14px; }
+  .filtri { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .gruppo { margin-top: 40px; }
+  .gruppo[hidden] { display: none; }
+  .gruppo h2 { font-size: 36px; color: var(--brand-strong); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 20px; }
+  .gruppo h2 span { font-family: var(--font-sans); font-size: 15px; font-weight: 400; color: var(--ink-muted); }
+  :global(.pcard[hidden]) { display: none; }
+  .altre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .altra { display: flex; align-items: center; gap: 12px; padding: 10px; text-decoration: none; color: var(--brand-strong); }
+  .altra img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius-sm); flex: none; }
+  .altra > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .altra strong { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--ink); }
+  @media (max-width: 1023px) { .altre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 719px) {
+    .catnav { margin: 10px 0 18px; padding: 12px 0; }
+    h1 { font-size: 40px; line-height: 1; }
+    .gruppo { margin-top: 26px; }
+    .gruppo h2 { font-size: 28px; margin-bottom: 12px; }
+    .altre { grid-template-columns: 1fr; gap: 10px; }
+  }
+</style>

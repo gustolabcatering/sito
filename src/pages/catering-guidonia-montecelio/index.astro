@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import Recensioni from '../../components/Recensioni.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import { u, foto, CONTATTI, CATEGORIE } from '../../lib/site.js';
+import { FRAZIONI, ZONE } from '../../data/zone.js';
+const conPagina = Object.fromEntries(ZONE.map((z) => [z.nome, z.slug]));
+---
+<Base title="Catering a Guidonia Montecelio" description="Catering homemade a Guidonia Montecelio e frazioni: Villanova, Villalba, Setteville, Montecelio e le altre. Buffet, bottoncini, salato e dolci fatti in casa." current="servizi">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › Catering a Guidonia Montecelio</p>
+    <p class="eyebrow" style="margin-top:22px">La nostra zona</p>
+    <h1>Catering a Guidonia Montecelio</h1>
+    <p class="lead">GustoLab è un catering homemade con sede a Guidonia, in Via Capoterra 1. Prepariamo in casa buffet, bottoncini, salato, primi, secondi e dolci per feste ed eventi in tutto il comune.</p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Le frazioni che serviamo</h2>
+    <ul class="frazioni">
+      {FRAZIONI.map((f) => (
+        <li>{conPagina[f] ? <a href={u(`/catering-guidonia-montecelio/${conPagina[f]}/`)} class="chip">{f}</a> : <span class="chip">{f}</span>}</li>
+      ))}
+    </ul>
+    <p class="muted" style="margin-top:16px">Ritiro in sede su appuntamento oppure consegna a domicilio: gratis entro 5 km, oltre la concordiamo insieme.</p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Cosa prepariamo</h2>
+    <div class="grid grid-3">
+      {CATEGORIE.slice(0, 3).map((c) => (
+        <a href={u(`/specialita/${c.slug}/`)} class="card cat">
+          <img src={foto(c.cover)} alt={c.nome} loading="lazy" width="400" height="300" />
+          <span><h3>{c.nome}</h3><span class="small muted">{c.breve}</span></span>
+        </a>
+      ))}
+    </div>
+    <p style="margin-top:16px"><a href={u('/specialita/')}>Tutte le specialità</a> · <a href={u('/menu-buffet/')}>Menu buffet a prezzo speciale</a></p>
+  </section>
+
+  <Recensioni />
+  <Blocchi />
+</Base>
+
+<style>
+  .frazioni { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .frazioni a.chip { border-color: var(--brand); color: var(--brand-strong); font-weight: 500; }
+  .cat { text-decoration: none; color: var(--ink); }
+  .cat img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .cat > span { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 18px; }
+  .cat h3 { font-size: 28px; color: var(--brand-strong); }
+</style>

@@ -1,0 +1,52 @@
+---
+import { u, img, CONTATTI, CATEGORIE } from '../lib/site.js';
+const anno = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <img src={img('logo.svg')} alt="GustoLab Catering Homemade" width="150" height="44" class="logo" />
+      <p class="payoff">il gusto che sa di casa</p>
+      <p class="small muted">{CONTATTI.indirizzo} · si riceve su appuntamento</p>
+    </div>
+    <div>
+      <h2>Contatti</h2>
+      <p class="small"><a href={CONTATTI.tel}>{CONTATTI.telefono}</a> · telefono e WhatsApp</p>
+      <p class="small"><a href={`mailto:${CONTATTI.email}`}>{CONTATTI.email}</a></p>
+      <p class="small"><a href={CONTATTI.instagram}>Instagram {CONTATTI.instagramNome}</a></p>
+    </div>
+    <div>
+      <h2>Il sito</h2>
+      <p class="small links">
+        <a href={u('/specialita/')}>Specialità</a>
+        <a href={u('/listino-prezzi/')}>Listino prezzi</a>
+        <a href={u('/menu-buffet/')}>Menu buffet</a>
+        <a href={u('/servizi/')}>Servizi</a>
+        <a href={u('/chi-siamo/')}>Chi siamo</a>
+        <a href={u('/gallery/')}>Gallery</a>
+        <a href={u('/contatti/')}>Contatti</a>
+        <a href={u('/catering-guidonia-montecelio/')}>Catering a Guidonia Montecelio</a>
+      </p>
+    </div>
+    <div>
+      <h2>Dati</h2>
+      <p class="small muted">P.IVA {CONTATTI.piva}</p>
+      <p class="small muted">Certificazione HACCP {CONTATTI.haccp}</p>
+      <p class="small muted">© {anno} GustoLab</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 40px 0 120px; }
+  .cols { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 28px; }
+  .logo { height: 44px; width: auto; }
+  .payoff { font-size: 20px; margin: 8px 0 6px; }
+  h2 { font-size: 22px; margin-bottom: 8px; }
+  p + p { margin-top: 4px; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  @media (max-width: 719px) {
+    .site-footer { padding-bottom: 110px; }
+    .cols { grid-template-columns: 1fr; gap: 22px; }
+  }
+</style>
