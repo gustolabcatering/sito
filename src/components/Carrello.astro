@@ -6,7 +6,7 @@
 // - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
 // - pulsanti "Calcola preventivo": numerino; barra mobile: totale
 import { u, CARRELLO } from '../lib/site.js';
-const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step]), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]) });
+const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]) });
 ---
 <script type="application/json" id="gl-carrello" set:html={dati} />
 <div class="toast" role="status" aria-live="polite" hidden>
@@ -17,7 +17,7 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step]),
 <script>
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
-    p: [string, number, string, number][]; m: [string, string, number, string][];
+    p: [string, number, string, number, string][]; m: [string, string, number, string][];
   };
   const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
   const PREV = document.querySelector<HTMLAnchorElement>('a[href$="/preventivo/"]')?.getAttribute('href') ?? 'preventivo/';
@@ -32,11 +32,27 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step]),
   const tondo = (n: number) => Math.round(n * 10) / 10;
   const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const fmtQ = (q: number, un: string) => un === 'kg' ? `${q.toLocaleString('it-IT')} kg` : un === 'porz' ? `${q} porz.` : `${q} pz`;
+  // Stima pezzi/peso dalle grammature (campo "nota" del preventivo), uguale a quella del preventivo
+  function stima(un: string, nota: string, q: number) {
+    if (!q || !nota) return '';
+    let m: RegExpMatchArray | null;
+    if (un === 'kg' && (m = nota.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*pz in 1\s*kg/))) {
+      const x = Math.round(q * +m[1]), y = m[2] ? Math.round(q * +m[2]) : x;
+      return '≈ ' + (x === y ? x : `${x}–${y}`) + ' pezzi';
+    }
+    if (un === 'kg' && (m = nota.match(/(\d+)\s*g cad/))) return '≈ ' + Math.round((q * 1000) / +m[1]) + ' pezzi';
+    if (un === 'pz' && (m = nota.match(/(\d+)(?:\s*-\s*(\d+))?\s*g/))) {
+      const a = +m[1], b = +(m[2] || m[1]);
+      const f = (g: number) => (g >= 1000 ? (g / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' kg' : Math.round(g) + ' g');
+      return '≈ ' + (a === b ? f(q * a) : `${f(q * a)}–${f(q * b)}`) + ' in tutto';
+    }
+    return '';
+  }
   const fmtM = (q: number, tipo: string) => tipo === 'persona' ? `${q} pers.` : `${q} ${q === 1 ? 'pacchetto' : 'pacchetti'}`;
 
   const righe = (s: Stato) => [
-    ...Object.entries(s.mq).filter(([id, q]) => q > 0 && MENU[id]).map(([id, q]) => ({ tipo: 'm', id, n: MENU[id].n, q, txt: fmtM(q, MENU[id].tipo), tot: MENU[id].p * q })),
-    ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).map(([id, q]) => { const [n, p, un] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q }; }),
+    ...Object.entries(s.mq).filter(([id, q]) => q > 0 && MENU[id]).map(([id, q]) => ({ tipo: 'm', id, n: MENU[id].n, q, txt: fmtM(q, MENU[id].tipo), tot: MENU[id].p * q, st: '' })),
+    ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).map(([id, q]) => { const [n, p, un, , nota] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q, st: stima(un, nota, q) }; }),
   ];
 
   // passo: prodotti col loro step (0,5 kg, 1 pz…); menu a pacchetto 1; menu a persona: si parte da 10, poi 1 alla volta
@@ -85,16 +101,20 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step]),
         if (btn) btn.hidden = true;
         if (!stp) { el.insertAdjacentHTML('beforeend', stepper(tipo, id, r.txt, r.n)); stp = el.querySelector('.stp'); }
         stp!.querySelector('span')!.textContent = r.txt;
+        let st = el.querySelector<HTMLElement>('.stima');
+        if (!st) { el.insertAdjacentHTML('beforeend', '<p class="stima"></p>'); st = el.querySelector('.stima'); }
+        st!.textContent = r.st; st!.hidden = !r.st;
       } else {
         if (btn) btn.hidden = false;
         stp?.remove();
+        el.querySelector('.stima')?.remove();
       }
     });
     // pannelli "Il tuo preventivo"
     document.querySelectorAll<HTMLElement>('[data-carrello]').forEach((el) => {
       const lista = el.querySelector<HTMLElement>('.righe')!;
       lista.innerHTML = rr.length
-        ? rr.map((r) => `<li><span class="n">${r.n}</span><span class="t">${eur(r.tot)}</span>${stepper(r.tipo, r.id, r.txt, r.n)}</li>`).join('')
+        ? rr.map((r) => `<li><span class="n">${r.n}</span><span class="t">${eur(r.tot)}</span>${stepper(r.tipo, r.id, r.txt, r.n)}${r.st ? `<span class="stima">${r.st}</span>` : ''}</li>`).join('')
         : '<li class="vuoto">Non hai ancora aggiunto nulla. Tocca "Aggiungi" sui prodotti che ti interessano.</li>';
       el.querySelector('.totale')!.textContent = eur(totale);
       el.querySelector<HTMLAnchorElement>('.vai')!.classList.toggle('off', !rr.length);
@@ -171,5 +191,8 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step]),
   :global(.stp) { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--brand-strong); font-weight: 600; padding: 0 4px; }
   :global(.stp button) { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--brand-strong); font-size: 22px; line-height: 1; cursor: pointer; }
   :global(.stp button:hover) { background: var(--surface-card); }
+  :global(.stima) { margin-top: 4px; font-size: 13px; color: var(--ink-muted); text-align: center; }
+  :global(.stima[hidden]) { display: none; }
+  :global(.righe .stima) { grid-column: 1 / -1; text-align: left; margin-top: 0; }
   :global(.stp span) { font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

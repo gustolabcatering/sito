@@ -141,7 +141,7 @@ export const CARRELLO = (() => {
       p.push({ n: 'Bottoncini classici', p: 1, u: 'pz', step: 1 });
       for (const [g] of catalogo.gourmet.gusti) p.push({ n: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1 });
     }
-    for (const g of c.groups) for (const i of g.items) p.push({ n: i.n, p: i.p, u: i.u, step: i.step ?? 1 });
+    for (const g of c.groups) for (const i of g.items) p.push({ n: i.n, p: i.p, u: i.u, step: i.step ?? 1, nota: i.nota || '' });
   }
   const m = catalogo.menu.flatMap((g) => g.menu.map((x) => ({
     id: x.id, n: g.menu.length > 1 ? `${g.gruppo} ${x.nome}` : g.gruppo, p: x.prezzo, tipo: x.tipo,
