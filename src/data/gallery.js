@@ -2,7 +2,6 @@
 import { img, foto } from '../lib/site.js';
 export const GALLERY = [
   { home: true, src: img('hero.webp'), t: 'Buffet con bottoncini, tramezzini e dolci', c: 'buffet', big: true },
-  { src: img('tavolata.webp'), t: 'Tavolata per un evento', c: 'buffet' },
   { home: true, src: foto('rustici-mix-2'), t: 'Rustici mix', c: 'salato' },
   { src: foto('pizzette-miste-di-pasta-di-pizza-2'), t: 'Pizzette miste di pasta di pizza', c: 'salato' },
   { home: true, src: foto('lasagna-bianca-2'), t: 'Lasagna bianca', c: 'primi' },
