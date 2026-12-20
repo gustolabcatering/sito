@@ -1,7 +1,7 @@
 /* GustoLab — stili globali. I colori vengono dal design system "GustoLab". */
 :root {
   --surface-bg: #faf4e8;
-  --surface-panna: #fffbf5; /* bianco panna: fasce alterne tra le sezioni */
+  --surface-panna: #fffdf9; /* bianco panna: fasce alterne tra le sezioni */
   --surface-card: #ffffff;
   --surface-sunken: #f0e6d2;
   --surface-tint: #f6e3d6;
@@ -41,17 +41,24 @@ p, figure, blockquote, ul { margin: 0; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 .section { padding-block: 48px; }
 /* Fasce alterne avorio / bianco panna per spezzare lo scorrimento (tutta larghezza, anche dentro .wrap) */
-main > .section:nth-child(even of .section:not([hidden])) {
+main > .section:nth-child(even of .section:not([hidden])),
+main > .section.fascia-bianca {
+  position: relative;
   background: var(--surface-panna);
   box-shadow: 0 0 0 100vmax var(--surface-panna);
   clip-path: inset(0 -100vmax);
 }
-/* Fascia bianca a tutta larghezza (es. "Le nostre specialità" in Home) */
-main > .section.fascia-bianca {
-  background: var(--surface-card);
-  box-shadow: 0 0 0 100vmax var(--surface-card);
-  clip-path: inset(0 -100vmax);
+/* filo sottile sopra e sotto le fasce panna, a tutta larghezza */
+main > .section:nth-child(even of .section:not([hidden]))::before,
+main > .section:nth-child(even of .section:not([hidden]))::after,
+main > .section.fascia-bianca::before,
+main > .section.fascia-bianca::after {
+  content: ""; position: absolute; left: 50%; width: 200vmax; transform: translateX(-50%);
+  border-top: 1px solid var(--line); pointer-events: none;
 }
+main > .section:nth-child(even of .section:not([hidden]))::before, main > .section.fascia-bianca::before { top: 0; }
+main > .section:nth-child(even of .section:not([hidden]))::after, main > .section.fascia-bianca::after { bottom: 0; }
+
 .section-title {
   font-size: 40px; color: var(--brand-strong);
   border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 22px;
@@ -127,3 +134,8 @@ main > .section.fascia-bianca {
   .scroller.scroller-narrow > * { flex-basis: 64%; }
   .scroller-hint { display: block; }
 }
+
+/* "Le nostre specialità" in Home: fascia bianca (richiesta di Simone) */
+main > .section.fascia-bianca { background: var(--surface-card); box-shadow: 0 0 0 100vmax var(--surface-card); }
+/* le fasce e i fili a tutta larghezza non devono creare scorrimento orizzontale */
+main { overflow-x: clip; }
