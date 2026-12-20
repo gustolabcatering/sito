@@ -15,7 +15,7 @@ interface Props {
   sub?: string;
   image?: string;
 }
-const { title, description, current, sub, image } = Astro.props;
+const { title, description, current, sub, image, rapidi = true } = Astro.props;
 const fullTitle = title.includes('GustoLab') ? title : `${title} – GustoLab Catering`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? u('/img/hero.webp'), Astro.site);
@@ -64,7 +64,7 @@ const schema = {
       <slot />
     </main>
     <Footer />
-    <Contatti />
-    <Carrello />
+    {rapidi && <Contatti />}
+    {rapidi && <Carrello />}
   </body>
 </html>

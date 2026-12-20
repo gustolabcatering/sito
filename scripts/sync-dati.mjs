@@ -25,6 +25,9 @@ for (const f of readdirSync(foto)) {
 }
 
 // ---- Pagina /preventivo/ ----
+// Dal src.html del preventivo si prendono CSS, markup e script; la pagina src/pages/preventivo.astro
+// li mette dentro il layout del sito (stesso header e footer). Il CSS viene "chiuso" dentro .prev-app
+// per non toccare il resto del sito; niente tema scuro (il sito non lo ha).
 let html = readFileSync(join(repo, 'sorgente/src.html'), 'utf8');
 const cambia = (da, a, tutte = false) => {
   if (!html.includes(da)) throw new Error(`Preventivo: non trovo "${da.slice(0, 60)}" in src.html. Aggiorna scripts/sync-dati.mjs.`);
@@ -32,16 +35,52 @@ const cambia = (da, a, tutte = false) => {
 };
 cambia('__DATA__', JSON.stringify(data).replace(/<\//g, '<\\/'));
 cambia("url('foto/", "url('../foto/", true);
-cambia('href="https://www.gustolab.it" target="_top" rel="noopener" aria-label="GustoLab Catering Homemade – torna al sito"',
-       'href="../" aria-label="GustoLab Catering Homemade – torna al sito"');
-cambia('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>');
+cambia('<div class="wrap">', '<div class="pwrap">');
+cambia('<div class="grid">', '<div class="pgrid">', true);
+cambia('<header><div class="hin">', '<div class="prev-head"><div class="hin">');
 // Prodotti e menu aggiunti dalle pagine del sito (chiave "gl-sito"): entrano nel carrello del preventivo
 cambia("const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};",
   "const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};\n" +
   "try{const a=JSON.parse(localStorage.getItem('gl-sito')||'null');if(a){(a.p||[]).forEach(([n,q])=>{const i=P.find(x=>x.n===n);if(i)qty[i.id]=Math.round(((qty[i.id]||0)+q)*10)/10});" +
   "(a.m||[]).forEach(([id,q])=>{if(MENU.find(x=>x.id===id))mq[id]=(mq[id]||0)+q});localStorage.removeItem('gl-sito');save()}}catch(e){}");
-mkdirSync('public/preventivo', { recursive: true });
-writeFileSync('public/preventivo/index.html', html);
-copyFileSync(join(repo, 'logo.svg'), 'public/preventivo/logo.svg');
 
-console.log(`Catalogo aggiornato da ${repo}: data.json, ${n} foto e pagina /preventivo/.`);
+const head = html.slice(0, html.indexOf('<body>'));
+let body = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'));
+// la testata del preventivo si chiudeva con </header>: diventa un div; via il logo (c'è quello del sito)
+body = body.replace('</div></header>', '</div></div>');
+body = body.replace(/<a class="logo"[\s\S]*?<\/a>\s*/, '');
+const css = [];
+const prendiStili = (t) => t.replace(/<style>([\s\S]*?)<\/style>/g, (_, c) => (css.push(c), ''));
+prendiStili(head);
+body = prendiStili(body);
+
+const { default: postcss } = await import('postcss');
+const radice = postcss.parse(css.join('\n'));
+radice.walkRules((r) => {
+  if (r.parent?.type === 'atrule' && /keyframes/.test(r.parent.name)) return;
+  const sel = r.selectors
+    .filter((x) => !x.includes('[data-tema=dark]'))
+    .map((x) => x
+      .replace(/\.wrap(?![\w-])/g, '.pwrap').replace(/\.grid(?![\w-])/g, '.pgrid')
+      .replace(/(^|[\s,>+~])header(?![\w-])/g, '$1.prev-head'))
+    .map((x) => {
+      if (/^(:root|html|body)$/.test(x)) return '.prev-app';
+      if (x.startsWith('html ') || x.startsWith('body ')) return '.prev-app ' + x.slice(5);
+      return '.prev-app ' + x;
+    });
+  if (!sel.length) r.remove(); else r.selectors = sel;
+});
+const extra = `
+/* aggiunte per il sito: sotto la testata fissa del sito, niente pulsante tema */
+.prev-app{min-height:60vh}
+.prev-app .tema{display:none}
+.prev-app .prev-head{background:var(--tl)}
+.prev-app .prev-head,.prev-app .prev-head h1{color:var(--terra-d)}
+.prev-app .prev-head .srch input{background:#fff;border:1px solid var(--linea)}
+.prev-app nav.side,.prev-app aside.cart{top:calc(var(--header-h) + 16px);max-height:calc(100vh - var(--header-h) - 32px)}
+.prev-app .chips{top:var(--header-h)}
+`;
+mkdirSync('src/generated', { recursive: true });
+writeFileSync('src/generated/preventivo.css', radice.toString() + extra);
+writeFileSync('src/generated/preventivo.html', body.trim());
+console.log(`Catalogo aggiornato da ${repo}: data.json, ${n} foto e pagina /preventivo/ (src/generated).`);

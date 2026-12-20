@@ -1,0 +1,12 @@
+---
+// Calcola preventivo dentro il sito: markup, script e CSS vengono dal repository del preventivo
+// (generati da scripts/sync-dati.mjs in src/generated/). Qui solo header e footer del sito.
+import Base from '../layouts/Base.astro';
+import html from '../generated/preventivo.html?raw';
+import css from '../generated/preventivo.css?raw';
+---
+<Base title="Calcola preventivo" description="Calcola il preventivo per il tuo evento con GustoLab Catering Homemade: scegli prodotti e menu, poi invia la richiesta su WhatsApp o via email." current="preventivo" rapidi={false}>
+  <style is:inline set:html={css}></style>
+  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } #contenuto { padding: 0; }</style>
+  <div class="prev-app"><Fragment set:html={html} /></div>
+</Base>
