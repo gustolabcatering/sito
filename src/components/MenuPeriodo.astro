@@ -2,6 +2,7 @@
 // Riquadro "Menu del periodo": tutti i periodi sono nella pagina, nascosti;
 // lo script mostra quello che corrisponde alla data di oggi.
 import { STAGIONI } from '../data/stagioni.js';
+import MenuDialog from './MenuDialog.astro';
 import { u, foto, img, euro, prezzo, FESTIVITA, MENU, idCarrello } from '../lib/site.js';
 
 const festivi = Object.fromEntries(FESTIVITA.groups.flatMap((g) => g.items).map((i) => [i.n, i]));
@@ -47,6 +48,7 @@ const boxes = STAGIONI.map((s) => {
             <span class="n">{i.nome}</span>
             <span class="p">{i.prezzo}</span>
             {i.all && <span class="al">Allergeni: {i.all.join(', ')}</span>}
+            {i.t === 'm' && <button type="button" class="vedi" data-apri-menu={i.i}>Vedi il menu</button>}
             <div class="acq" data-acq data-t={i.t} data-i={i.i}><button type="button" class="btn btn-primary btn-sm add">+ Aggiungi</button></div>
           </li>
         ))}
@@ -54,6 +56,9 @@ const boxes = STAGIONI.map((s) => {
     </article>
   ))}
 </section>
+{[...new Set(boxes.flatMap((b) => b.items.filter((i) => i.t === 'm').map((i) => i.i)))].map((id) => (
+  <MenuDialog id={id} illustrazione={ILLUSTRAZIONI[id]} />
+))}
 
 <script>
   // Pasqua (calendario gregoriano, algoritmo di Meeus/Jones/Butcher)
@@ -105,6 +110,7 @@ const boxes = STAGIONI.map((s) => {
   .n { font-weight: 500; }
   .p { color: var(--brand-strong); font-weight: 600; }
   .al { font-size: 12px; color: var(--ink-muted); }
+  .vedi { align-self: flex-start; margin: 2px 12px 0; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 14px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .acq { padding: 8px 12px 0; display: flex; flex-direction: column; }
   .acq .add { align-self: stretch; }
   @media (max-width: 719px) {
