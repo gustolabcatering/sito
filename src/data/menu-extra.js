@@ -15,6 +15,7 @@ export const ALLERGENI_MENU = {
 // Per un altro anno basta lasciarlo così; per toglierlo del tutto: attivo: false.
 export const MENU_FESTE = {
   attivo: true,
+  id: 'cd', // id nel preventivo: così si aggiunge al carrello
   dal: '12-01',
   al: '12-28',
   allergeni: null, // da avere da Simone: finché è null il sito invita a chiederli

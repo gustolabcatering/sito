@@ -4,7 +4,9 @@ import MenuCard from '../../components/MenuCard.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, euro, MENU, CONTATTI } from '../../lib/site.js';
 import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE } from '../../data/menu-extra.js';
-const gruppi = MENU.map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
+// i menu stagionali (con dal/al, es. Capodanno) hanno la loro sezione "Menu delle feste"
+const gruppi = MENU.filter((g) => INTRO_GRUPPI[g.gruppo]).map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
+const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?.id;
 ---
 <Base title="Menu buffet" description="Menu buffet GustoLab a prezzo speciale: Buffet Classico e Buffet Salato per 20, 30 o 40 persone, Apericena Summer e Winter a persona." current="menu-buffet">
   <section class="wrap page-head">
@@ -41,7 +43,11 @@ const gruppi = MENU.map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
           <p class="muted">{MENU_FESTE.testo}</p>
           <p class="small muted">{MENU_FESTE.allergeni ? `Contiene: ${MENU_FESTE.allergeni}` : 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.'}</p>
           <p class="small muted">Ordini entro il 28 dicembre.</p>
-          <a href={`${CONTATTI.whatsapp}?text=${encodeURIComponent(`Ciao GustoLab Catering! Vorrei prenotare il ${MENU_FESTE.nome}.`)}`} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Prenota su WhatsApp</a>
+          {festeId ? (
+            <div class="acq" data-acq data-t="m" data-i={festeId}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
+          ) : (
+            <a href={`${CONTATTI.whatsapp}?text=${encodeURIComponent(`Ciao GustoLab Catering! Vorrei prenotare il ${MENU_FESTE.nome}.`)}`} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Prenota su WhatsApp</a>
+          )}
         </div>
         <ul>{MENU_FESTE.voci.map((v) => <li>{v}</li>)}</ul>
       </article>
@@ -64,6 +70,8 @@ const gruppi = MENU.map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
   .feste h3 { font-size: 36px; }
   .feste .price { font-size: 24px; font-weight: 600; color: var(--brand-strong); }
   .feste .price span { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
+  .feste .acq { display: flex; flex-direction: column; align-items: flex-start; }
+  .feste .acq :global(.stp) { min-width: 220px; }
   .feste ul { columns: 2; column-gap: 24px; padding-left: 18px; font-size: 15px; }
   @media (max-width: 719px) {
     .feste { grid-template-columns: 1fr; }
