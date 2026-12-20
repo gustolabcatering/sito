@@ -5,7 +5,7 @@
 import { u } from '../lib/site.js';
 ---
 <div class="toast" role="status" aria-live="polite" hidden>
-  <span class="msg"></span>
+  <span class="testo"><strong class="tit">Aggiunto al preventivo</strong><span class="msg"></span></span>
   <a href={u('/preventivo/')}>Vedi preventivo</a>
 </div>
 
@@ -33,8 +33,9 @@ import { u } from '../lib/site.js';
   };
   const toast = document.querySelector<HTMLElement>('.toast');
   let timer = 0;
-  const avvisa = (testo: string) => {
+  const avvisa = (testo: string, titolo = 'Aggiunto al preventivo') => {
     if (!toast) return;
+    toast.querySelector('.tit')!.textContent = titolo;
     toast.querySelector('.msg')!.textContent = testo;
     toast.hidden = false;
     toast.classList.remove('esci');
@@ -53,9 +54,9 @@ import { u } from '../lib/site.js';
     const lista = tipo === 'menu' ? s.m : s.p;
     const r = lista.find(([k]) => k === add);
     if (r) r[1] = Math.round((r[1] + qq) * 10) / 10; else lista.push([add!, qq]);
-    try { localStorage.setItem('gl-sito', JSON.stringify(s)); } catch { avvisa('Non riesco a salvare: apri il preventivo per scegliere i prodotti.'); return; }
+    try { localStorage.setItem('gl-sito', JSON.stringify(s)); } catch { avvisa('Apri il preventivo per scegliere i prodotti.', 'Non riesco a salvare'); return; }
     badge();
-    avvisa(`Aggiunto al preventivo: ${nome} (${fmt(qq, un || '')})`);
+    avvisa(`${nome} · ${fmt(qq, un || '')}`);
     b.classList.add('ok');
     setTimeout(() => b.classList.remove('ok'), 1200);
   });
@@ -64,10 +65,15 @@ import { u } from '../lib/site.js';
 </script>
 
 <style>
-  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--radius-md); background: var(--ink); color: #fff; box-shadow: var(--shadow-float); font-size: 15px; animation: entra 0.2s ease; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 12px 16px; border-radius: var(--radius-md); background: var(--ink); color: #fff; box-shadow: var(--shadow-float); font-size: 15px; animation: entra 0.2s ease; }
   .toast[hidden] { display: none; }
   .toast.esci { opacity: 0; transition: opacity 0.25s; }
-  .toast a { color: #fff; font-weight: 600; white-space: nowrap; }
+  .testo { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .tit { font-weight: 600; }
+  .msg { font-size: 14px; opacity: 0.85; overflow-wrap: anywhere; }
+  .toast a { flex: none; color: #fff; font-weight: 600; white-space: nowrap; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: var(--radius-pill); text-decoration: none; }
+  .toast a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  @media (max-width: 719px) { .toast { width: calc(100vw - 24px); justify-content: space-between; } }
   @keyframes entra { from { opacity: 0; transform: translate(-50%, 8px); } }
   :global(.btn .cnt) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface-card); color: var(--brand-strong); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
   :global(.btn .cnt[hidden]) { display: none; }
