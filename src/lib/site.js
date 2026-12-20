@@ -9,7 +9,8 @@ export const CONTATTI = {
   instagram: 'https://www.instagram.com/gustolab_catering',
   instagramNome: '@gustolab_catering',
   form: 'https://forms.gle/5XBZp2mbBDvximnRA',
-  preventivo: 'https://preventivi.gustolab.it',
+  preventivo: u('/preventivo/'), // il preventivo ora è dentro il sito
+  preventivoOnline: 'https://preventivi.gustolab.it',
   indirizzo: 'Via Capoterra 1, Guidonia',
   maps: 'https://maps.google.com/?cid=4542292457395254358',
   recensioni: 'https://maps.google.com/?cid=4542292457395254358',
@@ -60,7 +61,7 @@ const BOTTONCINI = [
     t: 'Bottoncini classici',
     items: [
       {
-        n: 'Bottoncini classici', p: 1, u: 'pz', all: ALL_B, foto: 'classico',
+        n: 'Bottoncini classici', chiave: 'Bottoncini classici', p: 1, u: 'pz', step: 1, all: ALL_B, foto: 'classico',
         desc: 'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',
       },
     ],
@@ -68,7 +69,7 @@ const BOTTONCINI = [
   {
     t: 'Bottoncini gourmet',
     items: catalogo.gourmet.gusti.map(([g, ing]) => ({
-      n: `Bottoncino ${g}`, p: catalogo.gourmet.prezzo, u: 'pz',
+      n: `Bottoncino ${g}`, chiave: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1,
       all: [...ALL_B, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
       desc: ing.endsWith('.') ? ing : ing + '.', veg: GOURMET_VEG.includes(g),
     })),

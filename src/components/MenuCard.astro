@@ -24,7 +24,7 @@ const unita = m.tipo === 'persona' ? 'a persona' : 'il pacchetto';
     <p class="price">{euro(m.prezzo)} <span>{unita}</span></p>
     <ul>{m.voci.filter((v) => !v.startsWith('§')).map((v) => <li>{v}</li>)}</ul>
     {allergeni && <p class="small muted">Contiene: {allergeni}</p>}
-    <a href={CONTATTI.preventivo} class="btn btn-primary btn-sm">Scegli questo menu</a>
+    <button type="button" class="btn btn-primary btn-sm add" data-add={m.id} data-tipo="menu" data-q={m.tipo === 'persona' ? 10 : 1} data-un={m.tipo === 'persona' ? 'persone' : 'pacchetto'} data-nome={`${gruppo} ${m.nome}`}>Aggiungi al preventivo</button>
   </div>
 </article>
 

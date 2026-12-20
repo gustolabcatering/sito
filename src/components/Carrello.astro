@@ -1,0 +1,75 @@
+---
+// "Aggiungi al preventivo" dalle pagine del sito, senza cambiare pagina.
+// I prodotti vanno in localStorage "gl-sito"; la pagina /preventivo/ li sposta nel suo carrello ("gl-prev") all'apertura.
+// Sui pulsanti "Calcola preventivo" compare il numero di prodotti scelti.
+import { u } from '../lib/site.js';
+---
+<div class="toast" role="status" aria-live="polite" hidden>
+  <span class="msg"></span>
+  <a href={u('/preventivo/')}>Vedi preventivo</a>
+</div>
+
+<script>
+  type Sito = { p: [string, number][]; m: [string, number][] };
+  const leggi = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
+  const conta = () => {
+    const s = leggi<Sito>('gl-sito', { p: [], m: [] });
+    const g = leggi<{ qty?: Record<string, number>; mq?: Record<string, number> }>('gl-prev', {});
+    const nomi = new Set(s.p.map(([n]) => n));
+    const menu = new Set(s.m.map(([id]) => id));
+    const dalPrev = Object.values(g.qty ?? {}).filter((q) => q > 0).length;
+    const menuPrev = Object.entries(g.mq ?? {}).filter(([id, q]) => q > 0 && !menu.has(id)).length;
+    return nomi.size + menu.size + dalPrev + menuPrev;
+  };
+  const badge = () => {
+    const n = conta();
+    document.querySelectorAll<HTMLAnchorElement>('a[href$="/preventivo/"].btn').forEach((a) => {
+      let b = a.querySelector<HTMLElement>('.cnt');
+      if (!b) { b = document.createElement('span'); b.className = 'cnt'; a.append(b); }
+      b.textContent = String(n);
+      b.hidden = n === 0;
+      b.setAttribute('aria-label', `${n} ${n === 1 ? 'prodotto scelto' : 'prodotti scelti'}`);
+    });
+  };
+  const toast = document.querySelector<HTMLElement>('.toast');
+  let timer = 0;
+  const avvisa = (testo: string) => {
+    if (!toast) return;
+    toast.querySelector('.msg')!.textContent = testo;
+    toast.hidden = false;
+    toast.classList.remove('esci');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { toast.classList.add('esci'); setTimeout(() => (toast.hidden = true), 250); }, 3500);
+  };
+  const fmt = (q: number, un: string) =>
+    un === 'kg' ? `${q.toLocaleString('it-IT')} kg` : un === 'porz' ? `${q} porz.` : un === 'persone' ? `${q} persone` : un === 'pacchetto' ? `${q} pacchetto` : `${q} pz`;
+
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add]');
+    if (!b) return;
+    const { add, tipo, q, nome, un } = b.dataset;
+    const qq = Number(q) || 1;
+    const s = leggi<Sito>('gl-sito', { p: [], m: [] });
+    const lista = tipo === 'menu' ? s.m : s.p;
+    const r = lista.find(([k]) => k === add);
+    if (r) r[1] = Math.round((r[1] + qq) * 10) / 10; else lista.push([add!, qq]);
+    try { localStorage.setItem('gl-sito', JSON.stringify(s)); } catch { avvisa('Non riesco a salvare: apri il preventivo per scegliere i prodotti.'); return; }
+    badge();
+    avvisa(`Aggiunto al preventivo: ${nome} (${fmt(qq, un || '')})`);
+    b.classList.add('ok');
+    setTimeout(() => b.classList.remove('ok'), 1200);
+  });
+  badge();
+  window.addEventListener('pageshow', badge); // torna indietro dal preventivo: numero aggiornato
+</script>
+
+<style>
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--radius-md); background: var(--ink); color: #fff; box-shadow: var(--shadow-float); font-size: 15px; animation: entra 0.2s ease; }
+  .toast[hidden] { display: none; }
+  .toast.esci { opacity: 0; transition: opacity 0.25s; }
+  .toast a { color: #fff; font-weight: 600; white-space: nowrap; }
+  @keyframes entra { from { opacity: 0; transform: translate(-50%, 8px); } }
+  :global(.btn .cnt) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface-card); color: var(--brand-strong); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
+  :global(.btn .cnt[hidden]) { display: none; }
+  @media (min-width: 720px) { .toast { bottom: 32px; } }
+</style>
