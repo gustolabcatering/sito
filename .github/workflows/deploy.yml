@@ -30,9 +30,17 @@ jobs:
         with:
           repository: gustolabcatering/preventivi
           path: _preventivi
-      - name: Copia catalogo e foto
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # se questo passo fallisce il sito si pubblica comunque, con i dati già salvati nel repository
+      - name: Copia catalogo, foto e pagina preventivo
         if: steps.catalogo.outcome == 'success'
-        run: node scripts/sync-dati.mjs _preventivi && rm -rf _preventivi
+        continue-on-error: true
+        run: npm ci --no-audit --no-fund && node scripts/sync-dati.mjs _preventivi
+      - name: Pulisci
+        if: always()
+        run: rm -rf _preventivi
       - uses: withastro/action@v6
         with:
           node-version: 22
