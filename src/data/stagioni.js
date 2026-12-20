@@ -2,6 +2,7 @@
 // (la scelta avviene nel browser, quindi non serve ripubblicare il sito).
 // Periodi: "dal"/"al" come mese-giorno (MM-GG). Pasqua e Carnevale si calcolano ogni anno.
 // prodotti: nomi esatti del catalogo (Per le festività); menu: id dei menu in promozione.
+// "Ordina nel preventivo" porta alla sezione giusta del preventivo (festività o scheda del menu).
 // Per togliere un periodo basta cancellarlo; se oggi non rientra in nessun periodo il riquadro non compare.
 export const STAGIONI = [
   {

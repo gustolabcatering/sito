@@ -12,7 +12,7 @@ const boxes = STAGIONI.map((s) => {
   if (s.menu) {
     const m = menuById[s.menu];
     if (!m) { console.warn(`Menu del periodo: menu "${s.menu}" non trovato, periodo "${s.id}" saltato`); return null; }
-    return { ...s, items: [{ nome: `${s.titolo}`, img: img(COLLAGE[s.menu]), prezzo: `${euro(m.prezzo)} a persona`, all: null }], href: u(`/menu-buffet/#apericena`), cta: 'Scopri il menu' };
+    return { ...s, items: [{ nome: `${s.titolo}`, img: img(COLLAGE[s.menu]), prezzo: `${euro(m.prezzo)} a persona`, all: null }], href: u(`/menu-buffet/#apericena`), cta: 'Scopri il menu', ordina: u(`/preventivo/#m${s.menu}`) };
   }
   // Un prodotto tolto dal preventivo sparisce anche da qui; se non ne resta nessuno il periodo non compare.
   const items = s.prodotti.filter((n) => festivi[n]).map((n) => {
@@ -20,7 +20,7 @@ const boxes = STAGIONI.map((s) => {
     return { nome: p.n, img: p.foto ? foto(p.foto) : img('hero.webp'), prezzo: prezzo(p.p, p.u), all: p.all };
   });
   if (!items.length) return null;
-  return { ...s, items, href: u('/listino-prezzi/#feste'), cta: 'Vedi i prezzi delle feste' };
+  return { ...s, items, href: u('/listino-prezzi/#feste'), cta: 'Vedi i prezzi delle feste', ordina: u('/preventivo/#per-le-festivita') };
 }).filter(Boolean);
 ---
 <section class="wrap section periodo" aria-label="Menu del periodo" hidden>
@@ -31,7 +31,7 @@ const boxes = STAGIONI.map((s) => {
         <h2>{b.titolo}</h2>
         <p class="muted">{b.testo}</p>
         <div class="btns">
-          <a href={CONTATTI.preventivo} class="btn btn-primary btn-sm">Ordina nel preventivo</a>
+          <a href={b.ordina} class="btn btn-primary btn-sm">Ordina nel preventivo</a>
           <a href={b.href} class="btn btn-secondary btn-sm">{b.cta}</a>
         </div>
       </div>

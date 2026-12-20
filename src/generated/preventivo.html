@@ -250,3 +250,6 @@ temaBtn();
 refresh();spy();
 }
 </script>
+
+<script>{const h=decodeURIComponent(location.hash.slice(1));const el=h&&document.getElementById(h);
+if(el){requestAnimationFrame(()=>{el.scrollIntoView({block:'start'});el.classList.add('dal-sito');setTimeout(()=>el.classList.remove('dal-sito'),2200)})}}</script>

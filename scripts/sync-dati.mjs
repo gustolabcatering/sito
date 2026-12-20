@@ -53,6 +53,11 @@ const css = [];
 const prendiStili = (t) => t.replace(/<style>([\s\S]*?)<\/style>/g, (_, c) => (css.push(c), ''));
 prendiStili(head);
 body = prendiStili(body);
+// Link con #sezione (es. dal riquadro di Natale in Home): il catalogo è disegnato dallo script,
+// quindi lo scorrimento alla sezione si fa dopo, con un breve risalto.
+body += `
+<script>{const h=decodeURIComponent(location.hash.slice(1));const el=h&&document.getElementById(h);
+if(el){requestAnimationFrame(()=>{el.scrollIntoView({block:'start'});el.classList.add('dal-sito');setTimeout(()=>el.classList.remove('dal-sito'),2200)})}}</script>`;
 
 const { default: postcss } = await import('postcss');
 const radice = postcss.parse(css.join('\n'));
@@ -79,6 +84,8 @@ const extra = `
 .prev-app .prev-head .srch input{background:#fff;border:1px solid var(--linea)}
 .prev-app nav.side,.prev-app aside.cart{top:calc(var(--header-h) + 16px);max-height:calc(100vh - var(--header-h) - 32px)}
 .prev-app .chips{top:var(--header-h)}
+.prev-app .dal-sito{animation:dalSito 2.2s ease}
+@keyframes dalSito{0%,40%{box-shadow:0 0 0 4px var(--terra);border-radius:16px}100%{box-shadow:0 0 0 0 transparent}}
 `;
 mkdirSync('src/generated', { recursive: true });
 writeFileSync('src/generated/preventivo.css', radice.toString() + extra);
