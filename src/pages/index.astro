@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
+import MenuPeriodo from '../components/MenuPeriodo.astro';
 import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
 
 const punti = [
@@ -56,6 +57,8 @@ const insta = [
       {punti.map(([t, d]) => <div><h2>{t}</h2><p class="small muted">{d}</p></div>)}
     </div>
   </section>
+
+  <MenuPeriodo />
 
   <section class="wrap section">
     <h2 class="section-title">Le nostre specialità <a href={u('/listino-prezzi/')}>Vedi tutto il listino</a></h2>
