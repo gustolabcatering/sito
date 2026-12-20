@@ -27,7 +27,12 @@ Sito statico fatto con [Astro](https://astro.build), pubblicato su GitHub Pages.
 | Pagine | `src/pages/` |
 | Foto prodotti / immagini del sito | `public/foto/`, `public/img/` |
 
-Per aggiornare prezzi e prodotti dal preventivo: `npm run sync-dati -- ../preventivi` (percorso del clone di `preventivi`), poi copia le foto nuove in `public/foto/`.
+## Prodotti e prezzi: una sola fonte
+
+Prodotti, prezzi, allergeni, menu e foto prodotti si gestiscono **solo nel preventivo** (repository `preventivi`: `sorgente/data.json` e `foto/`).
+Il sito li prende da lì a ogni pubblicazione e controlla gli aggiornamenti ogni ora dalle 7 alle 23. Per vederli subito: scheda **Actions** → "Pubblica su GitHub Pages" → **Run workflow**.
+
+Non modificare a mano `src/data/catalogo.json` e `public/foto/`: vengono sovrascritti. Per averli aggiornati anche in locale: `npm run sync-dati -- ../preventivi`.
 
 ## Checklist per il lancio su www.gustolab.it
 

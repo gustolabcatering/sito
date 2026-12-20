@@ -1,13 +1,23 @@
-// Copia il catalogo (prezzi, prodotti, menu) dal repository del preventivo.
-// Uso: npm run sync-dati -- ../preventivi   (cartella del clone di gustolabcatering/preventivi)
-import { copyFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+// Allinea il sito al preventivo: copia data.json (prodotti, prezzi, allergeni, menu) e le foto prodotti.
+// Lo usa GitHub Actions a ogni pubblicazione; in locale: npm run sync-dati -- ../preventivi
+import { copyFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { resolve, join } from 'node:path';
 
 const repo = resolve(process.argv[2] ?? '../preventivi');
-const src = resolve(repo, 'sorgente/data.json');
-if (!existsSync(src)) {
-  console.error(`Non trovo ${src}. Indica la cartella del repository preventivi: npm run sync-dati -- <percorso>`);
+const dati = join(repo, 'sorgente/data.json');
+if (!existsSync(dati)) {
+  console.error(`Non trovo ${dati}. Indica la cartella del repository preventivi: npm run sync-dati -- <percorso>`);
   process.exit(1);
 }
-copyFileSync(src, 'src/data/catalogo.json');
-console.log('Catalogo aggiornato da', src, '— ricordati di copiare anche le foto nuove in public/foto/.');
+JSON.parse((await import('node:fs')).readFileSync(dati, 'utf8')); // si ferma se il file non è un JSON valido
+copyFileSync(dati, 'src/data/catalogo.json');
+
+const foto = join(repo, 'foto');
+mkdirSync('public/foto', { recursive: true });
+let n = 0;
+for (const f of readdirSync(foto)) {
+  if (!f.endsWith('.webp')) continue;
+  copyFileSync(join(foto, f), join('public/foto', f));
+  n++;
+}
+console.log(`Catalogo aggiornato da ${repo}: data.json e ${n} foto.`);

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Ogni ora dalle 7 alle 23 (ora italiana): prende prodotti, prezzi e foto aggiornati dal preventivo
+  schedule:
+    - cron: '17 6-22 * * *'
 
 permissions:
   contents: read
@@ -19,6 +22,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # Catalogo unico: prodotti, prezzi, allergeni e foto vengono dal repository del preventivo
+      - name: Scarica il catalogo dal preventivo
+        id: catalogo
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: gustolabcatering/preventivi
+          path: _preventivi
+      - name: Copia catalogo e foto
+        if: steps.catalogo.outcome == 'success'
+        run: node scripts/sync-dati.mjs _preventivi && rm -rf _preventivi
       - uses: withastro/action@v6
         with:
           node-version: 22
