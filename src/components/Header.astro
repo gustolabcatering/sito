@@ -43,7 +43,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
       ))}
     </nav>
 
-    <a href={CONTATTI.preventivo} class="btn btn-primary btn-sm cta-desk">Calcola preventivo</a>
+    <a href={CONTATTI.inizia} class="btn btn-primary btn-sm cta-desk" data-cta>Calcola preventivo</a>
 
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Apri il menu">
       <svg class="ic-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -60,7 +60,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
     </div>
     <a href={u('/menu-buffet/')} class:list={{ on: current === 'menu-buffet' }}>Menu buffet</a>
     {voci.map((v) => <a href={v.href} class:list={{ on: current === v.id }}>{v.label}</a>)}
-    <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola preventivo</a>
+    <a href={CONTATTI.inizia} class="btn btn-primary cta-menu" data-cta>Calcola preventivo</a>
     <p class="payoff">il gusto che sa di casa</p>
   </nav>
 </header>
@@ -110,4 +110,6 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
     .burger { display: inline-flex; }
     .logo img { height: 46px; }
   }
+  /* su telefono c'è già la barra in basso con lo stesso pulsante: niente doppione nel menu */
+  @media (max-width: 719px) { .cta-menu { display: none; } }
 </style>

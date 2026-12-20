@@ -32,7 +32,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     </ul>
   </div>
   <div class="mob-bar" data-nascosta="true">
-    <a href={CONTATTI.preventivo} class="btn btn-primary">Calcola preventivo</a>
+    <a href={CONTATTI.inizia} class="btn btn-primary" data-cta>Calcola preventivo</a>
     <button type="button" class="toggle round" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Apri i contatti" set:html={svg(ic.chat, 22)} />
   </div>
   <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false">

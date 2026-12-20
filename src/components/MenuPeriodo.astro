@@ -2,7 +2,7 @@
 // Riquadro "Menu del periodo": tutti i periodi sono nella pagina, nascosti;
 // lo script mostra quello che corrisponde alla data di oggi.
 import { STAGIONI } from '../data/stagioni.js';
-import { u, foto, img, euro, prezzo, CATEGORIE, FESTIVITA, MENU, CONTATTI } from '../lib/site.js';
+import { u, foto, img, euro, prezzo, FESTIVITA, MENU, idCarrello } from '../lib/site.js';
 
 const festivi = Object.fromEntries(FESTIVITA.groups.flatMap((g) => g.items).map((i) => [i.n, i]));
 const menuById = Object.fromEntries(MENU.flatMap((g) => g.menu).map((m) => [m.id, m]));
@@ -12,15 +12,15 @@ const boxes = STAGIONI.map((s) => {
   if (s.menu) {
     const m = menuById[s.menu];
     if (!m) { console.warn(`Menu del periodo: menu "${s.menu}" non trovato, periodo "${s.id}" saltato`); return null; }
-    return { ...s, items: [{ nome: `${s.titolo}`, img: img(COLLAGE[s.menu]), prezzo: `${euro(m.prezzo)} a persona`, all: null }], href: u(`/menu-buffet/#apericena`), cta: 'Scopri il menu', ordina: u(`/preventivo/#m${s.menu}`) };
+    return { ...s, items: [{ nome: `${s.titolo}`, img: img(COLLAGE[s.menu]), prezzo: `${euro(m.prezzo)} a persona`, all: null, t: 'm', i: s.menu }], href: u(`/menu-buffet/#apericena`), cta: 'Scopri il menu' };
   }
   // Un prodotto tolto dal preventivo sparisce anche da qui; se non ne resta nessuno il periodo non compare.
   const items = s.prodotti.filter((n) => festivi[n]).map((n) => {
     const p = festivi[n];
-    return { nome: p.n, img: p.foto ? foto(p.foto) : img('hero.webp'), prezzo: prezzo(p.p, p.u), all: p.all };
+    return { nome: p.n, img: p.foto ? foto(p.foto) : img('hero.webp'), prezzo: prezzo(p.p, p.u), all: p.all, t: 'p', i: idCarrello(p.n) };
   });
   if (!items.length) return null;
-  return { ...s, items, href: u('/listino-prezzi/#feste'), cta: 'Vedi i prezzi delle feste', ordina: u('/preventivo/#per-le-festivita') };
+  return { ...s, items, href: u('/listino-prezzi/#feste'), cta: 'Vedi i prezzi delle feste' };
 }).filter(Boolean);
 ---
 <section class="wrap section periodo" aria-label="Menu del periodo" hidden>
@@ -31,7 +31,6 @@ const boxes = STAGIONI.map((s) => {
         <h2>{b.titolo}</h2>
         <p class="muted">{b.testo}</p>
         <div class="btns">
-          <a href={b.ordina} class="btn btn-primary btn-sm">Ordina nel preventivo</a>
           <a href={b.href} class="btn btn-secondary btn-sm">{b.cta}</a>
         </div>
       </div>
@@ -42,6 +41,7 @@ const boxes = STAGIONI.map((s) => {
             <span class="n">{i.nome}</span>
             <span class="p">{i.prezzo}</span>
             {i.all && <span class="al">Allergeni: {i.all.join(', ')}</span>}
+            <div class="acq" data-acq data-t={i.t} data-i={i.i}><button type="button" class="btn btn-primary btn-sm add">+ Aggiungi</button></div>
           </li>
         ))}
       </ul>
@@ -99,6 +99,8 @@ const boxes = STAGIONI.map((s) => {
   .n { font-weight: 500; }
   .p { color: var(--brand-strong); font-weight: 600; }
   .al { font-size: 12px; color: var(--ink-muted); }
+  .acq { padding: 8px 12px 0; display: flex; flex-direction: column; }
+  .acq .add { align-self: stretch; }
   @media (max-width: 719px) {
     .box { grid-template-columns: 1fr; padding: 18px; gap: 18px; }
     h2 { font-size: 32px; }

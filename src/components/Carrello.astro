@@ -8,7 +8,7 @@
 import { u, CARRELLO } from '../lib/site.js';
 const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]) });
 ---
-<script type="application/json" id="gl-carrello" set:html={dati} />
+<script type="application/json" id="gl-carrello" data-prev={u('/preventivo/')} set:html={dati} />
 <div class="toast" role="status" aria-live="polite" hidden>
   <span class="testo"><strong class="tit">Aggiunto al preventivo</strong><span class="msg"></span></span>
   <a href={u('/preventivo/')}>Vedi preventivo</a>
@@ -20,7 +20,7 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
     p: [string, number, string, number, string][]; m: [string, string, number, string][];
   };
   const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
-  const PREV = document.querySelector<HTMLAnchorElement>('a[href$="/preventivo/"]')?.getAttribute('href') ?? 'preventivo/';
+  const PREV = document.getElementById('gl-carrello')!.dataset.prev!;
 
   const leggi = (): Stato => {
     try {
@@ -119,21 +119,17 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
       el.querySelector('.totale')!.textContent = eur(totale);
       el.querySelector<HTMLAnchorElement>('.vai')!.classList.toggle('off', !rr.length);
     });
-    // numerino sui pulsanti "Calcola preventivo"
-    document.querySelectorAll<HTMLAnchorElement>('a[href$="/preventivo/"].btn:not(.vai)').forEach((a) => {
-      let b = a.querySelector<HTMLElement>('.cnt');
-      if (!b) { b = document.createElement('span'); b.className = 'cnt'; a.append(b); }
-      b.textContent = String(rr.length);
-      b.hidden = rr.length === 0;
+    // pulsanti di testata, menu mobile e barra in basso: carrello vuoto → "Calcola preventivo" (si parte dai
+    // prodotti); con prodotti → "Il tuo preventivo" con il numero, verso riepilogo e invio
+    document.querySelectorAll<HTMLAnchorElement>('a[data-cta]').forEach((a) => {
+      if (!a.dataset.orig) { a.dataset.orig = a.textContent ?? ''; a.dataset.vuoto = a.getAttribute('href') ?? ''; }
+      const inBarra = !!a.closest('.mob-bar');
+      a.textContent = rr.length ? (inBarra ? `Il tuo preventivo · ${eur(totale)} ` : 'Il tuo preventivo ') : a.dataset.orig!;
+      a.setAttribute('href', rr.length ? PREV : a.dataset.vuoto!);
+      if (rr.length) { const b = document.createElement('span'); b.className = 'cnt'; b.textContent = String(rr.length); a.append(b); }
     });
-    // barra mobile: con prodotti nel carrello mostra il totale
     const mob = document.querySelector<HTMLElement>('.mob-bar');
-    if (mob) {
-      const a = mob.querySelector<HTMLAnchorElement>('a.btn')!;
-      if (!a.dataset.orig) a.dataset.orig = a.firstChild?.textContent ?? '';
-      a.firstChild!.textContent = rr.length ? `Il tuo preventivo · ${eur(totale)} ` : a.dataset.orig;
-      mob.dataset.pieno = String(rr.length > 0);
-    }
+    if (mob) mob.dataset.pieno = String(rr.length > 0);
   }
 
   document.addEventListener('click', (e) => {
@@ -170,7 +166,6 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
   aggiorna();
   window.addEventListener('pageshow', aggiorna);
   window.addEventListener('storage', (e) => { if (e.key === 'gl-prev') aggiorna(); });
-  void PREV;
 </script>
 
 <style>
