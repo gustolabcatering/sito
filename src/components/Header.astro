@@ -1,5 +1,9 @@
 ---
 import { u, img, CATEGORIE, CONTATTI } from '../lib/site.js';
+import { RICETTE } from '../data/ricette.js';
+// Voce "Novità dal listino": con una sola novità porta alla sua pagina, con più novità alla sezione della Home.
+const nov = RICETTE.filter((r) => r.novita);
+const novHref = nov.length === 1 ? u(`/ricette/${nov[0].slug}/`) : u('/#t-novita');
 const { current, sub } = Astro.props;
 const voci = [
   { id: 'servizi', label: 'Servizi', href: u('/servizi/') },
@@ -26,6 +30,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
           <div class="dd-box">
             {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class:list={{ on: sub === c.slug }}>{c.nome}</a>)}
             <hr />
+            {nov.length > 0 && <a href={novHref}>Novità dal listino <span class="nuovo">Nuovo</span></a>}
             <a href={u('/listino-prezzi/')}>Listino prezzi</a>
             <a href={u('/specialita/')} class="all">Tutte le specialità →</a>
           </div>
@@ -63,6 +68,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
     <a href={u('/specialita/')} class:list={{ on: current === 'specialita' }}>Specialità</a>
     <div class="sub">
       {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class:list={{ on: sub === c.slug }}>{c.nome}</a>)}
+      {nov.length > 0 && <a href={novHref} class="sub-nov">Novità</a>}
       <a href={u('/listino-prezzi/')} class="sub-listino">Listino prezzi</a>
     </div>
     <a href={u('/menu-buffet/')} class:list={{ on: current === 'menu-buffet' }}>Menu buffet</a>
@@ -109,6 +115,8 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
   .nav-mob .sub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 2px 0 10px 16px; }
   .nav-mob .sub a { padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 15px; }
   .nav-mob .sub a.on { border-color: var(--brand); color: var(--brand-strong); font-weight: 600; }
+  .nuovo { font-size: 11px; font-weight: 500; background: var(--brand); color: #fff; border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+  .nav-mob .sub .sub-nov { background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
   .nav-mob .sub .sub-listino { grid-column: span 2; text-align: center; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
   .nav-mob .btn { margin-top: 14px; }
   .nav-mob .payoff { text-align: center; font-size: 18px; margin-top: 14px; }
