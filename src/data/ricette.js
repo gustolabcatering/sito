@@ -26,7 +26,8 @@ export const RICETTE = [
     ],
     persone: 28, // Simone: 1 kg per circa 20 persone; la teglia pesa 1,4 kg
     personePerKg: 20,
-    cottura: 'Forno ventilato a 170 °C per 40 minuti',
+    forno: 'Ventilato a 170 °C',
+    tempo: '40 minuti',
     ingredienti: [
       { gruppo: 'Base brownie', voci: ['170 g di cioccolato fondente', '210 g di burro', '3 uova', '130 g di zucchero semolato', '130 g di zucchero di canna', '1 cucchiaino di estratto di vaniglia', '155 g di farina', '70 g di cacao amaro', '150 g di gocce di cioccolato'] },
       { gruppo: 'Copertura cookie', voci: ['155 g di burro morbido', '140 g di zucchero di canna', '110 g di zucchero semolato', '1 uovo', '1 cucchiaino di estratto di vaniglia', '250 g di farina', '½ cucchiaino di lievito per dolci', '225 g di gocce di cioccolato'] },
@@ -40,7 +41,8 @@ export const RICETTE = [
       'Cuoci in forno ventilato a 170 °C per 40 minuti, lascia raffreddare e taglia a quadrotti da 5×5 cm.',
     ],
     noteAllergeni: 'Il cioccolato può contenere soia: verifichiamo sempre le etichette.',
-    conservazione: 'Si conservano fino a 5 giorni in un contenitore chiuso. Si possono anche congelare.',
+    conservazione: 'Fino a 5 giorni in un contenitore chiuso',
+    congelabile: true,
     // Recensioni vere dei clienti (anche da WhatsApp), solo nome di battesimo e con il loro permesso.
     // Finché la lista è vuota la sezione non compare.
     recensioni: [],

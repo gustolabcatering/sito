@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import Slider from '../../components/Slider.astro';
 import Blocchi from '../../components/Blocchi.astro';
+import Icona from '../../components/Icona.astro';
 import catalogo from '../../data/catalogo.json';
 import { RICETTE } from '../../data/ricette.js';
 import { u, img, prezzo, euro, idCarrello } from '../../lib/site.js';
@@ -39,8 +40,23 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
         </div>
       )}
       <ul class="fatti">
-        <li><strong>Allergeni</strong> {all.join(', ') || 'nessuno dei principali'}. {r.noteAllergeni}</li>
-        <li><strong>Conservazione</strong> {r.conservazione}</li>
+        <li>
+          <span class="ic"><Icona nome="spiga" size={24} /></span>
+          <div><span class="et">Allergeni</span>
+            <span class="chips">{all.length ? all.map((x) => <span class="chip-al">{x}</span>) : 'Nessuno dei principali'}</span>
+            {r.noteAllergeni && <span class="nota">{r.noteAllergeni}</span>}
+          </div>
+        </li>
+        <li>
+          <span class="ic"><Icona nome="barattolo" size={24} /></span>
+          <div><span class="et">Conservazione</span><span class="v">{r.conservazione}</span></div>
+        </li>
+        {r.congelabile && (
+          <li>
+            <span class="ic"><Icona nome="fiocco" size={24} /></span>
+            <div><span class="et">Congelabili</span><span class="v">Si possono congelare</span></div>
+          </li>
+        )}
       </ul>
     </div>
   </section>
@@ -52,7 +68,11 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
 
   <section class="wrap section ricetta" id="ricetta">
     <h2 class="section-title">La ricetta</h2>
-    <p class="meta">{r.persone && <span><strong>Dosi</strong> per circa {r.persone} persone</span>}<span><strong>Cottura</strong> {r.cottura}</span></p>
+    <ul class="meta">
+      {r.persone && <li><span class="ic"><Icona nome="persone" size={24} /></span><div><span class="et">Dosi</span><span class="v">Per circa {r.persone} persone</span></div></li>}
+      {r.forno && <li><span class="ic"><Icona nome="forno" size={24} /></span><div><span class="et">Forno</span><span class="v">{r.forno}</span></div></li>}
+      {r.tempo && <li><span class="ic"><Icona nome="tempo" size={24} /></span><div><span class="et">Cottura</span><span class="v">{r.tempo}</span></div></li>}
+    </ul>
     <div class="cols">
       <div class="card ingr">
         <h3>Ingredienti</h3>
@@ -95,13 +115,19 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
   .price { font-family: var(--font-display); font-size: 30px; color: var(--brand-strong); line-height: 1.1; }
   .price small { font-family: var(--font-sans); font-size: 15px; color: var(--ink-muted); }
   .acquista .acq { margin-top: 8px; }
-  .fatti { list-style: none; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; }
-  .fatti strong { display: block; font-weight: 500; color: var(--ink); }
+  .fatti, .meta { list-style: none; padding: 0; display: grid; gap: 16px; }
+  .fatti li, .meta li { display: flex; gap: 14px; align-items: flex-start; }
+  .ic { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; transition: transform .25s ease; }
+  @media (hover: hover) and (pointer: fine) { li:hover > .ic { transform: rotate(-8deg) scale(1.06); } }
+  .et { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); font-weight: 500; margin: 2px 0 3px; }
+  .v { display: block; font-size: 16px; line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip-al { font-size: 14px; padding: 3px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface, #fff); }
+  .nota { display: block; font-size: 13px; color: var(--ink-muted); margin-top: 6px; }
   .racconto .testo { max-width: 720px; }
   .racconto p { font-size: 17px; line-height: 1.65; }
   .racconto p + p { margin-top: 14px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 18px; font-size: 15px; }
-  .meta strong { font-weight: 500; margin-right: 6px; color: var(--brand-strong); }
+  .meta { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 26px; padding: 18px; border-radius: var(--radius-md); background: var(--surface, #fff); border: 1px solid var(--line); }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
   .ingr { padding: 20px; }
   .ingr h3, .proc h3 { font-size: 26px; color: var(--brand-strong); margin-bottom: 8px; }
