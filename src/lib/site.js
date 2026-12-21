@@ -51,6 +51,9 @@ export function allergeni(list) {
   return list.map((a, i) => (i === 0 ? a[0].toUpperCase() + a.slice(1) : a)).join(', ');
 }
 
+/** Google Analytics (proprietà già usata dal vecchio sito Google Sites). Si carica solo con il consenso. */
+export const GA_ID = 'G-5R994JNE5Q';
+
 // ---- Catalogo -------------------------------------------------------------
 
 const ALL_B = ['glutine', 'latte', 'uova'];

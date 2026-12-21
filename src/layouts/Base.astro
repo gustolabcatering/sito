@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Contatti from '../components/Contatti.astro';
 import Carrello from '../components/Carrello.astro';
+import Consenso from '../components/Consenso.astro';
 import { u, CONTATTI } from '../lib/site.js';
 
 interface Props {
@@ -19,7 +20,6 @@ const { title, description, current, sub, image, rapidi = true } = Astro.props;
 const fullTitle = title.includes('GustoLab') ? title : `${title} – GustoLab Catering`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? u('/img/hero.webp'), Astro.site);
-// Fase di prova: noindex finché il sito non va su gustolab.it (vedi README).
 const NOINDEX = false;
 const schema = {
   '@context': 'https://schema.org',
@@ -60,6 +60,18 @@ const schema = {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline>
+      // carrello portato da preventivi.gustolab.it (che ora rimanda al sito): #carrello=<stato in JSON>
+      if (location.hash.indexOf('#carrello=') === 0) {
+        try {
+          var x = JSON.parse(decodeURIComponent(location.hash.slice(10)));
+          var s = JSON.parse(localStorage.getItem('gl-prev') || '{}');
+          var vuoto = !s.qty || !Object.keys(s.qty).length; vuoto = vuoto && (!s.mq || !Object.keys(s.mq).length);
+          if (vuoto) localStorage.setItem('gl-prev', JSON.stringify(x));
+        } catch (e) {}
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    </script>
   </head>
   <body>
     <a class="sr-only" href="#contenuto">Vai al contenuto</a>
@@ -68,6 +80,7 @@ const schema = {
       <slot />
     </main>
     <Footer />
+    <Consenso />
     <script>
       // Comparsa morbida dei blocchi quando entrano nello schermo (titoli di sezione e card).
       // Quelli già visibili all'apertura restano fermi; niente animazioni con "riduci animazioni".

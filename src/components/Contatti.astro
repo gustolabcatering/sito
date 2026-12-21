@@ -70,7 +70,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
       if (t.classList.contains('round')) t.setAttribute('aria-label', open ? "Chiudi l'assistente" : "Apri l'assistente");
     });
   };
-  toggles.forEach((t) => t.addEventListener('click', () => set(panel?.hidden ?? true)));
+  toggles.forEach((t) => t.addEventListener('click', () => { const apri = panel?.hidden ?? true; set(apri); if (apri) (window as any).glTrack?.('apri_assistente'); }));
   panel?.querySelector('[data-chiudi-ass]')?.addEventListener('click', () => set(false));
 
   // ---- assistente guidato ----
@@ -87,6 +87,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   const azioni = (a: [string, string][]) => a.length ? `<p class="az">${a.map(([t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t} →</a>`).join('')}</p>` : '';
   function rispondi(arg: Arg) { setTimeout(() => scrivi(`<p>${arg.r}</p>${azioni(arg.a)}`, 'bot'), 250); }
   panel?.querySelectorAll<HTMLButtonElement>('[data-arg]').forEach((b) => b.addEventListener('click', () => {
+    (window as any).glTrack?.('assistente_argomento', { argomento: b.dataset.arg });
     const arg = D.ARGOMENTI.find((x) => x.id === b.dataset.arg)!;
     scrivi(`<p>${esc(arg.t)}</p>`, 'tu'); rispondi(arg);
   }));

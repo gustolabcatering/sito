@@ -144,7 +144,13 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const add = t.closest<HTMLElement>('[data-acq] .add');
-    if (add) { const z = add.closest<HTMLElement>('[data-acq]')!; cambia(z.dataset.t!, z.dataset.i!, 1); return; }
+    if (add) {
+      const z = add.closest<HTMLElement>('[data-acq]')!;
+      cambia(z.dataset.t!, z.dataset.i!, 1);
+      const nome = z.dataset.t === 'm' ? MENU[z.dataset.i!]?.n : C.p[+z.dataset.i!]?.[0];
+      (window as any).glTrack?.('aggiungi_al_preventivo', { item_name: nome, tipo: z.dataset.t === 'm' ? 'menu' : 'prodotto' });
+      return;
+    }
     const c = t.closest<HTMLElement>('[data-c]');
     if (c) cambia(c.dataset.t!, c.dataset.i!, c.dataset.c === '+' ? 1 : -1);
   });

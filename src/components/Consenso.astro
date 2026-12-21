@@ -1,0 +1,62 @@
+---
+// Google Analytics solo con il consenso del visitatore + eventi utili.
+// Finché il visitatore non accetta, Google Analytics non viene caricato e non si salvano cookie.
+// La scelta resta in localStorage "gl-consenso" ("si" / "no"); "Preferenze cookie" nel footer la fa ricambiare.
+import { GA_ID } from '../lib/site.js';
+---
+<div class="consenso" id="consenso" hidden role="dialog" aria-live="polite" aria-label="Statistiche del sito">
+  <p>Usiamo Google Analytics per capire quali pagine e prodotti interessano di più e migliorare il sito. Lo attiviamo solo se sei d'accordo.</p>
+  <div class="btns">
+    <button type="button" class="btn btn-secondary btn-sm" data-consenso="no">Rifiuta</button>
+    <button type="button" class="btn btn-primary btn-sm" data-consenso="si">Accetta</button>
+  </div>
+</div>
+<script is:inline define:vars={{ GA_ID }}>
+  (function () {
+    var w = window, box = document.getElementById('consenso');
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    var attivo = false;
+    function carica() {
+      if (attivo || !GA_ID) return; attivo = true;
+      var s = document.createElement('script'); s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
+      w.gtag('js', new Date()); w.gtag('config', GA_ID);
+    }
+    // eventi: funzionano solo se Google Analytics è attivo
+    w.glTrack = function (nome, dati) { if (attivo) w.gtag('event', nome, dati || {}); };
+    var scelta = null; try { scelta = localStorage.getItem('gl-consenso'); } catch (e) {}
+    if (scelta === 'si') carica(); else if (scelta !== 'no') box.hidden = false;
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-consenso], [data-preferenze-cookie], a[href]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-consenso')) {
+        var v = t.getAttribute('data-consenso');
+        try { localStorage.setItem('gl-consenso', v); } catch (e) {}
+        box.hidden = true;
+        if (v === 'si') carica();
+        else if (attivo) location.reload(); // ha tolto il consenso: si ricarica senza Analytics
+        return;
+      }
+      if (t.hasAttribute('data-preferenze-cookie')) { box.hidden = false; return; }
+      // contatti e invio del preventivo
+      var h = t.getAttribute('href') || '', inv = location.pathname.indexOf('/preventivo') === 0;
+      var canale = /wa\.me|whatsapp/.test(h) ? 'whatsapp' : h.indexOf('mailto:') === 0 ? 'email' : h.indexOf('tel:') === 0 ? 'telefono' : /forms\.gle|docs\.google\.com\/forms/.test(h) ? 'modulo' : '';
+      if (canale) w.glTrack(inv && canale !== 'telefono' ? 'invio_preventivo' : 'contatto', { canale: canale, pagina: location.pathname });
+    }, true);
+  })();
+</script>
+
+<style>
+  .consenso {
+    position: fixed; left: 16px; bottom: 16px; z-index: 60; max-width: 420px;
+    background: var(--surface, #fff); border: 1px solid var(--line); border-radius: var(--radius-md, 14px);
+    box-shadow: 0 10px 30px rgba(60, 30, 15, .16); padding: 16px 18px; display: grid; gap: 12px;
+  }
+  .consenso[hidden] { display: none; }
+  .consenso p { font-size: 14px; line-height: 1.5; color: var(--ink); margin: 0; }
+  .consenso .btns { display: flex; gap: 8px; justify-content: flex-end; }
+  @media (max-width: 719px) {
+    .consenso { left: 10px; right: 10px; bottom: 86px; max-width: none; }
+  }
+</style>

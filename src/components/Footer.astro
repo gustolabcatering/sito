@@ -33,11 +33,13 @@ const anno = new Date().getFullYear();
       <p class="small muted">P.IVA {CONTATTI.piva}</p>
       <p class="small muted">Certificazione HACCP {CONTATTI.haccp}</p>
       <p class="small muted">© {anno} GustoLab</p>
+      <p class="small"><button type="button" class="link-cookie" data-preferenze-cookie>Preferenze cookie</button></p>
     </div>
   </div>
 </footer>
 
 <style>
+  .link-cookie { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; opacity: .8; }
   .site-footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 40px 0 120px; }
   .cols { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 28px; }
   .logo { height: 44px; width: auto; }
