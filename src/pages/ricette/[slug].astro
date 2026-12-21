@@ -69,7 +69,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
   <section class="wrap section ricetta" id="ricetta">
     <h2 class="section-title">La ricetta</h2>
     <ul class="meta">
-      {r.persone && <li><span class="ic"><Icona nome="persone" size={24} /></span><div><span class="et">Dosi</span><span class="v">Per circa {r.persone} persone</span></div></li>}
+      {(r.dosi || r.persone) && <li><span class="ic"><Icona nome="persone" size={24} /></span><div><span class="et">Dosi</span><span class="v">{r.dosi ?? `Per circa ${r.persone} persone`}</span></div></li>}
       {r.forno && <li><span class="ic"><Icona nome="forno" size={24} /></span><div><span class="et">Forno</span><span class="v">{r.forno}</span></div></li>}
       {r.tempo && <li><span class="ic"><Icona nome="tempo" size={24} /></span><div><span class="et">Cottura</span><span class="v">{r.tempo}</span></div></li>}
     </ul>
