@@ -24,7 +24,7 @@ export const RICETTE = [
       'Il brownie ha una storia lunga: secondo la tradizione nasce a Chicago a fine Ottocento. Il brookie è il suo figlio moderno, per chi davanti al vassoio dei dolci non riesce a scegliere tra i due.',
       'Noi li prepariamo come una torta in teglia: una base di brownie, la copertura di cookie e altro cioccolato fondente in superficie, poi li tagliamo a quadrotti. Si mangiano con le mani e sono perfetti per buffet, compleanni e merende.',
     ],
-    persone: 20, // Simone: la ricetta (teglia da 1,4 kg) è per 20 persone
+    persone: 10, // Simone 21/12: la ricetta è per 10 persone
     personePerKg: 20,
     forno: 'Ventilato a 170 °C',
     tempo: '40 minuti',
