@@ -9,8 +9,6 @@ const COLLAGE = {
 };
 const foto = COLLAGE[m.img];
 const unita = m.tipo === 'persona' ? 'a persona' : 'il pacchetto';
-// costo indicativo a persona per i pacchetti, sul numero di persone ideale
-const aPersona = m.tipo !== 'persona' && m.persone ? m.prezzo / m.persone : null;
 const sezioni: { t: string | null; voci: string[] }[] = [];
 for (const v of m.voci) {
   if (v.startsWith('§')) sezioni.push({ t: v.slice(1), voci: [] });
@@ -28,9 +26,7 @@ for (const v of m.voci) {
     <p class="tags"><span class="badge badge-brand">In promozione</span> <span class="badge">{gruppo}</span></p>
     <h3>{m.nome}</h3>
     <p class="price">{euro(m.prezzo)} <span>{unita}</span></p>
-    {aPersona
-      ? <p class="pp"><strong>≈ {euro(aPersona)} a persona</strong> · ideale per {m.persone} persone</p>
-      : <p class="muted small">{m.sott || (m.tipo === 'persona' ? 'Ordine per almeno 10 persone' : '')}</p>}
+    <p class="muted small">{m.sott || (m.tipo === 'persona' ? 'Ordine per almeno 10 persone' : '')}</p>
     {!compatto && sezioni.map((x) => (
       <>
         {x.t && <h4>{x.t}</h4>}
@@ -51,8 +47,6 @@ for (const v of m.voci) {
   .media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-sm); }
   .label { position: absolute; left: 50%; top: calc(50% + 7px); transform: translate(-50%, -50%); background: rgba(250, 244, 232, 0.94); border-radius: var(--radius-pill); padding: 6px 20px 8px; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 28px; line-height: 1; color: var(--brand-strong); }
   .label small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
-  .pp { font-size: 14px; color: var(--ink-muted); }
-  .pp strong { color: var(--brand-strong); font-weight: 600; }
   h4 { font-family: var(--font-display); font-style: italic; font-size: 22px; color: var(--brand); margin-top: 4px; }
   .vedi { color: var(--brand-strong); font-weight: 500; }
   .body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }

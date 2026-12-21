@@ -10,7 +10,6 @@ const g = (nome) => MENU.find((x) => x.gruppo === nome);
 const buffet = g('Menu Buffet Classico');
 const apericena = g('Menu Apericena');
 const minBuffet = Math.min(...buffet.menu.map((m) => m.prezzo));
-const ppBuffet = Math.min(...buffet.menu.map((m) => m.prezzo / m.persone));
 const prezzoApericena = Math.min(...apericena.menu.map((m) => m.prezzo));
 
 export const BENVENUTO = 'Ciao! Sono l’assistente di GustoLab. Scegli un argomento qui sotto oppure scrivimi una domanda.';
@@ -20,7 +19,7 @@ export const ARGOMENTI = [
   {
     id: 'menu', t: 'Menu buffet',
     k: ['menu', 'buffet', 'pacchetto', 'pacchetti', 'small', 'medium', 'large', 'apericena', 'aperitivo', 'formato', 'persone'],
-    r: `Abbiamo menu già composti a prezzo speciale: <strong>Buffet Classico</strong> e <strong>Buffet Salato</strong> per 20, 30 o 40 persone, da ${euro(minBuffet)} il pacchetto (circa ${euro(ppBuffet)} a persona), e l’<strong>Apericena</strong> a ${euro(prezzoApericena)} a persona, per almeno 10 persone.`,
+    r: `Abbiamo menu già composti a prezzo speciale: <strong>Buffet Classico</strong> e <strong>Buffet Salato</strong> per 20, 30 o 40 persone, da ${euro(minBuffet)} il pacchetto, e l’<strong>Apericena</strong> a ${euro(prezzoApericena)} a persona, per almeno 10 persone.`,
     a: [['Vedi i menu buffet', u('/menu-buffet/')]],
   },
   {

@@ -26,9 +26,7 @@ const promo = [
 ].map((p) => {
   const min = Math.min(...p.g.menu.map((m) => m.prezzo));
   const persona = p.g.menu[0].tipo === 'persona';
-  // pacchetti: anche il costo indicativo a persona sul numero di persone ideale (il più basso tra i formati)
-  const pp = persona ? null : Math.min(...p.g.menu.filter((m) => m.persone).map((m) => m.prezzo / m.persone));
-  return { ...p, prezzo: persona ? `${euro(min)} a persona` : `da ${euro(min)} il pacchetto`, pp: pp && isFinite(pp) ? `da ≈ ${euro(pp)} a persona` : null };
+  return { ...p, prezzo: persona ? `${euro(min)} a persona` : `da ${euro(min)} il pacchetto` };
 });
 const passi = [
   ['lista', 'Scegli', 'Un menu già pronto oppure i prodotti del listino, salati e dolci.'],
@@ -91,7 +89,6 @@ const insta = [
             <h3>{p.t}</h3>
             <p class="small muted">{p.per}</p>
             <p class="price">{p.prezzo}</p>
-            {p.pp && <p class="small pp">{p.pp}, sul numero di persone ideale</p>}
             <p class="small">{p.desc}</p>
             <p class="small muted">Contiene: {p.all}</p>
             <a href={p.href} class="btn btn-secondary btn-sm">{p.cta}</a>
@@ -228,7 +225,6 @@ const insta = [
     .insta { grid-template-columns: repeat(3, 1fr); }
     .insta-btn { display: none; }
   }
-  .pp { color: var(--brand-strong); font-weight: 500; }
 </style>
 
 <script>
