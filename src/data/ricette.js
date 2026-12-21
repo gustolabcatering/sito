@@ -24,7 +24,7 @@ export const RICETTE = [
       'Il brownie ha una storia lunga: secondo la tradizione nasce a Chicago a fine Ottocento. Il brookie è il suo figlio moderno, per chi davanti al vassoio dei dolci non riesce a scegliere tra i due.',
       'Noi li prepariamo come una torta in teglia: una base di brownie, la copertura di cookie e altro cioccolato fondente in superficie, poi li tagliamo a quadrotti. Si mangiano con le mani e sono perfetti per buffet, compleanni e merende.',
     ],
-    persone: null, // dosi per quante persone: da confermare con Simone
+    persone: 20, // un quadrotto da circa 70 g a persona (20 quadrotti a teglia)
     cottura: 'Forno ventilato a 170 °C per 40 minuti',
     ingredienti: [
       { gruppo: 'Base brownie', voci: ['170 g di cioccolato fondente', '210 g di burro', '3 uova', '130 g di zucchero semolato', '130 g di zucchero di canna', '1 cucchiaino di estratto di vaniglia', '155 g di farina', '70 g di cacao amaro', '150 g di gocce di cioccolato'] },
