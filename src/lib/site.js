@@ -79,6 +79,15 @@ const BOTTONCINI = [
 
 const byName = Object.fromEntries(catalogo.cat.map((c) => [c.c, c]));
 
+// Finger food: categoria solo del sito, fatta con prodotti che stanno anche nella loro categoria del preventivo
+// (prezzi, foto e carrello restano quelli). Un nome che non esiste più nel preventivo viene saltato.
+const TUTTI = Object.fromEntries(catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)).map((i) => [i.n, i]));
+const FINGER_FOOD = [
+  { t: 'Bocconcini e tramezzini', nomi: ['Tramezzini mignon', 'Vol au vent mix', 'Spiedini salati', 'Crostini hummus e pomodorini confit', 'Mini quiche', 'Cornetti salati'] },
+  { t: 'Fritti', nomi: ['Mini panzerotti', 'Fiori di zucca (alici e mozzarella)', 'Olive ascolane', 'Nuggets di pollo', 'Mini burger vegetariani', 'Crocchette di patate', 'Mini supplì', 'Polpette provola e melanzane'] },
+  { t: 'Dalla cucina', nomi: ['Frittatine di verdure', 'Involtini di bresaola', 'Involtini di zucchine'] },
+].map((g) => ({ t: g.t, items: g.nomi.filter((n) => TUTTI[n]).map((n) => TUTTI[n]) })).filter((g) => g.items.length);
+
 export const CATEGORIE = [
   {
     slug: 'salato', nome: 'Salato', cover: 'rustici-mix',
@@ -86,6 +95,13 @@ export const CATEGORIE = [
     breve: 'Bottoncini classici e gourmet, pizze, rustici, tramezzini, finger food e fritti.',
     intro: 'I nostri bottoncini, classici o gourmet in 10 gusti, e poi pizze al taglio, rustici di sfoglia, tramezzini, finger food e fritti, tutto preparato in casa. Si ordina al kg o al pezzo: nel preventivo online vedi subito il totale.',
     gruppi: [...BOTTONCINI, ...byName['Salato'].groups],
+  },
+  {
+    slug: 'finger-food', nome: 'Finger food', cover: 'mini-suppli', incrociata: true,
+    titolo: 'Finger food per buffet e aperitivi',
+    breve: 'Bocconcini, fritti e frittatine da mangiare in un morso, senza piatto né posate.',
+    intro: 'Tutto quello che si prende con le mani e si mangia in un boccone: tramezzini mignon, vol au vent, mini quiche, fritti e frittatine. Gli stessi prodotti li trovi anche nella loro categoria, con lo stesso prezzo.',
+    gruppi: FINGER_FOOD,
   },
   {
     slug: 'primi-piatti', nome: 'Primi piatti', cover: 'lasagna-al-ragu',

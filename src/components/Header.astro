@@ -69,7 +69,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
     <div class="sub">
       {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class:list={{ on: sub === c.slug }}>{c.nome}</a>)}
       {nov.length > 0 && <a href={novHref} class="sub-nov">Novità</a>}
-      <a href={u('/listino-prezzi/')} class="sub-listino">Listino prezzi</a>
+      <a href={u('/listino-prezzi/')} class={(CATEGORIE.length + (nov.length > 0 ? 1 : 0)) % 2 ? 'sub-nov' : 'sub-listino'}>Listino prezzi</a>
     </div>
     <a href={u('/menu-buffet/')} class:list={{ on: current === 'menu-buffet' }}>Menu buffet</a>
     {voci.map((v) => <a href={v.href} class:list={{ on: current === v.id }}>{v.label}</a>)}

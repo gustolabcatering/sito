@@ -4,7 +4,7 @@ import Blocchi from '../components/Blocchi.astro';
 import { u, prezzo, CATEGORIE, FESTIVITA } from '../lib/site.js';
 
 const sezioni = [
-  ...CATEGORIE.map((c) => ({ id: c.slug, nome: c.nome, gruppi: c.gruppi })),
+  ...CATEGORIE.filter((c) => !c.incrociata).map((c) => ({ id: c.slug, nome: c.nome, gruppi: c.gruppi })),
   { id: 'feste', nome: 'Per le festività', gruppi: FESTIVITA.groups },
 ];
 // Su desktop due colonne bilanciate: ogni sezione va nella colonna più corta (peso = righe + titoli).

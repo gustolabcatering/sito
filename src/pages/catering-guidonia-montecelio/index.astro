@@ -27,7 +27,7 @@ const conPagina = Object.fromEntries(ZONE.map((z) => [z.nome, z.slug]));
   <section class="wrap section">
     <h2 class="section-title">Cosa prepariamo</h2>
     <div class="grid grid-3">
-      {CATEGORIE.slice(0, 3).map((c) => (
+      {CATEGORIE.filter((c) => !c.incrociata).slice(0, 3).map((c) => (
         <a href={u(`/specialita/${c.slug}/`)} class="card cat">
           <img src={foto(c.cover)} alt={c.nome} loading="lazy" width="400" height="300" />
           <span><h3>{c.nome}</h3><span class="small muted">{c.breve}</span></span>
