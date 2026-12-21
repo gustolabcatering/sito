@@ -184,6 +184,11 @@
 .prev-app input.f[type=date],.prev-app input.f[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
 .prev-app input.f::-webkit-date-and-time-value{text-align:left}
 .prev-app .err{color:#b3261e;font-size:13px;margin-top:4px}
+/* numero di persone: neutro finché non si controlla il modulo, rosso solo se manca */
+.prev-app .stp.pers{border-color:var(--linea);background:var(--card)}
+.prev-app .stp.pers button,.prev-app .stp.pers span{color:var(--ink)}
+.prev-app .stp.pers.errato{border-color:#b3261e}
+.prev-app .stp.pers.errato span{color:#b3261e}
 .prev-app .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
 .prev-app .send{display:grid;gap:10px;margin-top:16px}
 .prev-app .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}
