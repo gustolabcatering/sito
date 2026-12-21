@@ -1,0 +1,53 @@
+---
+// Slider di foto con dissolvenza: cambia da solo ogni 5 secondi, pallini per scegliere, scorrimento col dito.
+// Si ferma col mouse sopra, a scheda nascosta e con "riduci animazioni".
+// Props: slides [{ src, t, alt }], ratio (es. '4 / 5'), etichette (mostra il nome della foto)
+const { slides, ratio = '4 / 3', etichette = true, label = 'Foto' } = Astro.props;
+---
+<div class="sl" style={`aspect-ratio:${ratio}`} aria-roledescription="carosello" aria-label={label} data-slider>
+  {slides.map((f, i) => (
+    <figure class:list={['sl-f', { on: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
+      <img src={f.src} alt={f.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+      {etichette && f.t && <figcaption>{f.t}</figcaption>}
+    </figure>
+  ))}
+  <div class="sl-dots" role="group" aria-label="Scegli la foto">
+    {slides.map((f, i) => <button type="button" aria-label={`Foto ${i + 1}${f.t ? ': ' + f.t : ''}`} aria-current={i === 0 ? 'true' : undefined} data-i={i} />)}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((sl) => {
+    const slides = [...sl.querySelectorAll<HTMLElement>('.sl-f')];
+    const dots = [...sl.querySelectorAll<HTMLButtonElement>('.sl-dots button')];
+    let cur = 0, t = 0;
+    const vai = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { s.classList.toggle('on', i === cur); s.setAttribute('aria-hidden', String(i !== cur)); });
+      dots.forEach((d, i) => (i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const parti = () => { if (!ridotto) { clearInterval(t); t = window.setInterval(() => vai(cur + 1), 5000); } };
+    const ferma = () => clearInterval(t);
+    dots.forEach((d) => d.addEventListener('click', () => { vai(+d.dataset.i!); parti(); }));
+    sl.addEventListener('mouseenter', ferma); sl.addEventListener('mouseleave', parti);
+    document.addEventListener('visibilitychange', () => (document.hidden ? ferma() : parti()));
+    let x0 = 0;
+    sl.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    sl.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { vai(cur + (dx < 0 ? 1 : -1)); parti(); } });
+    parti();
+  });
+</script>
+
+<style>
+  .sl { position: relative; width: 100%; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-bg); }
+  .sl-f { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 0.9s ease; }
+  .sl-f.on { opacity: 1; }
+  .sl-f img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 6s ease; }
+  .sl-f.on img { transform: scale(1.07); }
+  .sl-f figcaption { position: absolute; left: 14px; bottom: 14px; background: rgba(255, 255, 255, 0.92); color: var(--ink); font-size: 13px; border-radius: var(--radius-pill); padding: 3px 12px; }
+  .sl-dots { position: absolute; right: 14px; top: 14px; display: flex; gap: 6px; }
+  .sl-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.65); cursor: pointer; transition: width 0.3s; }
+  .sl-dots button[aria-current='true'] { width: 26px; border-radius: 5px; background: #fff; }
+  @media (prefers-reduced-motion: reduce) { .sl-f, .sl-f img { transition: none; } .sl-f.on img { transform: none; } }
+</style>
