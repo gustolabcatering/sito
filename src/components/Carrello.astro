@@ -25,8 +25,8 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
   const leggi = (): Stato => {
     try {
       const s = JSON.parse(localStorage.getItem('gl-prev') || '{}');
-      return { qty: s.qty || {}, mq: s.mq || {}, nPers: s.nPers || 1, F: s.F || {} };
-    } catch { return { qty: {}, mq: {}, nPers: 1, F: {} }; }
+      return { qty: s.qty || {}, mq: s.mq || {}, nPers: +s.nPers || 0, F: s.F || {} };
+    } catch { return { qty: {}, mq: {}, nPers: 0, F: {} }; }
   };
   const scrivi = (s: Stato) => { try { localStorage.setItem('gl-prev', JSON.stringify(s)); return true; } catch { return false; } };
   const tondo = (n: number) => Math.round(n * 10) / 10;
