@@ -19,32 +19,82 @@ const altri = MENU.filter((x) => INTRO_GRUPPI[x.gruppo] && x.gruppo !== g.gruppo
 const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.' : null;
 ---
 <Base title={g.titolo} description={g.descrizione} current="menu-buffet">
-  <section class="wrap page-head">
-    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/menu-buffet/')}>Menu buffet</a> › {g.gruppo.replace('Menu ', '')}</p>
-    <p class="eyebrow" style="margin-top:22px">{g.stagionale ? 'Solo nel periodo delle feste' : 'Menu in promozione'}</p>
-    <h1>{g.gruppo}</h1>
-    <p class="lead">{g.testo}</p>
-  </section>
-
-  <section class="wrap section">
-    {g.stagionale && (
+  {g.stagionale ? (() => {
+    const m = g.menu.find((x) => x.id === MENU_FESTE.id) ?? g.menu[0];
+    const sezioni = [];
+    for (const v of m.voci) {
+      if (v.startsWith('§')) sezioni.push({ t: v.slice(1), voci: [] });
+      else { if (!sezioni.length) sezioni.push({ t: null, voci: [] }); sezioni.at(-1).voci.push(v); }
+    }
+    return (
       <>
-        <img class="illu" src={img('capodanno.svg')} alt="Fuochi d'artificio e calici che brindano a Capodanno" width="360" height="240" />
-        <p class="fuori card" data-mostra-dal={MENU_FESTE.al === '12-28' ? '12-29' : MENU_FESTE.al} data-mostra-al="11-30" hidden>
-          Il {MENU_FESTE.nome} si può ordinare dal 1° al 28 dicembre. Torna a trovarci a dicembre, oppure scrivici per un menu su misura.
-        </p>
+        <section class="wrap page-head">
+          <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/menu-buffet/')}>Menu buffet</a> › Capodanno</p>
+        </section>
+        <section class="wrap hero-cd">
+          <div class="testo">
+            <p class="eyebrow">Solo nel periodo delle feste</p>
+            <h1>{g.gruppo}</h1>
+            <p class="lead">{g.testo}</p>
+            <p class="prezzo">{euro(m.prezzo)} <span>a persona</span></p>
+            <p class="muted">{m.sott || 'Ordine per almeno 10 persone'}</p>
+            <div data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al}>
+              <div class="acq" data-acq data-t="m" data-i={m.id}>
+                <button type="button" class="btn btn-primary add">Aggiungi al preventivo</button>
+              </div>
+              <p class="small muted quando">Si ordina dal 1° al 28 dicembre, con almeno 3 giorni di anticipo.</p>
+            </div>
+            <p class="fuori card" data-mostra-dal={MENU_FESTE.al === '12-28' ? '12-29' : MENU_FESTE.al} data-mostra-al="11-30" hidden>
+              Il {MENU_FESTE.nome} si può ordinare dal 1° al 28 dicembre. Torna a trovarci a dicembre, oppure scrivici per un menu su misura.
+            </p>
+          </div>
+          <img class="illu" src={img('capodanno.svg')} alt="Fuochi d'artificio e calici che brindano a Capodanno" width="600" height="400" />
+        </section>
+        <section class="wrap section">
+          <h2 class="section-title">Cosa c'è nel menu</h2>
+          <div class="portate">
+            {sezioni.map((x) => (
+              <div class="card portata">
+                {x.t && <h3>{x.t}</h3>}
+                <ul>{x.voci.map((v) => <li>{v}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+          {nota && <p class="small muted" style="margin-top:18px">{nota}</p>}
+          <p class="small muted" style="margin-top:8px">Per menu personalizzati che tengano conto di intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
+        </section>
       </>
-    )}
-    <div class:list={['grid', g.menu.length === 1 ? 'uno' : g.menu.length === 2 ? 'grid-2 due' : 'grid-3', 'formati']}>
-      {g.menu.map((m) => (
-        <div data-mostra-dal={g.stagionale ? MENU_FESTE.dal : undefined} data-mostra-al={g.stagionale ? MENU_FESTE.al : undefined}>
-          <MenuCard m={m} gruppo={g.gruppo} allergeni={ALLERGENI_MENU[m.id] ?? g.allergeni} />
-        </div>
-      ))}
-    </div>
-    {nota && <p class="small muted" style="margin-top:14px">{nota}</p>}
-    <p class="small muted" style="margin-top:8px">Per menu personalizzati che tengano conto di intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
-  </section>
+    );
+  })() : (
+  <>
+  <section class="wrap page-head">
+      <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/menu-buffet/')}>Menu buffet</a> › {g.gruppo.replace('Menu ', '')}</p>
+      <p class="eyebrow" style="margin-top:22px">{g.stagionale ? 'Solo nel periodo delle feste' : 'Menu in promozione'}</p>
+      <h1>{g.gruppo}</h1>
+      <p class="lead">{g.testo}</p>
+    </section>
+  
+    <section class="wrap section">
+      {g.stagionale && (
+        <>
+          <img class="illu" src={img('capodanno.svg')} alt="Fuochi d'artificio e calici che brindano a Capodanno" width="360" height="240" />
+          <p class="fuori card" data-mostra-dal={MENU_FESTE.al === '12-28' ? '12-29' : MENU_FESTE.al} data-mostra-al="11-30" hidden>
+            Il {MENU_FESTE.nome} si può ordinare dal 1° al 28 dicembre. Torna a trovarci a dicembre, oppure scrivici per un menu su misura.
+          </p>
+        </>
+      )}
+      <div class:list={['grid', g.menu.length === 1 ? 'uno' : g.menu.length === 2 ? 'grid-2 due' : 'grid-3', 'formati']}>
+        {g.menu.map((m) => (
+          <div data-mostra-dal={g.stagionale ? MENU_FESTE.dal : undefined} data-mostra-al={g.stagionale ? MENU_FESTE.al : undefined}>
+            <MenuCard m={m} gruppo={g.gruppo} allergeni={ALLERGENI_MENU[m.id] ?? g.allergeni} />
+          </div>
+        ))}
+      </div>
+      {nota && <p class="small muted" style="margin-top:14px">{nota}</p>}
+      <p class="small muted" style="margin-top:8px">Per menu personalizzati che tengano conto di intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
+    </section>
+  </>
+  )}
 
   <section class="wrap section">
     <h2 class="section-title">Altri menu buffet</h2>
@@ -64,6 +114,21 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
   .uno { max-width: 520px; }
   .illu { width: 100%; max-width: 520px; height: auto; border-radius: var(--radius-md); margin-bottom: 18px; }
   .fuori { padding: 16px 18px; margin-bottom: 18px; max-width: 520px; }
+  .hero-cd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding-top: 8px; }
+  .hero-cd h1 { margin: 10px 0 14px; font-size: clamp(40px, 5vw, 64px); line-height: 1.05; }
+  .hero-cd .lead { max-width: 520px; }
+  .hero-cd .prezzo { font-family: var(--font-display); font-size: 40px; color: var(--brand-strong); margin: 26px 0 6px; line-height: 1; }
+  .hero-cd .prezzo span { font-family: var(--font-sans); font-size: 16px; color: var(--ink-muted); }
+  .hero-cd .acq { margin-top: 18px; display: flex; flex-direction: column; align-items: flex-start; }
+  .hero-cd .acq :global(.stp) { min-width: 240px; }
+  .hero-cd .quando { margin-top: 10px; }
+  .hero-cd .illu { max-width: none; margin: 0; border-radius: var(--radius-lg, 20px); }
+  .hero-cd .fuori { margin-top: 18px; }
+  .portate { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .portata { padding: 20px; }
+  .portata h3 { font-size: 26px; color: var(--brand-strong); margin-bottom: 10px; }
+  .portata ul { padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
+  @media (max-width: 859px) { .hero-cd { grid-template-columns: 1fr; gap: 24px; } .hero-cd .illu { order: -1; } }
   .altri { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 719px) { .formati { grid-template-columns: 1fr; } }
 </style>
