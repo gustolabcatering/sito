@@ -137,3 +137,32 @@ main { overflow-x: clip; }
 
 /* contenuti a tempo (Menu di Capodanno ecc.) */
 [data-mostra-dal][hidden] { display: none !important; }
+
+/* ---- Movimento: hover sulle card (solo mouse) e comparsa allo scorrimento ---- */
+@media (hover: hover) and (pointer: fine) {
+  .card.altra, .card.cat, .card.ev, .card.feste, .card.mc, .card.mcard, .card.promo, .card.rev, .card.spec, .card.val, .pcard, .canali article, .passi li {
+    transition: transform 0.28s cubic-bezier(.2,.7,.3,1), box-shadow 0.28s ease, border-color 0.28s ease;
+  }
+  .card.altra:hover, .card.cat:hover, .card.ev:hover, .card.feste:hover, .card.mc:hover, .card.mcard:hover, .card.promo:hover, .card.rev:hover, .card.spec:hover, .card.val:hover, .pcard:hover, .canali article:hover, .passi li:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 36px -22px rgba(74, 40, 22, 0.45);
+    border-color: #e3c3ae;
+  }
+  /* foto che si avvicinano dentro la card */
+  .card.cat, .card.spec, .card.ev, .card.altra, .pcard { overflow: hidden; }
+  .card.cat img, .card.spec img, .card.ev img, .card.altra img, .pcard img { transition: transform 0.7s cubic-bezier(.2,.7,.3,1); }
+  .card.cat:hover img, .card.spec:hover img, .card.ev:hover img, .card.altra:hover img, .pcard:hover img { transform: scale(1.05); }
+  /* le icone dei punti e dei passi fanno un piccolo saltello */
+  .passi li:hover svg, .card.val:hover svg, .canali article:hover svg { animation: saltello 0.5s ease; }
+  .btn { transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(184, 92, 56, 0.7); }
+}
+@keyframes saltello { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 70% { transform: translateY(1px); } }
+
+/* comparsa dal basso quando un blocco entra nello schermo (lo script in Base aggiunge .rv e poi .in) */
+.rv.rv { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.3,1); }
+.rv.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rv.rv { opacity: 1; transform: none; transition: none; }
+  * { animation: none !important; }
+}
