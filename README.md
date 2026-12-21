@@ -37,10 +37,13 @@ La pagina `/preventivo/` del sito usa header e footer del sito; il contenuto vie
 
 Non modificare a mano `src/data/catalogo.json`, `public/foto/` e `src/generated/`: vengono sovrascritti. Per averli aggiornati anche in locale: `npm run sync-dati -- ../preventivi`.
 
-## Checklist per il lancio su www.gustolab.it
+## Lancio su www.gustolab.it (21 dicembre 2026)
 
-1. `astro.config.mjs`: `site: 'https://www.gustolab.it'` e `base: '/'`.
-2. Aggiungi `public/CNAME` con `www.gustolab.it`.
-3. `src/layouts/Base.astro`: `NOINDEX = false`.
-4. `public/robots.txt`: togli `Disallow: /` e aggiungi la sitemap.
-5. DNS: punta `www` a GitHub Pages (togliendo Google Sites) e attiva HTTPS nelle impostazioni Pages.
+Fatto nel codice: `site` e `base` in `astro.config.mjs`, `public/CNAME`, `NOINDEX = false`, `robots.txt` con la sitemap, sitemap automatica (`@astrojs/sitemap`), redirect dai vecchi indirizzi di Google Sites.
+
+Da fare fuori dal codice:
+1. GitHub → Settings → Pages → Custom domain: `www.gustolab.it`.
+2. DNS dal registrar: `www` CNAME `gustolabcatering.github.io`; dominio nudo `gustolab.it` record A `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (togliendo i record di Google Sites). `preventivi` resta com'è.
+3. Quando il certificato è pronto: Settings → Pages → Enforce HTTPS.
+4. Google Sites: togliere l'indirizzo personalizzato dal vecchio sito.
+5. Google Search Console: aggiungere `https://www.gustolab.it/sitemap-index.xml`.
