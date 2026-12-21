@@ -103,9 +103,11 @@ const boxes = STAGIONI.map((s) => {
   .testo { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
   h2 { font-size: 40px; line-height: 1.05; color: var(--brand-strong); }
   .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-  .prodotti { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .prodotti { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; align-items: stretch; }
   .prodotti.uno { grid-template-columns: 1fr; }
-  .prodotti li { background: var(--surface, #fff); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; padding-bottom: 12px; }
+  /* card della stessa altezza e pulsanti "Aggiungi" allineati in fondo, anche su Safari */
+  .prodotti li { background: var(--surface, #fff); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; padding-bottom: 12px; height: 100%; min-height: 100%; }
+  .prodotti img { flex: none; height: auto; }
   .prodotti img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 10px; }
   .prodotti.uno img { aspect-ratio: 16 / 9; }
   .n, .p, .al { padding: 0 12px; }
@@ -113,7 +115,7 @@ const boxes = STAGIONI.map((s) => {
   .p { color: var(--brand-strong); font-weight: 600; }
   .al { font-size: 12px; color: var(--ink-muted); }
   .vedi { align-self: flex-start; margin: 2px 12px 0; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 14px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .acq { padding: 8px 12px 0; display: flex; flex-direction: column; }
+  .acq { padding: 8px 12px 0; display: flex; flex-direction: column; margin-top: auto; }
   .acq .add { align-self: stretch; }
   @media (max-width: 719px) {
     .prodotti li:last-child:nth-child(odd) { grid-column: 1 / -1; }
