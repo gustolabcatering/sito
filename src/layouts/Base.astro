@@ -20,7 +20,7 @@ const fullTitle = title.includes('GustoLab') ? title : `${title} – GustoLab Ca
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? u('/img/hero.webp'), Astro.site);
 // Fase di prova: noindex finché il sito non va su gustolab.it (vedi README).
-const NOINDEX = true;
+const NOINDEX = false;
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'FoodEstablishment',

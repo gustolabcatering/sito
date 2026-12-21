@@ -21,7 +21,7 @@ export const CONTATTI = {
 
 export const RECENSIONI_GOOGLE = { media: '5,0', totale: 39 };
 
-/** Percorso interno con la base del sito (es. /sito/ in fase di prova). */
+/** Percorso interno con la base del sito. */
 export function u(path = '') {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   if (!path || path === '/') return base + '/';

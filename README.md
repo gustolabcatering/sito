@@ -2,7 +2,8 @@
 
 Sito statico fatto con [Astro](https://astro.build), pubblicato su GitHub Pages.
 
-- **Test:** https://gustolabcatering.github.io/sito/ (non indicizzato da Google)
+- **Sito pubblico:** https://www.gustolab.it (dal 21 dicembre 2026; dominio impostato in Settings → Pages e in `public/CNAME`)
+- I vecchi indirizzi di Google Sites portano alle pagine nuove (`redirects` in `astro.config.mjs`)
 - **Preventivo:** resta su https://preventivi.gustolab.it (repository `preventivi`)
 
 ## Lavorare da VS Code
@@ -10,7 +11,7 @@ Sito statico fatto con [Astro](https://astro.build), pubblicato su GitHub Pages.
 1. Installa [Node.js](https://nodejs.org) (versione LTS) e l'estensione **Astro** di VS Code.
 2. Clona il repository e apri la cartella in VS Code.
 3. Nel terminale: `npm install` (solo la prima volta).
-4. `npm run dev` e apri l'indirizzo che compare (di solito http://localhost:4321/sito/). Le modifiche si vedono subito.
+4. `npm run dev` e apri l'indirizzo che compare (di solito http://localhost:4321/). Le modifiche si vedono subito.
 5. Prima di iniziare fai sempre `git pull`: anche Claude lavora su questo repository.
 6. Fai commit e push su `main`: il sito si ripubblica da solo in 1–2 minuti (scheda **Actions** su GitHub).
 
