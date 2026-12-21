@@ -130,7 +130,16 @@ const insta = [
   </section>
 
   <section class="wrap section famiglia">
-    <img src={img('cucina.webp')} alt="Mani che preparano una pizza con pomodoro fresco" loading="lazy" width="560" height="420" />
+    <div class="video">
+      <!-- video in loop senza audio: parte da solo quando è sullo schermo; con "riduci animazioni" resta l'immagine -->
+      <video muted loop playsinline preload="none" poster={u('/video/cucina-di-famiglia.webp')} width="540" height="676" aria-label="Le nostre mani al lavoro: frolla stesa, biscotti tagliati, cotti e decorati">
+        <source src={u('/video/cucina-di-famiglia.mp4')} type="video/mp4" />
+      </video>
+      <button type="button" class="pausa" aria-label="Metti in pausa il video" hidden>
+        <svg class="i-p" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="i-g" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
     <div>
       <h2>Una cucina di famiglia</h2>
       <p>GustoLab nasce dalla passione per la cucina tradizionale ed è gestito in famiglia. Siamo specializzati in frolle e lievitati, con un'attenzione particolare alla cucina vegetariana.</p>
@@ -228,8 +237,13 @@ const insta = [
     .car-track li { flex-basis: 78%; }
     .car-nav { display: none; }
   }
-  .famiglia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-  .famiglia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  .famiglia { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+  .video { position: relative; max-width: 440px; }
+  .video video { display: block; width: 100%; height: auto; aspect-ratio: 540 / 676; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-bg); }
+  .pausa { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.9); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .pausa[hidden] { display: none; }
+  .pausa .i-g, .pausa[aria-pressed='true'] .i-p { display: none; }
+  .pausa[aria-pressed='true'] .i-g { display: block; }
   .famiglia h2 { font-size: 44px; color: var(--brand-strong); margin-bottom: 12px; }
   .valori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0; }
   .valori h3 { font-size: 22px; }
@@ -248,6 +262,7 @@ const insta = [
     .punti h2 { font-size: 22px; }
     .spec h3 { font-size: 24px; }
     .famiglia { grid-template-columns: 1fr; gap: 18px; }
+    .video { max-width: none; }
     .famiglia h2 { font-size: 34px; }
     .valori { grid-template-columns: 1fr; gap: 8px; }
     .insta { grid-template-columns: repeat(3, 1fr); }
@@ -297,5 +312,26 @@ const insta = [
     sl.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
     sl.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { vai(cur + (dx < 0 ? 1 : -1)); parti(); } });
     parti();
+  }
+</script>
+
+<script>
+  // Video "Una cucina di famiglia": parte quando entra nello schermo, si ferma quando esce;
+  // con "riduci animazioni" o risparmio dati resta l'immagine di copertina.
+  const v = document.querySelector<HTMLVideoElement>('.famiglia video');
+  const pb = document.querySelector<HTMLButtonElement>('.famiglia .pausa');
+  const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as any).connection?.saveData;
+  if (v && pb && !ridotto) {
+    let fermatoDaUtente = false;
+    pb.hidden = false;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !fermatoDaUtente) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+    }, { threshold: 0.3 }).observe(v);
+    pb.addEventListener('click', () => {
+      fermatoDaUtente = !v.paused;
+      if (v.paused) v.play(); else v.pause();
+      pb.setAttribute('aria-pressed', String(fermatoDaUtente));
+      pb.setAttribute('aria-label', fermatoDaUtente ? 'Riproduci il video' : 'Metti in pausa il video');
+    });
   }
 </script>
