@@ -62,21 +62,18 @@ const EXTRA_AL = { Nobile: ['frutta a guscio'] };
 
 const BOTTONCINI = [
   {
-    t: 'Bottoncini classici',
+    t: 'Bottoncini classici e gourmet',
     items: [
       {
         n: 'Bottoncini classici', chiave: 'Bottoncini classici', p: 1, u: 'pz', step: 1, all: ALL_B, foto: 'classico',
         desc: 'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',
       },
-    ],
-  },
-  {
-    t: 'Bottoncini gourmet',
-    items: catalogo.gourmet.gusti.map(([g, ing]) => ({
+      ...catalogo.gourmet.gusti.map(([g, ing]) => ({
       n: `Bottoncino ${g}`, chiave: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1,
       all: [...ALL_B, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
       desc: ing.endsWith('.') ? ing : ing + '.', veg: GOURMET_VEG.includes(g),
     })),
+    ],
   },
 ];
 
