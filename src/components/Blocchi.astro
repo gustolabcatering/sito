@@ -26,7 +26,13 @@ const { esigenza = true, cta = true, telefono = false } = Astro.props;
           <a href={CONTATTI.whatsapp} class="btn btn-secondary">Contattaci su WhatsApp</a>
         </div>
       </div>
-      {telefono && <img src={img('preventivo-mobile.webp')} alt="Il preventivo sul telefono: bottoncini con le quantità scelte e il totale in basso" loading="lazy" width="180" height="329" />}
+      <!-- su telefono il telefono, da tablet e desktop il tablet con il pannello "Il tuo preventivo" -->
+      {telefono && (
+        <picture class="device">
+          <source media="(max-width: 719px)" srcset={img('preventivo-mobile.webp')} width="422" height="772" />
+          <img src={img('preventivo-tablet.webp')} alt="Il preventivo sul sito: bottoncini con le quantità scelte e il riepilogo con il totale" loading="lazy" width="960" height="681" />
+        </picture>
+      )}
     </div>
   </section>
 )}
@@ -39,11 +45,13 @@ const { esigenza = true, cta = true, telefono = false } = Astro.props;
   .cta h2 { font-size: 40px; color: var(--brand-strong); }
   .cta .txt p { margin-top: 10px; }
   .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-  .cta img { width: 180px; height: auto; }
+  .device { flex: none; }
+  .device img { width: 380px; max-width: 42vw; height: auto; filter: drop-shadow(0 18px 30px rgba(74, 40, 22, 0.25)); }
+  .cta { overflow: hidden; }
   @media (max-width: 719px) {
     .cta { padding: 24px 18px; flex-direction: column; text-align: center; }
     .cta h2 { font-size: 32px; }
     .btns { flex-direction: column; }
-    .cta img { width: 150px; }
+    .device img { width: 170px; max-width: none; }
   }
 </style>
