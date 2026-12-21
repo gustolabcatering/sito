@@ -42,7 +42,20 @@ import { GA_ID } from '../lib/site.js';
       // contatti e invio del preventivo
       var h = t.getAttribute('href') || '', inv = location.pathname.indexOf('/preventivo') === 0;
       var canale = /wa\.me|whatsapp/.test(h) ? 'whatsapp' : h.indexOf('mailto:') === 0 ? 'email' : h.indexOf('tel:') === 0 ? 'telefono' : /forms\.gle|docs\.google\.com\/forms/.test(h) ? 'modulo' : '';
-      if (canale) w.glTrack(inv && canale !== 'telefono' ? 'invio_preventivo' : 'contatto', { canale: canale, pagina: location.pathname });
+      if (!canale) return;
+      if (inv && canale !== 'telefono') {
+        // valore indicativo della richiesta (prodotti + menu nel carrello), utile per vedere quanto valgono le richieste
+        var dati = { canale: canale, currency: 'EUR', value: 0, prodotti: 0 };
+        try {
+          var st = JSON.parse(localStorage.getItem('gl-prev') || '{}');
+          dati.prodotti = Object.keys(st.qty || {}).length + Object.keys(st.mq || {}).length;
+          // totale mostrato dal preventivo (es. "123,50 €")
+          var tt = (document.getElementById('barT') || {}).textContent || '';
+          var v = parseFloat(tt.replace(/[^\d,]/g, '').replace(',', '.'));
+          if (v) dati.value = v;
+        } catch (e) {}
+        w.glTrack('invio_preventivo', dati);
+      } else w.glTrack('contatto', { canale: canale, pagina: location.pathname });
     }, true);
   })();
 </script>
