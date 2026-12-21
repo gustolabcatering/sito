@@ -36,9 +36,13 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
   function stima(un: string, nota: string, q: number) {
     if (!q || !nota) return '';
     let m: RegExpMatchArray | null;
-    if (un === 'kg' && (m = nota.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*pz in 1\s*kg/))) {
+    if (un === 'kg' && (m = nota.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*(pz|fette|crêpes|porzioni) in 1\s*kg/))) {
       const x = Math.round(q * +m[1]), y = m[2] ? Math.round(q * +m[2]) : x;
-      return '≈ ' + (x === y ? x : `${x}–${y}`) + ' pezzi';
+      return '≈ ' + (x === y ? x : `${x}–${y}`) + ' ' + (m[3] === 'pz' ? 'pezzi' : m[3]);
+    }
+    if (un === 'kg' && (m = nota.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*persone con 1\s*kg/))) {
+      const x = Math.round(q * +m[1]), y = m[2] ? Math.round(q * +m[2]) : x;
+      return 'per ≈ ' + (x === y ? x : `${x}–${y}`) + ' persone';
     }
     if (un === 'kg' && (m = nota.match(/(\d+)\s*g cad/))) return '≈ ' + Math.round((q * 1000) / +m[1]) + ' pezzi';
     if (un === 'pz' && (m = nota.match(/(\d+)(?:\s*-\s*(\d+))?\s*g/))) {

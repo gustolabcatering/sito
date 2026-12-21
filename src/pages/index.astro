@@ -14,6 +14,7 @@ const punti = [
   ['casa', 'Fatto in casa', 'Impasti a lunga lievitazione, frolle e lievitati: tutto preparato in casa.'],
   ['etichetta', 'Prezzi trasparenti', 'Tutto il listino è online: componi il preventivo e vedi il totale prima di ordinare.'],
   ['foglia', 'Allergeni indicati', 'Allergeni su ogni prodotto, menu adattati alle intolleranze e tante proposte vegetariane.'],
+  ['bilancia', 'Sai quanto ordinare', 'Per molti prodotti ti diciamo quanti pezzi o fette vengono in 1 kg e per quante persone bastano.'],
 ];
 const specialita = [
   { t: 'Bottoncini gourmet', d: 'Panini soffici a lunga lievitazione, farciti in tanti gusti.', img: img('cat-bottoncini.webp'), alt: 'Bottoncini gourmet colorati con semi, su vassoio', href: u('/specialita/salato/') },
@@ -76,7 +77,7 @@ const insta = [
   </section>
 
   <section class="punti">
-    <div class="wrap grid grid-4">
+    <div class="wrap grid punti-g">
       {punti.map(([ic, t, d]) => <div><Icona nome={ic} size={34} sottile class="ic-punto" /><h2>{t}</h2><p class="small muted">{d}</p></div>)}
     </div>
   </section>
@@ -209,6 +210,8 @@ const insta = [
   .btns { display: flex; gap: 12px; flex-wrap: wrap; }
   .punti { background: var(--surface-card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
   .punti h2 { font-size: 26px; color: var(--brand-strong); }
+  .punti-g { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 1099px) { .punti-g { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .spec { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
   .spec img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
   .spec .b { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 4px; }
@@ -269,6 +272,7 @@ const insta = [
     .hero .payoff { font-size: 26px; }
     .btns { flex-direction: column; }
     .punti .grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+    .punti-g > :last-child { grid-column: 1 / -1; }
     .punti h2 { font-size: 22px; }
     .spec h3 { font-size: 24px; }
     .famiglia { grid-template-columns: 1fr; gap: 18px; }
