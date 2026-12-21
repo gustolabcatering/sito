@@ -19,6 +19,15 @@ const specialita = [
   { t: 'Primi e secondi', d: 'Lasagne, timballi, arrosti e polpette al sugo, a porzione.', img: img('cat-primi-secondi.webp'), alt: 'Lasagna al sugo e polpette al sugo in teglia', href: u('/specialita/primi-piatti/') },
   { t: 'Dolci', d: 'Crostate, ciambelloni, tartellette e torte su richiesta.', img: img('cat-dolci.webp'), alt: 'Bombe zuccherate con crema e cioccolato', href: u('/specialita/dolci/') },
 ];
+// Foto dell'hero: si alternano da sole (dissolvenza), con i pallini per sceglierle
+const SLIDE = [
+  { src: img('hero.webp'), t: 'Buffet per le feste', alt: 'Buffet GustoLab con bottoncini farciti, tramezzini, bombe e mini dolci' },
+  { src: foto('rustici-mix-2'), t: 'Rustici mix', alt: 'Rustici di pasta sfoglia assortiti appena sfornati' },
+  { src: foto('tramezzini-mignon'), t: 'Tramezzini mignon', alt: 'Vassoio di tramezzini mignon farciti' },
+  { src: foto('lasagna-bianca-2'), t: 'Lasagna bianca', alt: 'Teglia di lasagna bianca gratinata' },
+  { src: foto('nobile'), t: 'Bottoncino gourmet Nobile', alt: 'Bottoncino gourmet Nobile con gorgonzola, miele, pere e noci' },
+  { src: foto('ciambelline-bombette-2'), t: 'Ciambelline e bombette', alt: 'Ciambelline e bombette fritte zuccherate' },
+];
 const promo = [
   { g: MENU[0], t: 'Buffet Classico', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, ciambellone e crostata.', all: 'glutine, latte, uova', img: 'menu-classico.webp', label: ['Buffet', 'Classico'], cta: 'Scegli il formato', href: u('/menu-buffet/buffet-classico/') },
   { g: MENU[1], t: 'Buffet Salato', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, plumcake salato e torta rustica.', all: 'glutine, latte, uova', img: 'menu-salato.webp', label: ['Buffet', 'Salato'], cta: 'Scegli il formato', href: u('/menu-buffet/buffet-salato/') },
@@ -51,7 +60,17 @@ const insta = [
       </div>
       <p class="small muted">Vedi subito il totale · Consegna gratuita entro 5 km · Ritiro in sede</p>
     </div>
-    <img src={img('hero.webp')} alt="Buffet GustoLab con bottoncini farciti, tramezzini, bombe e mini dolci" width="640" height="512" fetchpriority="high" />
+    <div class="slider" aria-roledescription="carosello" aria-label="Le nostre specialità in foto">
+      {SLIDE.map((f, i) => (
+        <figure class:list={['slide', { on: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
+          <img src={f.src} alt={f.alt} width="640" height="512" fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} />
+          <figcaption>{f.t}</figcaption>
+        </figure>
+      ))}
+      <div class="dots" role="group" aria-label="Scegli la foto">
+        {SLIDE.map((f, i) => <button type="button" aria-label={`Foto ${i + 1}: ${f.t}`} aria-current={i === 0 ? 'true' : undefined} data-i={i} />)}
+      </div>
+    </div>
   </section>
 
   <section class="punti">
@@ -160,7 +179,16 @@ const insta = [
   .hero .txt { display: flex; flex-direction: column; gap: 18px; }
   .hero h1 { font-size: 68px; line-height: 0.98; }
   .hero .payoff { font-size: 34px; margin-top: -8px; }
-  .hero img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-md); }
+  .slider { position: relative; aspect-ratio: 5 / 4; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-bg); }
+  .slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 0.9s ease; }
+  .slide.on { opacity: 1; }
+  .slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 6s ease; }
+  .slide.on img { transform: scale(1.08); }
+  .slide figcaption { position: absolute; left: 14px; bottom: 14px; background: rgba(255, 255, 255, 0.92); color: var(--ink); font-size: 13px; border-radius: var(--radius-pill); padding: 3px 12px; }
+  .dots { position: absolute; right: 14px; top: 14px; display: flex; gap: 6px; }
+  .dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.6); cursor: pointer; transition: width 0.3s; }
+  .dots button[aria-current='true'] { width: 26px; border-radius: 5px; background: #fff; }
+  @media (prefers-reduced-motion: reduce) { .slide, .slide img { transition: none; } .slide.on img { transform: none; } }
   .btns { display: flex; gap: 12px; flex-wrap: wrap; }
   .punti { background: var(--surface-card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
   .punti h2 { font-size: 26px; color: var(--brand-strong); }
@@ -243,4 +271,31 @@ const insta = [
     track.addEventListener('scroll', stato, { passive: true });
     stato();
   });
+</script>
+
+<script>
+  // Hero: le foto cambiano ogni 5 secondi; si fermano se passi sopra col mouse, se la scheda non è visibile
+  // o se il dispositivo chiede meno animazioni. I pallini permettono di scegliere la foto.
+  const sl = document.querySelector<HTMLElement>('.slider');
+  if (sl) {
+    const slides = [...sl.querySelectorAll<HTMLElement>('.slide')];
+    const dots = [...sl.querySelectorAll<HTMLButtonElement>('.dots button')];
+    let cur = 0, t = 0;
+    const vai = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { s.classList.toggle('on', i === cur); s.setAttribute('aria-hidden', String(i !== cur)); });
+      dots.forEach((d, i) => (i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const parti = () => { if (!ridotto) { clearInterval(t); t = window.setInterval(() => vai(cur + 1), 5000); } };
+    const ferma = () => clearInterval(t);
+    dots.forEach((d) => d.addEventListener('click', () => { vai(+d.dataset.i!); parti(); }));
+    sl.addEventListener('mouseenter', ferma); sl.addEventListener('mouseleave', parti);
+    document.addEventListener('visibilitychange', () => (document.hidden ? ferma() : parti()));
+    // scorrimento col dito
+    let x0 = 0;
+    sl.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    sl.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { vai(cur + (dx < 0 ? 1 : -1)); parti(); } });
+    parti();
+  }
 </script>
