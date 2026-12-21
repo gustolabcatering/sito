@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import MenuCard from '../../components/MenuCard.astro';
 import Blocchi from '../../components/Blocchi.astro';
+import MenuDialog from '../../components/MenuDialog.astro';
 import { u, img, euro, MENU, CONTATTI } from '../../lib/site.js';
 import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE } from '../../data/menu-extra.js';
 // i menu stagionali (con dal/al, es. Capodanno) hanno la loro sezione "Menu delle feste"
@@ -37,23 +38,27 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
   {MENU_FESTE.attivo && (
     <section class="wrap section" id="feste" data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>
       <h2 class="section-title">Menu delle feste</h2>
-      <article class="card feste">
-        <img class="illu" src={img('capodanno.svg')} alt="Fuochi d'artificio e calici che brindano a Capodanno" width="360" height="240" />
-        <div>
-          <span class="badge">Solo nel periodo delle feste</span>
-          <h3>{MENU_FESTE.nome}</h3>
-          <p class="price">{euro(MENU_FESTE.prezzo)} <span>a persona</span></p>
-          <p class="muted">{MENU_FESTE.testo}</p>
-          <p class="small muted">{MENU_FESTE.allergeni ? `Contiene: ${MENU_FESTE.allergeni}` : 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.'}</p>
-          <p class="small muted">Ordini entro il 28 dicembre.</p>
-          {festeId ? (
-            <div class="acq" data-acq data-t="m" data-i={festeId}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
-          ) : (
-            <a href={`${CONTATTI.whatsapp}?text=${encodeURIComponent(`Ciao GustoLab Catering! Vorrei prenotare il ${MENU_FESTE.nome}.`)}`} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Prenota su WhatsApp</a>
-          )}
-        </div>
-        <ul>{MENU_FESTE.voci.map((v) => <li>{v}</li>)}</ul>
-      </article>
+      <div class="grid grid-3">
+        <article class="card feste">
+          <button type="button" class="illu-btn" data-apri-menu={festeId} aria-label={`Vedi il ${MENU_FESTE.nome}`} disabled={!festeId}>
+            <img src={img('capodanno.svg')} alt="" width="360" height="240" />
+          </button>
+          <div class="corpo">
+            <span class="badge">Solo nel periodo delle feste</span>
+            <h3>{MENU_FESTE.nome}</h3>
+            <p class="price">{euro(MENU_FESTE.prezzo)} <span>a persona</span></p>
+            <p class="small muted">{MENU_FESTE.testo}</p>
+            {festeId && <button type="button" class="vedi" data-apri-menu={festeId}>Vedi il menu</button>}
+            <p class="small muted">{MENU_FESTE.allergeni ? `Contiene: ${MENU_FESTE.allergeni}` : 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.'} Ordini entro il 28 dicembre.</p>
+            {festeId ? (
+              <div class="acq" data-acq data-t="m" data-i={festeId}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
+            ) : (
+              <a href={`${CONTATTI.whatsapp}?text=${encodeURIComponent(`Ciao GustoLab Catering! Vorrei prenotare il ${MENU_FESTE.nome}.`)}`} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Prenota su WhatsApp</a>
+            )}
+          </div>
+        </article>
+      </div>
+      {festeId && <MenuDialog id={festeId} illustrazione="capodanno.svg" />}
     </section>
   )}
 
@@ -72,18 +77,17 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
   section[id] { scroll-margin-top: calc(var(--header-h) + 72px); }
   .intro { margin: -8px 0 20px; }
   .due { max-width: 820px; }
-  .feste { padding: 22px; display: grid; grid-template-columns: 300px 1fr 1fr; gap: 28px; align-items: start; }
-  .illu { width: 100%; height: auto; border-radius: var(--radius-sm); }
-  .feste > div { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-  .feste h3 { font-size: 36px; }
-  .feste .price { font-size: 24px; font-weight: 600; color: var(--brand-strong); }
+  .feste { display: flex; flex-direction: column; overflow: hidden; }
+  .illu-btn { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .illu-btn img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .feste .corpo { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; flex: 1; }
+  .feste h3 { font-size: 30px; }
+  .feste .price { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
   .feste .price span { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
-  .feste .acq { display: flex; flex-direction: column; align-items: flex-start; }
+  .vedi { padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .feste .acq { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; }
   .feste .acq :global(.stp) { min-width: 220px; }
-  .feste ul { columns: 2; column-gap: 24px; padding-left: 18px; font-size: 15px; }
   @media (max-width: 719px) {
-    .feste { grid-template-columns: 1fr; }
-    .feste ul { columns: 1; }
   }
 </style>
 
