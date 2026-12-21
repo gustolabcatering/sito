@@ -53,8 +53,8 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
       </li>
     ))}
   </ul>
-    <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Hai una domanda? Apri l'assistente">
-      <span class="i-apri" set:html={emblema} /><span class="i-chiudi"><Fragment set:html={svg('<path d="M6 6l12 12M18 6L6 18"/>', 22)} /></span><span class="fab-t">Hai una domanda?</span>
+    <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Chiedi a noi: apri l'assistente">
+      <span class="i-apri" set:html={emblema} /><span class="i-chiudi"><Fragment set:html={svg('<path d="M6 6l12 12M18 6L6 18"/>', 22)} /></span><span class="fab-t">Chiedi a noi</span>
     </button>
   </div>
 </div>
