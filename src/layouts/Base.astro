@@ -64,6 +64,8 @@ const schema = {
       <slot />
     </main>
     <Footer />
+    {rapidi && <Contatti />}
+    {rapidi && <Carrello />}
     <script>
       // Contenuti a tempo (es. Menu di Capodanno): visibili solo tra data-mostra-dal e data-mostra-al (MM-GG)
       {
@@ -75,7 +77,5 @@ const schema = {
         });
       }
     </script>
-    {rapidi && <Contatti />}
-    {rapidi && <Carrello />}
   </body>
 </html>

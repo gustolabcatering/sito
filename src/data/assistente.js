@@ -1,0 +1,80 @@
+// Assistente guidato del sito (pulsante in basso a destra / barra mobile).
+// Niente intelligenza artificiale: risposte già scritte, prezzi e menu presi dal catalogo del preventivo.
+// Ogni argomento: t = etichetta del pulsante, k = parole chiave per le domande scritte,
+// r = risposta (HTML semplice), a = azioni [testo, link].
+// Si possono aggiungere argomenti o cambiare i testi qui; le parole chiave vanno in minuscolo, senza accenti.
+import { u, euro, MENU, CONTATTI, CATEGORIE } from '../lib/site.js';
+import { MENU_FESTE } from './menu-extra.js';
+
+const g = (nome) => MENU.find((x) => x.gruppo === nome);
+const buffet = g('Menu Buffet Classico');
+const apericena = g('Menu Apericena');
+const minBuffet = Math.min(...buffet.menu.map((m) => m.prezzo));
+const ppBuffet = Math.min(...buffet.menu.map((m) => m.prezzo / m.persone));
+const prezzoApericena = Math.min(...apericena.menu.map((m) => m.prezzo));
+
+export const BENVENUTO = 'Ciao! Sono l’assistente di GustoLab. Scegli un argomento qui sotto oppure scrivimi una domanda.';
+export const NON_CAPITO = 'Su questo non ho una risposta pronta, ma ti rispondiamo noi volentieri. Scrivici su WhatsApp: la tua domanda è già nel messaggio.';
+
+export const ARGOMENTI = [
+  {
+    id: 'menu', t: 'Menu buffet',
+    k: ['menu', 'buffet', 'pacchetto', 'pacchetti', 'small', 'medium', 'large', 'apericena', 'aperitivo', 'formato', 'persone'],
+    r: `Abbiamo menu già composti a prezzo speciale: <strong>Buffet Classico</strong> e <strong>Buffet Salato</strong> per 20, 30 o 40 persone, da ${euro(minBuffet)} il pacchetto (circa ${euro(ppBuffet)} a persona), e l’<strong>Apericena</strong> a ${euro(prezzoApericena)} a persona, per almeno 10 persone.`,
+    a: [['Vedi i menu buffet', u('/menu-buffet/')]],
+  },
+  {
+    id: 'specialita', t: 'Specialità e prezzi',
+    k: ['specialita', 'prodotti', 'prezzo', 'prezzi', 'costo', 'costa', 'quanto', 'listino', 'salato', 'dolci', 'primi', 'secondi', 'contorni', 'bottoncini', 'pizzette', 'rustici', 'lasagna', 'torta'],
+    r: `Prepariamo in casa ${CATEGORIE.map((c) => c.nome.toLowerCase()).join(', ')}. I prezzi sono al kg, al pezzo o a porzione, IVA inclusa. Nelle specialità aggiungi i prodotti al preventivo e vedi subito il totale.`,
+    a: [['Scopri le specialità', u('/specialita/')], ['Listino prezzi', u('/listino-prezzi/')]],
+  },
+  {
+    id: 'preventivo', t: 'Come ordinare',
+    k: ['ordinare', 'ordine', 'preventivo', 'prenotare', 'prenotazione', 'come funziona', 'richiesta', 'carrello'],
+    r: 'Scegli i prodotti o un menu buffet e aggiungili al preventivo: vedi subito il totale. Poi inserisci i dati dell’evento e ci invii la richiesta su WhatsApp o via email. Ti confermiamo noi tutti i dettagli.',
+    a: [['Calcola preventivo', CONTATTI.inizia]],
+  },
+  {
+    id: 'anticipo', t: 'Quanto prima ordinare',
+    k: ['anticipo', 'preavviso', 'giorni', 'prima', 'quando', 'tempo', 'domani', 'urgente', 'last minute'],
+    r: 'Ti chiediamo di ordinare <strong>almeno 3 giorni prima</strong> dell’evento, così prepariamo tutto fresco. Per richieste più urgenti scrivici: se possiamo, ci organizziamo.',
+    a: [['Scrivici su WhatsApp', CONTATTI.whatsapp]],
+  },
+  {
+    id: 'consegna', t: 'Consegna e ritiro',
+    k: ['consegna', 'consegnate', 'domicilio', 'ritiro', 'ritirare', 'portate', 'spedizione', 'km', 'zona', 'zone', 'guidonia', 'roma', 'villanova', 'villalba', 'setteville', 'montecelio', 'dove'],
+    r: `Puoi ritirare in sede, in ${CONTATTI.indirizzo}, su appuntamento. Oppure consegniamo a domicilio: <strong>gratis entro 5 km</strong>, oltre la consegna si concorda.`,
+    a: [['Le zone che serviamo', u('/catering-guidonia-montecelio/')], ['Servizi', u('/servizi/')]],
+  },
+  {
+    id: 'allergeni', t: 'Allergeni e intolleranze',
+    k: ['allergeni', 'allergia', 'allergie', 'intolleranza', 'intolleranze', 'glutine', 'celiaco', 'celiachia', 'lattosio', 'latte', 'uova', 'frutta a guscio', 'noci', 'vegetariano', 'vegetariani', 'vegano', 'vegani'],
+    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Possiamo adattare i menu a intolleranze e allergie, anche senza lattosio: indicale nella richiesta e ti diciamo cosa possiamo preparare. Per i menu personalizzati potrebbe essere applicato un piccolo sovrapprezzo.',
+    a: [['Scopri le specialità', u('/specialita/')], ['Chiedici su WhatsApp', CONTATTI.whatsapp]],
+  },
+  {
+    id: 'pagamenti', t: 'Pagamenti',
+    k: ['pagamento', 'pagamenti', 'pagare', 'carta', 'carte', 'pos', 'bonifico', 'contanti', 'contante'],
+    r: 'Puoi pagare in <strong>contanti</strong>, con <strong>bonifico</strong> o con <strong>carta</strong> (abbiamo il POS).',
+    a: [],
+  },
+  {
+    id: 'eventi', t: 'Per quali eventi',
+    k: ['evento', 'eventi', 'compleanno', 'festa', 'feste', 'aziendale', 'azienda', 'ufficio', 'laurea', 'battesimo', 'comunione', 'cresima', 'anniversario', 'inaugurazione'],
+    r: 'Prepariamo buffet per compleanni, feste in casa, anniversari, lauree, battesimi, comunioni e cresime, ma anche per pranzi di lavoro, aperitivi e inaugurazioni aziendali.',
+    a: [['Servizi', u('/servizi/')], ['Descrivi la tua richiesta', CONTATTI.form]],
+  },
+  ...(MENU_FESTE.attivo ? [{
+    id: 'capodanno', t: MENU_FESTE.nome, dal: MENU_FESTE.dal, al: MENU_FESTE.al,
+    k: ['capodanno', 'fine anno', 'cenone', '31 dicembre', 'san silvestro', 'cotechino', 'lenticchie'],
+    r: `Il <strong>${MENU_FESTE.nome}</strong> costa ${euro(MENU_FESTE.prezzo)} a persona: antipasti, primo, secondi e contorni, pane incluso. Si può ordinare fino al 28 dicembre.`,
+    a: [['Vedi il menu', u('/menu-buffet/capodanno/')]],
+  }] : []),
+  {
+    id: 'contatti', t: 'Parla con noi',
+    k: ['contatto', 'contatti', 'telefono', 'chiamare', 'numero', 'email', 'mail', 'whatsapp', 'parlare', 'operatore', 'persona'],
+    r: `Ci trovi su WhatsApp e al telefono al <strong>${CONTATTI.telefono}</strong>, oppure via email a ${CONTATTI.email}. Ti rispondiamo il prima possibile.`,
+    a: [['WhatsApp', CONTATTI.whatsapp], ['Chiamaci', CONTATTI.tel], ['Email', `mailto:${CONTATTI.email}`]],
+  },
+];

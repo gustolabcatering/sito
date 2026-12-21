@@ -1,6 +1,9 @@
 ---
-// Pulsante "Contattaci" (desktop) e barra in basso (mobile) con il pannello dei contatti rapidi.
+// Assistente guidato: pulsante in basso a destra (desktop) e barra in basso (mobile).
+// Argomenti e risposte in src/data/assistente.js; in fondo restano i contatti rapidi.
 import { CONTATTI } from '../lib/site.js';
+import { ARGOMENTI, BENVENUTO, NON_CAPITO } from '../data/assistente.js';
+const datiAss = JSON.stringify({ ARGOMENTI, NON_CAPITO, wa: CONTATTI.whatsapp });
 const ic = {
   wa: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
   tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
@@ -17,26 +20,42 @@ const voci = [
 const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 ---
 <div class="contatti-rapidi">
-  <div id="pannello-contatti" class="panel" hidden>
-    <p class="title">Come preferisci contattarci?</p>
-    <p class="small muted">Ti rispondiamo il prima possibile.</p>
-    <ul>
+  <section id="pannello-contatti" class="panel" hidden aria-label="Assistente GustoLab">
+    <header class="ass-head">
+      <span class="avatar" aria-hidden="true">G</span>
+      <span class="nome"><strong>GustoLab</strong><small>Assistente</small></span>
+      <button type="button" class="chiudi" data-chiudi-ass aria-label="Chiudi l'assistente">×</button>
+    </header>
+    <div class="msgs" role="log" aria-live="polite">
+      <div class="msg bot"><p>{BENVENUTO}</p></div>
+    </div>
+    <div class="chips-ass">
+      {ARGOMENTI.map((a) => (
+        <button type="button" class="chip" data-arg={a.id} data-mostra-dal={a.dal} data-mostra-al={a.al}>{a.t}</button>
+      ))}
+    </div>
+    <form class="domanda">
+      <label class="sr" for="ass-q">Scrivi una domanda</label>
+      <input id="ass-q" type="text" placeholder="Scrivi una domanda…" autocomplete="off" maxlength="200" />
+      <button type="submit" aria-label="Invia" set:html={svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 20)} />
+    </form>
+    <ul class="rapidi" aria-label="Contatti rapidi">
       {voci.map((v) => (
         <li>
-          <a href={v.href} target={v.href.startsWith('http') ? '_blank' : undefined} rel={v.href.startsWith('http') ? 'noopener' : undefined}>
-            <span class="ico" set:html={svg(v.i)} />
-            <span><strong>{v.t}</strong><span class="small muted">{v.s}</span></span>
+          <a href={v.href} title={v.t} target={v.href.startsWith('http') ? '_blank' : undefined} rel={v.href.startsWith('http') ? 'noopener' : undefined}>
+            <span class="ico" set:html={svg(v.i, 18)} /><span class="sr">{v.t}</span>
           </a>
         </li>
       ))}
     </ul>
-  </div>
+    <script type="application/json" id="ass-dati" set:html={datiAss} />
+  </section>
   <div class="mob-bar" data-nascosta="true">
     <a href={CONTATTI.inizia} class="btn btn-primary" data-cta>Calcola preventivo</a>
-    <button type="button" class="toggle round" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Apri i contatti" set:html={svg(ic.chat, 22)} />
+    <button type="button" class="toggle round" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Apri l'assistente" set:html={svg(ic.chat, 22)} />
   </div>
   <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false">
-    <Fragment set:html={svg(ic.chat, 18)} /><span>Contattaci</span>
+    <Fragment set:html={svg(ic.chat, 18)} /><span>Hai una domanda?</span>
   </button>
 </div>
 
@@ -47,10 +66,45 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     if (panel) panel.hidden = !open;
     toggles.forEach((t) => {
       t.setAttribute('aria-expanded', String(open));
-      if (t.classList.contains('round')) t.setAttribute('aria-label', open ? 'Chiudi i contatti' : 'Apri i contatti');
+      if (t.classList.contains('round')) t.setAttribute('aria-label', open ? "Chiudi l'assistente" : "Apri l'assistente");
     });
   };
   toggles.forEach((t) => t.addEventListener('click', () => set(panel?.hidden ?? true)));
+  panel?.querySelector('[data-chiudi-ass]')?.addEventListener('click', () => set(false));
+
+  // ---- assistente guidato ----
+  type Arg = { id: string; t: string; k: string[]; r: string; a: [string, string][] };
+  const D = JSON.parse(document.getElementById('ass-dati')!.textContent!) as { ARGOMENTI: Arg[]; NON_CAPITO: string; wa: string };
+  const msgs = panel?.querySelector<HTMLElement>('.msgs');
+  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+  const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const visibile = (id: string) => !panel?.querySelector<HTMLElement>(`[data-arg="${id}"]`)?.hidden;
+  function scrivi(html: string, chi: 'bot' | 'tu') {
+    msgs!.insertAdjacentHTML('beforeend', `<div class="msg ${chi}">${html}</div>`);
+    msgs!.scrollTop = msgs!.scrollHeight;
+  }
+  const azioni = (a: [string, string][]) => a.length ? `<p class="az">${a.map(([t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t} →</a>`).join('')}</p>` : '';
+  function rispondi(arg: Arg) { setTimeout(() => scrivi(`<p>${arg.r}</p>${azioni(arg.a)}`, 'bot'), 250); }
+  panel?.querySelectorAll<HTMLButtonElement>('[data-arg]').forEach((b) => b.addEventListener('click', () => {
+    const arg = D.ARGOMENTI.find((x) => x.id === b.dataset.arg)!;
+    scrivi(`<p>${esc(arg.t)}</p>`, 'tu'); rispondi(arg);
+  }));
+  panel?.querySelector<HTMLFormElement>('.domanda')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = panel.querySelector<HTMLInputElement>('#ass-q')!;
+    const q = inp.value.trim(); if (!q) return;
+    inp.value = '';
+    scrivi(`<p>${esc(q)}</p>`, 'tu');
+    const n = ` ${norm(q)} `;
+    let best: Arg | null = null, punti = 0;
+    for (const a of D.ARGOMENTI) {
+      if (!visibile(a.id)) continue;
+      const p = a.k.reduce((s, k) => s + (n.includes(` ${k}`) ? (k.includes(' ') ? 2 : 1) : 0), 0);
+      if (p > punti) { punti = p; best = a; }
+    }
+    if (best) rispondi(best);
+    else setTimeout(() => scrivi(`<p>${D.NON_CAPITO}</p>${azioni([['Scrivici su WhatsApp', `${D.wa}?text=${encodeURIComponent('Ciao GustoLab Catering! ' + q)}`]])}`, 'bot'), 250);
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
 
   // Barra mobile: nascosta finché sullo schermo c'è già un altro pulsante "Calcola preventivo"
@@ -79,20 +133,36 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
 
 <style>
   .contatti-rapidi { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-  .panel { width: 320px; background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-float); padding: 16px; }
+  .panel { width: 380px; height: min(600px, calc(100vh - 120px)); background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-float); display: flex; flex-direction: column; overflow: hidden; }
+  .ass-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--brand); color: var(--on-brand); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.7); display: grid; place-items: center; font: 700 22px var(--font-display); }
+  .nome { display: flex; flex-direction: column; line-height: 1.1; flex: 1; }
+  .nome strong { font: 600 22px var(--font-display); }
+  .nome small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+  .chiudi { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.15); color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+  .msgs { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-bg); }
+  .msgs :global(.msg) { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; }
+  .msgs :global(.msg.bot) { align-self: flex-start; background: var(--surface-card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msgs :global(.msg.tu) { align-self: flex-end; background: var(--brand); color: var(--on-brand); border-bottom-right-radius: 4px; }
+  .msgs :global(.az) { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .msgs :global(.az a) { color: var(--brand-strong); font-weight: 600; }
+  .chips-ass { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; max-height: 104px; overflow-y: auto; border-top: 1px solid var(--line); flex: none; }
+  .chips-ass::-webkit-scrollbar { display: none; }
+  .chips-ass .chip { flex: none; cursor: pointer; font-size: 14px; }
+  .domanda { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); flex: none; }
+  .domanda input { flex: 1; min-width: 0; height: 42px; border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 0 16px; font: 16px var(--font-sans); background: var(--surface-page, #fff); }
+  .domanda button { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; cursor: pointer; }
+  .rapidi { list-style: none; margin: 0; padding: 6px 12px 10px; display: flex; justify-content: center; gap: 10px; flex: none; }
+  .rapidi a { display: block; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .panel[hidden] { display: none; }
-  .title { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.1; }
-  ul { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-  li a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); }
-  li a:hover { background: var(--surface-sunken); color: var(--ink); }
-  li a > span:last-child { display: flex; flex-direction: column; }
-  .ico { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; }
+  .ico { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; }
   .fab { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: var(--radius-pill); border: 0; background: var(--brand); color: var(--on-brand); font: 600 15px var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; }
   .fab:hover { background: var(--brand-strong); }
   .mob-bar { display: none; }
   @media (max-width: 719px) {
     .contatti-rapidi { left: 0; right: 0; bottom: 0; gap: 0; align-items: stretch; }
-    .panel { width: auto; margin: 0 12px 10px; }
+    .panel { width: auto; height: min(560px, calc(100dvh - 110px)); margin: 0 8px 8px; }
     .fab { display: none; }
     .mob-bar { transition: transform 0.25s ease, opacity 0.25s ease; }
     .mob-bar[data-nascosta='true'] { transform: translateY(110%); opacity: 0; pointer-events: none; }
