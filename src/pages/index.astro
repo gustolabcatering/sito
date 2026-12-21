@@ -130,7 +130,10 @@ const insta = [
   </section>
 
   <section class="wrap section famiglia">
-    <div class="video">
+    <div class="media-fam">
+    <!-- Video natalizio solo dal 1° dicembre al 6 gennaio; negli altri mesi la foto. Le date si cambiano qui. -->
+    <img class="foto-fam" src={img('cucina.webp')} alt="Mani che preparano una pizza con pomodoro fresco" loading="lazy" width="560" height="420" data-mostra-dal="01-07" data-mostra-al="11-30" />
+    <div class="video" data-mostra-dal="12-01" data-mostra-al="01-06">
       <!-- video in loop senza audio: parte da solo quando è sullo schermo; con "riduci animazioni" resta l'immagine -->
       <video muted loop playsinline preload="none" poster={u('/video/cucina-di-famiglia.webp')} width="540" height="676" aria-label="Le nostre mani al lavoro: frolla stesa, biscotti tagliati, cotti e decorati">
         <source src={u('/video/cucina-di-famiglia.mp4')} type="video/mp4" />
@@ -139,6 +142,7 @@ const insta = [
         <svg class="i-p" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
         <svg class="i-g" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
       </button>
+    </div>
     </div>
     <div>
       <h2>Una cucina di famiglia</h2>
@@ -238,6 +242,8 @@ const insta = [
     .car-nav { display: none; }
   }
   .famiglia { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+  .famiglia:has(.foto-fam:not([hidden])) { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .foto-fam { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
   .video { position: relative; max-width: 440px; }
   .video video { display: block; width: 100%; height: auto; aspect-ratio: 540 / 676; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-bg); }
   .pausa { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.9); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
@@ -321,7 +327,7 @@ const insta = [
   const v = document.querySelector<HTMLVideoElement>('.famiglia video');
   const pb = document.querySelector<HTMLButtonElement>('.famiglia .pausa');
   const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as any).connection?.saveData;
-  if (v && pb && !ridotto) {
+  if (v && pb && !ridotto && !v.closest('[hidden]')) {
     let fermatoDaUtente = false;
     pb.hidden = false;
     new IntersectionObserver(([e]) => {
