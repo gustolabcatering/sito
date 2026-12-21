@@ -26,6 +26,9 @@ export const RICETTE = [
     ],
     dosi: 'Teglia 22×32 cm, circa 1,4 kg: circa 28 quadrotti', // Trello 21/12: 1 kg ≈ 20 quadrotti
     personePerKg: 20,
+    prontoIn: '1 ora e 5 minuti',
+    facilita: 'Facile',
+    stagione: 'Tutte le stagioni',
     forno: 'Ventilato a 170\u00a0°C',
     tempo: '40 minuti',
     ingredienti: [
