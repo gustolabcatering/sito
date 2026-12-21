@@ -3,6 +3,8 @@
 // Argomenti e risposte in src/data/assistente.js; in fondo restano i contatti rapidi.
 import { CONTATTI } from '../lib/site.js';
 import { ARGOMENTI, BENVENUTO, NON_CAPITO } from '../data/assistente.js';
+// icona dell'assistente: cerchio con cucchiaio e forchetta del logo, con il fumetto della chat al posto della casetta
+import emblema from './icona-assistente.svg?raw';
 const datiAss = JSON.stringify({ ARGOMENTI, NON_CAPITO, wa: CONTATTI.whatsapp });
 const ic = {
   wa: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
@@ -22,7 +24,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
 <div class="contatti-rapidi">
   <section id="pannello-contatti" class="panel" hidden aria-label="Assistente GustoLab">
     <header class="ass-head">
-      <span class="avatar" aria-hidden="true">G</span>
+      <span class="avatar" aria-hidden="true" set:html={emblema} />
       <span class="nome"><strong>GustoLab</strong><small>Assistente</small></span>
       <button type="button" class="chiudi" data-chiudi-ass aria-label="Chiudi l'assistente">×</button>
     </header>
@@ -52,7 +54,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     ))}
   </ul>
     <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Hai una domanda? Apri l'assistente">
-      <span class="i-apri"><Fragment set:html={svg(ic.chat, 20)} /></span><span class="i-chiudi"><Fragment set:html={svg('<path d="M6 6l12 12M18 6L6 18"/>', 22)} /></span><span class="fab-t">Hai una domanda?</span>
+      <span class="i-apri" set:html={emblema} /><span class="i-chiudi"><Fragment set:html={svg('<path d="M6 6l12 12M18 6L6 18"/>', 22)} /></span><span class="fab-t">Hai una domanda?</span>
     </button>
   </div>
 </div>
@@ -112,7 +114,9 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   .contatti-rapidi { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
   .panel { width: 380px; height: min(600px, calc(100vh - 120px)); background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-float); display: flex; flex-direction: column; overflow: hidden; }
   .ass-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--brand); color: var(--on-brand); }
-  .avatar { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.7); display: grid; place-items: center; font: 700 22px var(--font-display); }
+  .avatar { width: 44px; height: 44px; display: grid; place-items: center; }
+  .avatar :global(svg) { width: 44px; height: auto; }
+  .i-apri :global(svg) { width: 34px; height: auto; }
   .nome { display: flex; flex-direction: column; line-height: 1.1; flex: 1; }
   .nome strong { font: 600 22px var(--font-display); }
   .nome small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
@@ -152,6 +156,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     .panel { position: fixed; left: 8px; right: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; }
     .fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 50%; }
     .fab .fab-t { display: none !important; }
+    .i-apri :global(svg) { width: 40px; }
     .fab[aria-expanded='true'] { width: 56px; }
   }
 </style>
