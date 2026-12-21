@@ -16,9 +16,6 @@ const p = tutti.find((i) => i.n === r.prodotto);
 if (!p) console.warn(`Ricetta "${r.slug}": prodotto "${r.prodotto}" non trovato nel preventivo`);
 const slides = r.foto.map((f) => ({ src: img(f.file), t: f.t, alt: f.alt }));
 const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
-// Prezzo indicativo a pezzo, se la nota indica il peso (es. "≈ 70 g cad.")
-const g = Number(p?.nota?.match(/(\d+)\s*g/)?.[1]);
-const aPezzo = p?.u === 'kg' && g ? euro(Math.round(p.p * g / 10) / 100) : null;
 const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
 ---
 <Base title={`${r.titolo} – ricetta e novità`} description={`${r.titolo} fatti in casa da GustoLab: ${r.sottotitolo} Ingredienti, allergeni, conservazione e prezzo.`} current="specialita">
@@ -34,8 +31,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
       <p class="lead">{r.sottotitolo}</p>
       {p && (
         <div class="acquista card">
-          <p class="price">{prezzo(p.p, p.u)}{aPezzo && <small> · circa {aPezzo} a quadrotto</small>}</p>
-          {p.nota && <p class="small muted">{p.nota.replace('cad.', 'l\'uno')}</p>}
+          <p class="price">{prezzo(p.p, p.u)}</p>
           {r.personePerKg && <p class="small muted">1 kg basta per circa {r.personePerKg} persone</p>}
           <div class="acq" data-acq data-t="p" data-i={idCarrello(p.n)}>
             <button type="button" class="btn btn-primary add">+ Aggiungi al preventivo</button>
