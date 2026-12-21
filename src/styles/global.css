@@ -1,7 +1,7 @@
 /* GustoLab — stili globali. I colori vengono dal design system "GustoLab". */
 :root {
-  --surface-bg: #faf4e8;
-  --surface-panna: #fffefc; /* bianco panna: fasce alterne tra le sezioni */
+  --surface-page: #ffffff; /* bianco: fondo principale delle pagine */
+  --surface-bg: #faf4e8; /* avorio: fasce alterne e riquadri */
   --surface-card: #ffffff;
   --surface-sunken: #f0e6d2;
   --surface-tint: #f6e3d6;
@@ -27,7 +27,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--surface-bg); color: var(--ink);
+  margin: 0; background: var(--surface-page); color: var(--ink);
   font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
 }
 img { max-width: 100%; height: auto; display: block; }
@@ -40,24 +40,21 @@ p, figure, blockquote, ul { margin: 0; }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 .section { padding-block: 48px; }
-/* Fasce alterne avorio / bianco panna per spezzare lo scorrimento (tutta larghezza, anche dentro .wrap) */
-main > .section:nth-child(even of .section:not([hidden])),
-main > .section.fascia-bianca {
+/* Fasce alterne bianco / avorio per spezzare lo scorrimento (tutta larghezza, anche dentro .wrap) */
+main > .section:nth-child(even of .section:not([hidden])) {
   position: relative;
-  background: var(--surface-panna);
-  box-shadow: 0 0 0 100vmax var(--surface-panna);
+  background: var(--surface-bg);
+  box-shadow: 0 0 0 100vmax var(--surface-bg);
   clip-path: inset(0 -100vmax);
 }
-/* filo sottile sopra e sotto le fasce panna, a tutta larghezza */
+/* filo sottile sopra e sotto le fasce avorio, a tutta larghezza */
 main > .section:nth-child(even of .section:not([hidden]))::before,
-main > .section:nth-child(even of .section:not([hidden]))::after,
-main > .section.fascia-bianca::before,
-main > .section.fascia-bianca::after {
+main > .section:nth-child(even of .section:not([hidden]))::after {
   content: ""; position: absolute; left: 50%; width: 200vmax; transform: translateX(-50%);
   border-top: 1px solid var(--line); pointer-events: none;
 }
-main > .section:nth-child(even of .section:not([hidden]))::before, main > .section.fascia-bianca::before { top: 0; }
-main > .section:nth-child(even of .section:not([hidden]))::after, main > .section.fascia-bianca::after { bottom: 0; }
+main > .section:nth-child(even of .section:not([hidden]))::before { top: 0; }
+main > .section:nth-child(even of .section:not([hidden]))::after { bottom: 0; }
 
 .section-title {
   font-size: 40px; color: var(--brand-strong);
@@ -135,8 +132,6 @@ main > .section:nth-child(even of .section:not([hidden]))::after, main > .sectio
   .scroller-hint { display: block; }
 }
 
-/* "Le nostre specialità" in Home: fascia bianca (richiesta di Simone) */
-main > .section.fascia-bianca { background: var(--surface-card); box-shadow: 0 0 0 100vmax var(--surface-card); }
 /* le fasce e i fili a tutta larghezza non devono creare scorrimento orizzontale */
 main { overflow-x: clip; }
 

@@ -9,7 +9,7 @@ const voci = [
 ];
 import { MENU_FESTE } from '../data/menu-extra.js';
 const menuBuffet = [
-  ['classico', 'Buffet Classico'], ['salato', 'Buffet Salato'], ['apericena', 'Apericena'],
+  ['buffet-classico', 'Buffet Classico'], ['buffet-salato', 'Buffet Salato'], ['apericena', 'Apericena'],
 ];
 const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 ---
@@ -35,8 +35,8 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
         <a href={u('/menu-buffet/')} class:list={['top', { on: current === 'menu-buffet' }]} aria-current={current === 'menu-buffet' ? 'page' : undefined} aria-haspopup="true">Menu buffet <Fragment set:html={chevron} /></a>
         <div class="dd-menu">
           <div class="dd-box">
-            {menuBuffet.map(([id, l]) => <a href={u(`/menu-buffet/#${id}`)}>{l}</a>)}
-            {MENU_FESTE.attivo && <a href={u('/menu-buffet/#feste')} data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>{MENU_FESTE.nome}</a>}
+            {menuBuffet.map(([id, l]) => <a href={u(`/menu-buffet/${id}/`)}>{l}</a>)}
+            {MENU_FESTE.attivo && <a href={u('/menu-buffet/capodanno/')} data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>{MENU_FESTE.nome}</a>}
           </div>
         </div>
       </div>
@@ -79,7 +79,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 30; background: var(--surface-bg); border-bottom: 1px solid var(--line); }
+  .site-header { position: sticky; top: 0; z-index: 30; background: var(--surface-page); border-bottom: 1px solid var(--line); }
   .bar { display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
   .logo img { height: 56px; width: auto; }
   .nav-desk { display: flex; align-items: center; gap: 22px; margin-left: auto; font-weight: 500; font-size: 15px; }
@@ -97,7 +97,7 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
   .burger { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-card); color: var(--ink); align-items: center; justify-content: center; cursor: pointer; }
   .burger .ic-close, .burger[aria-expanded="true"] .ic-open { display: none; }
   .burger[aria-expanded="true"] .ic-close { display: block; }
-  .nav-mob { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface-bg); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-float); padding: 8px 16px 20px; display: flex; flex-direction: column; max-height: calc(100vh - var(--header-h)); overflow-y: auto; }
+  .nav-mob { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface-page); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-float); padding: 8px 16px 20px; display: flex; flex-direction: column; max-height: calc(100vh - var(--header-h)); overflow-y: auto; }
   .nav-mob[hidden] { display: none; }
   .nav-mob > a:not(.btn) { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1; padding: 11px 0 11px 13px; text-decoration: none; color: var(--ink); border-left: 3px solid transparent; }
   .nav-mob > a.on { color: var(--brand-strong); border-left-color: var(--brand); }

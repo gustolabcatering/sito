@@ -2,12 +2,17 @@
 // Riquadro "Menu del periodo": tutti i periodi sono nella pagina, nascosti;
 // lo script mostra quello che corrisponde alla data di oggi.
 import { STAGIONI } from '../data/stagioni.js';
-import MenuDialog from './MenuDialog.astro';
+import { INTRO_GRUPPI, MENU_FESTE, MENU_FESTE_PAGINA } from '../data/menu-extra.js';
 import { u, foto, img, euro, prezzo, FESTIVITA, MENU, idCarrello } from '../lib/site.js';
 
 const festivi = Object.fromEntries(FESTIVITA.groups.flatMap((g) => g.items).map((i) => [i.n, i]));
 const menuById = Object.fromEntries(MENU.flatMap((g) => g.menu.map((m) => [m.id, { ...m, gruppo: g.gruppo }])));
 const ILLUSTRAZIONI = { cd: 'capodanno.svg' };
+const paginaMenu = (id) => {
+  if (id === MENU_FESTE.id) return u(`/menu-buffet/${MENU_FESTE_PAGINA.slug}/`);
+  const g = MENU.find((x) => x.menu.some((m) => m.id === id));
+  return u(`/menu-buffet/${INTRO_GRUPPI[g?.gruppo]?.slug ?? ''}/`);
+};
 const COLLAGE = { 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp' };
 
 const boxes = STAGIONI.map((s) => {
@@ -48,7 +53,7 @@ const boxes = STAGIONI.map((s) => {
             <span class="n">{i.nome}</span>
             <span class="p">{i.prezzo}</span>
             {i.all && <span class="al">Allergeni: {i.all.join(', ')}</span>}
-            {i.t === 'm' && <button type="button" class="vedi" data-apri-menu={i.i}>Vedi il menu</button>}
+            {i.t === 'm' && <a class="vedi" href={paginaMenu(i.i)}>Vedi il menu</a>}
             <div class="acq" data-acq data-t={i.t} data-i={i.i}><button type="button" class="btn btn-primary btn-sm add">+ Aggiungi</button></div>
           </li>
         ))}
@@ -56,9 +61,6 @@ const boxes = STAGIONI.map((s) => {
     </article>
   ))}
 </section>
-{[...new Set(boxes.flatMap((b) => b.items.filter((i) => i.t === 'm').map((i) => i.i)))].map((id) => (
-  <MenuDialog id={id} illustrazione={ILLUSTRAZIONI[id]} />
-))}
 
 <script>
   // Pasqua (calendario gregoriano, algoritmo di Meeus/Jones/Butcher)

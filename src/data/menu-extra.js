@@ -1,8 +1,8 @@
 // Testi e allergeni dei menu buffet (i prezzi e le voci vengono da catalogo.json, come nel preventivo).
 export const INTRO_GRUPPI = {
-  'Menu Buffet Classico': { id: 'classico', testo: 'Salato e dolce insieme: il buffet più richiesto per compleanni e feste in casa. Tre formati, a prezzo fisso.', allergeni: 'glutine, latte, uova' },
-  'Menu Buffet Salato': { id: 'salato', testo: 'Solo salato, con plumcake e torta rustica al posto dei dolci. Ideale per aperitivi ed eventi di lavoro.', allergeni: 'glutine, latte, uova' },
-  'Menu Apericena': { id: 'apericena', testo: 'Un aperitivo rinforzato, in versione estiva o invernale. Prezzo a persona, per almeno 10 persone.', allergeni: null },
+  'Menu Buffet Classico': { id: 'classico', slug: 'buffet-classico', titolo: 'Buffet Classico salato e dolce', descrizione: 'Menu Buffet Classico GustoLab: salato e dolce fatti in casa per 20, 30 o 40 persone, a prezzo fisso. Rustici, pizzette, bottoncini, tramezzini e dolci.', testo: 'Salato e dolce insieme: il buffet più richiesto per compleanni e feste in casa. Tre formati, a prezzo fisso.', allergeni: 'glutine, latte, uova' },
+  'Menu Buffet Salato': { id: 'salato', slug: 'buffet-salato', titolo: 'Buffet Salato per aperitivi ed eventi', descrizione: 'Menu Buffet Salato GustoLab per 20, 30 o 40 persone, a prezzo fisso: rustici, pizzette, bottoncini, tramezzini, plumcake salato e torta rustica.', testo: 'Solo salato, con plumcake e torta rustica al posto dei dolci. Ideale per aperitivi ed eventi di lavoro.', allergeni: 'glutine, latte, uova' },
+  'Menu Apericena': { id: 'apericena', slug: 'apericena', titolo: 'Apericena Summer e Winter', descrizione: 'Apericena GustoLab a 15 € a persona, in versione estiva o invernale, per almeno 10 persone: un aperitivo rinforzato fatto in casa.', testo: 'Un aperitivo rinforzato, in versione estiva o invernale. Prezzo a persona, per almeno 10 persone.', allergeni: null },
 };
 
 export const ALLERGENI_MENU = {
@@ -13,6 +13,10 @@ export const ALLERGENI_MENU = {
 // Menu delle feste. Si mostra e si nasconde da solo in base alla data (mese-giorno, nel browser):
 // dal 1° dicembre al 28 dicembre, cioè fino a 3 giorni prima di Capodanno (preavviso minimo).
 // Per un altro anno basta lasciarlo così; per toglierlo del tutto: attivo: false.
+// Pagina dedicata del Menu di Capodanno: /menu-buffet/capodanno/ (resta online tutto l'anno per Google;
+// fuori periodo dice che è disponibile solo a dicembre e non si può aggiungere)
+export const MENU_FESTE_PAGINA = { slug: 'capodanno', titolo: 'Menu di Capodanno', descrizione: 'Menu di Capodanno GustoLab a 35 € a persona: antipasti, lasagna al salmone, scaloppine, lenticchie e cotechino, contorni. Fatto in casa, ordini entro il 28 dicembre.' };
+
 export const MENU_FESTE = {
   attivo: true,
   id: 'cd', // id nel preventivo: così si aggiunge al carrello

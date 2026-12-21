@@ -1,0 +1,69 @@
+---
+// Pagina dedicata di ogni menu buffet (utile per Google e per condividere il link).
+import Base from '../../layouts/Base.astro';
+import MenuCard from '../../components/MenuCard.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import { u, img, euro, MENU } from '../../lib/site.js';
+import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA } from '../../data/menu-extra.js';
+
+export function getStaticPaths() {
+  const pagine = MENU.filter((g) => INTRO_GRUPPI[g.gruppo]).map((g) => ({ params: { menu: INTRO_GRUPPI[g.gruppo].slug }, props: { g: { ...g, ...INTRO_GRUPPI[g.gruppo] } } }));
+  const cd = MENU.find((g) => g.menu.some((m) => m.id === MENU_FESTE.id));
+  if (cd && MENU_FESTE.attivo) {
+    pagine.push({ params: { menu: MENU_FESTE_PAGINA.slug }, props: { g: { ...cd, ...MENU_FESTE_PAGINA, testo: MENU_FESTE.testo, allergeni: MENU_FESTE.allergeni, stagionale: true } } });
+  }
+  return pagine;
+}
+const { g } = Astro.props;
+const altri = MENU.filter((x) => INTRO_GRUPPI[x.gruppo] && x.gruppo !== g.gruppo).map((x) => ({ n: x.gruppo, slug: INTRO_GRUPPI[x.gruppo].slug }));
+const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.' : null;
+---
+<Base title={g.titolo} description={g.descrizione} current="menu-buffet">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/menu-buffet/')}>Menu buffet</a> › {g.gruppo.replace('Menu ', '')}</p>
+    <p class="eyebrow" style="margin-top:22px">{g.stagionale ? 'Solo nel periodo delle feste' : 'Menu in promozione'}</p>
+    <h1>{g.gruppo}</h1>
+    <p class="lead">{g.testo}</p>
+  </section>
+
+  <section class="wrap section">
+    {g.stagionale && (
+      <>
+        <img class="illu" src={img('capodanno.svg')} alt="Fuochi d'artificio e calici che brindano a Capodanno" width="360" height="240" />
+        <p class="fuori card" data-mostra-dal={MENU_FESTE.al === '12-28' ? '12-29' : MENU_FESTE.al} data-mostra-al="11-30" hidden>
+          Il {MENU_FESTE.nome} si può ordinare dal 1° al 28 dicembre. Torna a trovarci a dicembre, oppure scrivici per un menu su misura.
+        </p>
+      </>
+    )}
+    <div class:list={['grid', g.menu.length === 1 ? 'uno' : g.menu.length === 2 ? 'grid-2 due' : 'grid-3', 'formati']}>
+      {g.menu.map((m) => (
+        <div data-mostra-dal={g.stagionale ? MENU_FESTE.dal : undefined} data-mostra-al={g.stagionale ? MENU_FESTE.al : undefined}>
+          <MenuCard m={m} gruppo={g.gruppo} allergeni={ALLERGENI_MENU[m.id] ?? g.allergeni} />
+        </div>
+      ))}
+    </div>
+    {nota && <p class="small muted" style="margin-top:14px">{nota}</p>}
+    <p class="small muted" style="margin-top:8px">Per menu personalizzati che tengano conto di intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Altri menu buffet</h2>
+    <p class="altri">
+      {altri.map((x) => <a href={u(`/menu-buffet/${x.slug}/`)} class="chip">{x.n.replace('Menu ', '')}</a>)}
+      <a href={u('/specialita/')} class="chip">Componi tu dalle specialità</a>
+    </p>
+  </section>
+
+  <Blocchi />
+</Base>
+
+<style>
+  .formati { align-items: start; }
+  .formati > div { display: flex; }
+  .formati > div > :global(*) { flex: 1; }
+  .uno { max-width: 520px; }
+  .illu { width: 100%; max-width: 520px; height: auto; border-radius: var(--radius-md); margin-bottom: 18px; }
+  .fuori { padding: 16px 18px; margin-bottom: 18px; max-width: 520px; }
+  .altri { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 719px) { .formati { grid-template-columns: 1fr; } }
+</style>
