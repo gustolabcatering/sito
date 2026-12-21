@@ -1,0 +1,57 @@
+---
+// Home: "Novità dal listino". Prende le ricette con `novita` da src/data/ricette.js.
+import catalogo from '../data/catalogo.json';
+import { RICETTE } from '../data/ricette.js';
+import { u, img, prezzo, idCarrello } from '../lib/site.js';
+
+const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items));
+const novita = RICETTE.filter((r) => r.novita).map((r) => {
+  const p = tutti.find((i) => i.n === r.prodotto);
+  return p ? { r, p } : null; // tolto dal preventivo: non compare
+}).filter(Boolean);
+---
+{novita.length > 0 && (
+  <section class="wrap section novita" aria-labelledby="t-novita">
+    <h2 class="section-title" id="t-novita">Novità dal listino</h2>
+    <div class:list={['lista', { una: novita.length === 1 }]}>
+      {novita.map(({ r, p }) => (
+        <article class="card nv" data-mostra-dal={r.novita.dal} data-mostra-al={r.novita.al}>
+          <a href={u(`/ricette/${r.slug}/`)} class="media" tabindex="-1" aria-hidden="true">
+            <img src={img(r.foto[0].file)} alt="" loading="lazy" width="600" height="750" />
+          </a>
+          <div class="b">
+            <span class="badge badge-brand">Nuovo</span>
+            <h3><a href={u(`/ricette/${r.slug}/`)}>{r.titolo}</a></h3>
+            <p class="muted">{r.sottotitolo}</p>
+            <p class="price">{prezzo(p.p, p.u)}</p>
+            <p class="small muted">Allergeni: {p.all.join(', ')}</p>
+            <div class="btns">
+              <div class="acq" data-acq data-t="p" data-i={idCarrello(p.n)}><button type="button" class="btn btn-primary btn-sm add">+ Aggiungi</button></div>
+              <a href={u(`/ricette/${r.slug}/`)} class="btn btn-secondary btn-sm">Storia e ricetta</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .nv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); overflow: hidden; }
+  .lista:not(.una) .nv { grid-template-columns: 1fr; }
+  .media img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .una .media img { aspect-ratio: auto; min-height: 340px; max-height: 460px; }
+  .b { padding: 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; justify-content: center; }
+  .b h3 { font-size: 36px; margin-top: 4px; }
+  .b h3 a { color: inherit; text-decoration: none; }
+  .b .muted:first-of-type { font-size: 17px; }
+  .price { font-family: var(--font-display); font-size: 26px; color: var(--brand-strong); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; align-items: center; }
+  @media (max-width: 719px) {
+    .una .nv { grid-template-columns: 1fr; }
+    .una .media img { min-height: 0; aspect-ratio: 4 / 3; }
+    .b { padding: 18px; }
+    .b h3 { font-size: 30px; }
+  }
+</style>

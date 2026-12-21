@@ -1,6 +1,7 @@
 ---
 // Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo, descrizione breve, allergeni.
-import { foto, prezzo, idCarrello } from '../lib/site.js';
+import { foto, prezzo, idCarrello, u } from '../lib/site.js';
+import { RICETTE } from '../data/ricette.js';
 const { item } = Astro.props;
 const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
 function breve(t = '', n = 110) {
@@ -8,6 +9,7 @@ function breve(t = '', n = 110) {
   const cut = t.slice(0, n);
   return cut.slice(0, cut.lastIndexOf(' ')) + '…';
 }
+const ric = RICETTE.find((r) => r.prodotto === item.n);
 const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche vegetariano' : null;
 ---
 <article class="pcard card" data-veg={item.veg ? 'si' : 'no'}>
@@ -28,7 +30,9 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
     <h3>{item.n}</h3>
     <p class="price">{prezzo(item.p, item.u)}</p>
     {item.desc && <p class="desc">{breve(item.desc)}</p>}
+    {ric && <a class="ric" href={u(`/ricette/${ric.slug}/`)}>Storia e ricetta →</a>}
     <div class="tags">
+      {ric?.novita && <span class="badge badge-brand">Nuovo</span>}
       {veg && <span class="badge badge-veg">{veg}</span>}
       {(item.all ?? []).map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}
     </div>
@@ -41,6 +45,7 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
 </article>
 
 <style>
+  .ric { font-size: 14px; color: var(--brand-strong); align-self: flex-start; }
   .pcard { display: flex; flex-direction: column; }
   .acq { margin-top: 8px; display: flex; flex-direction: column; }
   .add { align-self: stretch; }

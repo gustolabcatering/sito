@@ -4,6 +4,7 @@ import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
 import Icona from '../components/Icona.astro';
 import MenuPeriodo from '../components/MenuPeriodo.astro';
+import Novita from '../components/Novita.astro';
 import { GALLERY } from '../data/gallery.js';
 import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
 
@@ -81,6 +82,8 @@ const insta = [
   </section>
 
   <MenuPeriodo />
+
+  <Novita />
 
   <section class="wrap section">
     <h2 class="section-title">Le nostre specialità <a href={u('/listino-prezzi/')}>Vedi tutto il listino</a></h2>

@@ -1,0 +1,48 @@
+// Ricette e novità dal listino.
+// Ogni ricetta ha una pagina /ricette/<slug>/. Con `novita` compare anche in Home nella sezione "Novità dal listino":
+//   novita: {}                          → sempre visibile
+//   novita: { dal: '01-10', al: '03-10' } → visibile solo in quel periodo (mese-giorno)
+// `prodotto` è il nome esatto nel preventivo: prezzo, allergeni e "Aggiungi" vengono da lì.
+// Dati della ricetta presi dal doc di progetto "Grammature e ricette" (bacheca Trello RICETTE).
+// Struttura pensata anche per il ricettario e il libro da stampare: stessi campi per tutte le ricette.
+
+export const RICETTE = [
+  {
+    slug: 'brookies',
+    prodotto: 'Brookies',
+    titolo: 'Brookies',
+    sottotitolo: 'Metà brownie, metà cookie: due classici del cioccolato in un solo quadrotto.',
+    novita: {},
+    foto: [
+      { file: 'brookies-1.webp', t: 'Il taglio', alt: 'Quadrotti di brookies impilati: base scura di brownie e copertura dorata di cookie con gocce di cioccolato' },
+      { file: 'brookies-2.webp', t: 'Appena tagliati', alt: 'Brookies tagliati a quadrotti su un tagliere di legno, con gocce di cioccolato intorno' },
+      { file: 'brookies-3.webp', t: 'Pronti per la festa', alt: 'Brookies visti dall\'alto su un tagliere di legno appoggiato su un tovagliolo di lino' },
+    ],
+    storia: [
+      'Il nome dice tutto: brookie è l\'unione di brownie e cookie, due grandi classici della pasticceria americana. Sotto c\'è il brownie, scuro, umido e intenso di cioccolato fondente e cacao; sopra il cookie, dorato e friabile, pieno di gocce di cioccolato.',
+      'Il brownie ha una storia lunga: secondo la tradizione nasce a Chicago a fine Ottocento. Il brookie è il suo figlio moderno, per chi davanti al vassoio dei dolci non riesce a scegliere tra i due.',
+      'Noi li prepariamo come una torta in teglia: una base di brownie, la copertura di cookie e altro cioccolato fondente in superficie, poi li tagliamo a quadrotti. Si mangiano con le mani e sono perfetti per buffet, compleanni e merende.',
+    ],
+    resa: 'Teglia 22×32 cm, circa 1,4 kg: 20 quadrotti da 5×5 cm (circa 70 g l\'uno)',
+    cottura: 'Forno ventilato a 170 °C per 40 minuti',
+    ingredienti: [
+      { gruppo: 'Base brownie', voci: ['170 g di cioccolato fondente', '210 g di burro', '3 uova', '130 g di zucchero semolato', '130 g di zucchero di canna', '1 cucchiaino di estratto di vaniglia', '155 g di farina', '70 g di cacao amaro', '150 g di gocce di cioccolato'] },
+      { gruppo: 'Copertura cookie', voci: ['155 g di burro morbido', '140 g di zucchero di canna', '110 g di zucchero semolato', '1 uovo', '1 cucchiaino di estratto di vaniglia', '250 g di farina', '½ cucchiaino di lievito per dolci', '225 g di gocce di cioccolato'] },
+      { gruppo: 'In superficie', voci: ['85 g di cioccolato fondente'] },
+    ],
+    // Procedimento in breve: solo quello che c'è nella scheda Trello. Da completare con i passaggi di Simone.
+    procedimento: [
+      'Prepara la base brownie e stendila nella teglia da 22×32 cm.',
+      'Prepara l\'impasto del cookie e distribuiscilo sopra il brownie.',
+      'Completa con il cioccolato fondente in superficie.',
+      'Cuoci in forno ventilato a 170 °C per 40 minuti, lascia raffreddare e taglia a quadrotti da 5×5 cm.',
+    ],
+    noteAllergeni: 'Il cioccolato può contenere soia: verifichiamo sempre le etichette.',
+    conservazione: 'Si conservano fino a 5 giorni in un contenitore chiuso. Si possono anche congelare.',
+    // Recensioni vere dei clienti (anche da WhatsApp), solo nome di battesimo e con il loro permesso.
+    // Finché la lista è vuota la sezione non compare.
+    recensioni: [],
+  },
+];
+
+export const ricetta = (slug) => RICETTE.find((r) => r.slug === slug);

@@ -1,0 +1,121 @@
+---
+// Pagina di una ricetta / novità dal listino. Dati in src/data/ricette.js.
+import Base from '../../layouts/Base.astro';
+import Slider from '../../components/Slider.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import catalogo from '../../data/catalogo.json';
+import { RICETTE } from '../../data/ricette.js';
+import { u, img, prezzo, euro, idCarrello } from '../../lib/site.js';
+
+export function getStaticPaths() {
+  return RICETTE.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props;
+const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items.map((i) => ({ ...i, cat: c.c }))));
+const p = tutti.find((i) => i.n === r.prodotto);
+if (!p) console.warn(`Ricetta "${r.slug}": prodotto "${r.prodotto}" non trovato nel preventivo`);
+const slides = r.foto.map((f) => ({ src: img(f.file), t: f.t, alt: f.alt }));
+const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
+// Prezzo indicativo a pezzo, se la nota indica il peso (es. "≈ 70 g cad.")
+const g = Number(p?.nota?.match(/(\d+)\s*g/)?.[1]);
+const aPezzo = p?.u === 'kg' && g ? euro(Math.round(p.p * g / 10) / 100) : null;
+const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
+---
+<Base title={`${r.titolo} – ricetta e novità`} description={`${r.titolo} fatti in casa da GustoLab: ${r.sottotitolo} Ingredienti, allergeni, conservazione e prezzo.`} current="specialita">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/specialita/')}>Specialità</a>{categoria && <> › <a href={u(`/specialita/${categoria}/`)}>{p.cat === 'Dolce' ? 'Dolci' : p.cat}</a></>} › {r.titolo}</p>
+  </section>
+
+  <section class="wrap section top">
+    <Slider slides={slides} ratio="4 / 5" label={`${r.titolo} in foto`} />
+    <div class="info">
+      {r.novita && <span class="badge badge-brand">Novità dal listino</span>}
+      <h1>{r.titolo}</h1>
+      <p class="lead">{r.sottotitolo}</p>
+      {p && (
+        <div class="acquista card">
+          <p class="price">{prezzo(p.p, p.u)}{aPezzo && <small> · circa {aPezzo} a quadrotto</small>}</p>
+          {p.nota && <p class="small muted">{p.nota.replace('cad.', 'l\'uno')}</p>}
+          <div class="acq" data-acq data-t="p" data-i={idCarrello(p.n)}>
+            <button type="button" class="btn btn-primary add">+ Aggiungi al preventivo</button>
+          </div>
+        </div>
+      )}
+      <ul class="fatti">
+        <li><strong>Allergeni</strong> {all.join(', ') || 'nessuno dei principali'}. {r.noteAllergeni}</li>
+        <li><strong>Conservazione</strong> {r.conservazione}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section racconto">
+    <h2 class="section-title">La storia</h2>
+    <div class="testo">{r.storia.map((t) => <p>{t}</p>)}</div>
+  </section>
+
+  <section class="wrap section ricetta" id="ricetta">
+    <h2 class="section-title">La ricetta</h2>
+    <p class="meta"><span><strong>Resa</strong> {r.resa}</span><span><strong>Cottura</strong> {r.cottura}</span></p>
+    <div class="cols">
+      <div class="card ingr">
+        <h3>Ingredienti</h3>
+        {r.ingredienti.map((gr) => (
+          <>
+            <h4>{gr.gruppo}</h4>
+            <ul>{gr.voci.map((v) => <li>{v}</li>)}</ul>
+          </>
+        ))}
+      </div>
+      <div class="proc">
+        <h3>Come li facciamo</h3>
+        <ol>{r.procedimento.map((s) => <li>{s}</li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  {r.recensioni.length > 0 && (
+    <section class="wrap section">
+      <h2 class="section-title">Cosa ne pensa chi li ha assaggiati</h2>
+      <div class="grid grid-3 scroller" role="region" aria-label="Commenti dei clienti">
+        {r.recensioni.map((x) => (
+          <figure class="card rev">
+            <blockquote>{x.testo}</blockquote>
+            <figcaption><strong>{x.nome}</strong>{x.occasione && <> · {x.occasione}</>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <Blocchi esigenza={false} />
+</Base>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+  .top > :global(.sl) { max-width: 480px; width: 100%; }
+  .info h1 { margin: 12px 0 8px; font-size: clamp(40px, 5vw, 56px); line-height: 1.05; }
+  .acquista { padding: 18px; margin: 22px 0 18px; display: grid; gap: 6px; }
+  .price { font-family: var(--font-display); font-size: 30px; color: var(--brand-strong); line-height: 1.1; }
+  .price small { font-family: var(--font-sans); font-size: 15px; color: var(--ink-muted); }
+  .acquista .acq { margin-top: 8px; }
+  .fatti { list-style: none; padding: 0; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; }
+  .fatti strong { display: block; font-weight: 500; color: var(--ink); }
+  .racconto .testo { max-width: 720px; }
+  .racconto p { font-size: 17px; line-height: 1.65; }
+  .racconto p + p { margin-top: 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 18px; font-size: 15px; }
+  .meta strong { font-weight: 500; margin-right: 6px; color: var(--brand-strong); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
+  .ingr { padding: 20px; }
+  .ingr h3, .proc h3 { font-size: 26px; color: var(--brand-strong); margin-bottom: 8px; }
+  .ingr h4 { font-family: var(--font-sans); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); margin: 14px 0 6px; font-weight: 500; }
+  .ingr ul { padding-left: 18px; display: grid; gap: 3px; font-size: 15px; }
+  .proc ol { padding-left: 22px; display: grid; gap: 10px; font-size: 16px; line-height: 1.55; margin-bottom: 14px; }
+  .rev { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .rev blockquote { font-family: var(--font-display); font-size: 21px; line-height: 1.3; flex: 1; }
+  .rev figcaption { font-size: 13px; color: var(--ink-muted); }
+  @media (max-width: 859px) {
+    .top, .cols { grid-template-columns: 1fr; gap: 22px; }
+    .top > :global(.sl) { max-width: none; }
+  }
+</style>
