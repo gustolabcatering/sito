@@ -55,7 +55,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
 
   <section class="wrap section ricetta" id="ricetta">
     <h2 class="section-title">La ricetta</h2>
-    <p class="meta"><span><strong>Resa</strong> {r.resa}</span><span><strong>Cottura</strong> {r.cottura}</span></p>
+    <p class="meta">{r.persone && <span><strong>Dosi</strong> per {r.persone} persone</span>}<span><strong>Cottura</strong> {r.cottura}</span></p>
     <div class="cols">
       <div class="card ingr">
         <h3>Ingredienti</h3>
