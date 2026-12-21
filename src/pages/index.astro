@@ -8,10 +8,11 @@ import { GALLERY } from '../data/gallery.js';
 import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
 
 const punti = [
-  ['casa', 'Homemade', 'Impasti a lunga lievitazione, frolle e ricette di famiglia.'],
-  ['misura', 'Su misura', 'Menu adattati a intolleranze e allergie, anche senza lattosio.'],
-  ['foglia', 'Vegetariano', 'Bottoncini, primi e contorni pensati per chi non mangia carne.'],
-  ['etichetta', 'Prezzi chiari', 'Componi il preventivo online e vedi il totale prima di ordinare.'],
+  // i tre messaggi che ci distinguono: famiglia e tradizione, fatto in casa, trasparenza
+  ['libro', 'Ricette di famiglia', 'Le ricette della tradizione, tramandate in famiglia e preparate come una volta.'],
+  ['casa', 'Fatto in casa', 'Impasti a lunga lievitazione, frolle e lievitati: tutto preparato in casa.'],
+  ['etichetta', 'Prezzi trasparenti', 'Tutto il listino è online: componi il preventivo e vedi il totale prima di ordinare.'],
+  ['foglia', 'Allergeni indicati', 'Allergeni su ogni prodotto, menu adattati alle intolleranze e tante proposte vegetariane.'],
 ];
 const specialita = [
   { t: 'Bottoncini gourmet', d: 'Panini soffici a lunga lievitazione, farciti in tanti gusti.', img: img('cat-bottoncini.webp'), alt: 'Bottoncini gourmet colorati con semi, su vassoio', href: u('/specialita/salato/') },
@@ -47,18 +48,18 @@ const insta = [
   ['tramezzini-mignon', 'Tramezzini mignon'], ['vol-au-vent-mix', 'Vol-au-vent mix'], ['cheesecake', 'Cheesecake'],
 ];
 ---
-<Base title="GustoLab Catering Homemade – Catering a Guidonia e Roma" description="Catering homemade a Guidonia Montecelio: bottoncini, rustici, primi e dolci preparati in casa per compleanni, feste ed eventi aziendali. Preventivo online con il totale subito.">
+<Base title="GustoLab – Cucina di famiglia e catering homemade a Guidonia e Roma" description="Catering di famiglia a Guidonia: ricette della tradizione fatte in casa, prezzi trasparenti e allergeni su ogni prodotto. Preventivo online con il totale subito.">
   <section class="wrap hero">
     <div class="txt">
       <p class="eyebrow">Catering homemade</p>
-      <h1>Delizie homemade per ogni occasione</h1>
+      <h1>La cucina di famiglia per le tue feste</h1>
       <p class="payoff">il gusto che sa di casa</p>
-      <p class="lead">Rustici, bottoncini, primi e dolci preparati in casa per compleanni, feste ed eventi aziendali.</p>
+      <p class="lead">Ricette della tradizione, preparate in casa come una volta: rustici, bottoncini, primi e dolci per compleanni, feste ed eventi aziendali. Con i prezzi chiari prima ancora di ordinare.</p>
       <div class="btns">
         <a href={CONTATTI.inizia} class="btn btn-primary">Calcola il tuo preventivo</a>
         <a href={CONTATTI.whatsapp} class="btn btn-secondary">Contattaci su WhatsApp</a>
       </div>
-      <p class="small muted">Vedi subito il totale · Consegna gratuita entro 5 km · Ritiro in sede</p>
+      <p class="small muted">Listino e prezzi online · Consegna gratuita entro 5 km · Ritiro in sede</p>
     </div>
     <div class="slider" aria-roledescription="carosello" aria-label="Le nostre specialità in foto">
       {SLIDE.map((f, i) => (
