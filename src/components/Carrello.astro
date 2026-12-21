@@ -123,13 +123,18 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
     // prodotti); con prodotti → "Il tuo preventivo" con il numero, verso riepilogo e invio
     document.querySelectorAll<HTMLAnchorElement>('a[data-cta]').forEach((a) => {
       if (!a.dataset.orig) { a.dataset.orig = a.textContent ?? ''; a.dataset.vuoto = a.getAttribute('href') ?? ''; }
-      const inBarra = !!a.closest('.mob-bar');
-      a.textContent = rr.length ? (inBarra ? `Il tuo preventivo · ${eur(totale)} ` : 'Il tuo preventivo ') : a.dataset.orig!;
+      a.textContent = rr.length ? 'Il tuo preventivo ' : a.dataset.orig!;
       a.setAttribute('href', rr.length ? PREV : a.dataset.vuoto!);
       if (rr.length) { const b = document.createElement('span'); b.className = 'cnt'; b.textContent = String(rr.length); a.append(b); }
     });
-    const mob = document.querySelector<HTMLElement>('.mob-bar');
-    if (mob) mob.dataset.pieno = String(rr.length > 0);
+    // icona "lista" in testata (mobile/tablet): numero dei prodotti; vuota → Specialità, piena → riepilogo
+    document.querySelectorAll<HTMLAnchorElement>('a[data-lista]').forEach((a) => {
+      if (!a.dataset.vuoto) a.dataset.vuoto = a.getAttribute('href') ?? '';
+      a.setAttribute('href', rr.length ? PREV : a.dataset.vuoto);
+      a.setAttribute('aria-label', rr.length ? `Il tuo preventivo: ${rr.length} ${rr.length === 1 ? 'prodotto' : 'prodotti'}, ${eur(totale)}` : 'Il tuo preventivo');
+      const c = a.querySelector<HTMLElement>('.cnt-l');
+      if (c) { c.textContent = String(rr.length); c.hidden = !rr.length; }
+    });
   }
 
   document.addEventListener('click', (e) => {
@@ -169,7 +174,7 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
 </script>
 
 <style>
-  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 12px 16px; border-radius: var(--radius-md); background: var(--ink); color: #fff; box-shadow: var(--shadow-float); font-size: 15px; animation: entra 0.2s ease; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 12px 16px; border-radius: var(--radius-md); background: var(--ink); color: #fff; box-shadow: var(--shadow-float); font-size: 15px; animation: entra 0.2s ease; }
   .toast[hidden] { display: none; }
   .toast.esci { opacity: 0; transition: opacity 0.25s; }
   .testo { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }

@@ -47,6 +47,11 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 
     <a href={CONTATTI.inizia} class="btn btn-primary btn-sm cta-desk" data-cta>Calcola preventivo</a>
 
+    <!-- Mobile/tablet: il preventivo come lista (non un carrello: si invia una richiesta, non si compra) -->
+    <a href={CONTATTI.inizia} class="lista" data-lista aria-label="Il tuo preventivo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>
+      <span class="cnt-l" hidden></span>
+    </a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Apri il menu">
       <svg class="ic-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       <svg class="ic-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -109,9 +114,12 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
   .nav-mob .payoff { text-align: center; font-size: 18px; margin-top: 14px; }
   @media (max-width: 1023px) {
     .nav-desk, .cta-desk { display: none; }
-    .burger { display: inline-flex; }
+    .burger { display: inline-flex; margin-left: 0; }
     .logo img { height: 46px; }
   }
-  /* su telefono c'è già la barra in basso con lo stesso pulsante: niente doppione nel menu */
-  @media (max-width: 719px) { .cta-menu { display: none; } }
+  .lista { display: none; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-card); color: var(--ink); place-items: center; margin-left: auto; margin-right: 8px; }
+  .lista:hover { color: var(--brand-strong); border-color: var(--brand); }
+  .cnt-l { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .cnt-l[hidden] { display: none; }
+  @media (max-width: 1023px) { .lista { display: grid; } }
 </style>

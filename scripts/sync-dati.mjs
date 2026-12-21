@@ -44,9 +44,9 @@ cambia('<div class="wrap">', '<div class="pwrap">');
 cambia('<div class="grid">', '<div class="pgrid">', true);
 cambia('<header><div class="hin">', '<div class="prev-head"><div class="hin">');
 // Nel sito questa pagina è solo riepilogo e invio: i prodotti si scelgono nelle pagine Specialità e Menu buffet
-cambia('<h1>Calcola preventivo</h1>', '<h1>Riepilogo e invio</h1>');
+cambia('<h1>Calcola preventivo</h1>', '<p class="altri"><a href="../specialita/">← Aggiungi altri prodotti</a></p><p class="occhiello">La tua richiesta</p><h1>Il tuo preventivo</h1>');
 cambia('<p>Scegli i prodotti, noi prepariamo tutto in casa per il tuo evento.</p>',
-  '<p>Controlla prodotti e quantità, poi inserisci i dati del tuo evento e inviaci la richiesta.</p><p class="altri"><a href="../specialita/">← Aggiungi altri prodotti</a> · <a href="../menu-buffet/">Menu buffet</a></p>');
+  '<p class="sotto">Controlla prodotti e quantità, poi inserisci i dati del tuo evento e inviaci la richiesta.</p>');
 // Prodotti e menu aggiunti dalle pagine del sito (chiave "gl-sito"): entrano nel carrello del preventivo
 cambia("const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};",
   "const save=()=>{try{localStorage.setItem('gl-prev',JSON.stringify({qty,mq,nPers,F}))}catch(e){}};\n" +
@@ -97,8 +97,36 @@ const extra = `
 .prev-app .srch,.prev-app nav.side,.prev-app #main,.prev-app #bar,.prev-app .chips{display:none!important}
 .prev-app .pwrap{grid-template-columns:minmax(0,680px)!important;justify-content:center;padding:24px 16px 120px!important}
 .prev-app aside.cart{display:flex!important;position:static;max-height:none}
-.prev-app .prev-head .altri{margin-top:8px}
-.prev-app .prev-head .altri a{color:var(--terra-d);font-weight:500}
+.prev-app .prev-head{background:var(--surface-page,#fff)!important;border-bottom:1px solid var(--linea)}
+.prev-app .prev-head .hin{flex-direction:column;align-items:flex-start;gap:6px;max-width:712px;margin:0 auto;padding:28px 16px 26px!important;min-height:0!important;height:auto!important}
+.prev-app .prev-head{min-height:0!important;height:auto!important;padding:0!important}
+.prev-app .prev-head .tit{flex:none!important;padding:0!important;margin:0!important}
+.prev-app .prev-head .tit>p{margin:0}
+.prev-app .prev-head .tit>p.altri{margin-bottom:16px}
+.prev-app .prev-head .tit>p.sotto{margin-top:6px}
+.prev-app .prev-head .altri{margin-bottom:14px}
+.prev-app .prev-head .sotto{color:var(--muted)!important;font-size:16px}
+.prev-app .prev-head .altri a{color:var(--ink);font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.prev-app .prev-head .occhiello{color:var(--terra);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+.prev-app .prev-head h1{font-size:clamp(44px,8vw,64px);color:var(--ink)!important;line-height:1}
+/* riepilogo leggero: righe pulite, quantità in un riquadro, cestino al posto di "Rimuovi" */
+.prev-app aside.cart{border:1px solid var(--linea);border-radius:4px;box-shadow:none;padding:0}
+.prev-app aside.cart>h2{display:none}
+.prev-app .cart .lines{padding:0 22px}
+.prev-app .ln{grid-template-columns:minmax(0,1fr) auto;padding:20px 0;gap:6px 12px}
+.prev-app .ln .t{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;line-height:1.15}
+.prev-app .ln .s{font-size:15px}
+.prev-app .ln>.num{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;align-self:end;grid-row:2;grid-column:2}
+.prev-app .ln>div:last-child{grid-row:2;grid-column:1/2!important;justify-content:flex-start!important;gap:10px}
+.prev-app .ln .stp{height:44px;border:1px solid var(--linea);border-radius:4px;background:transparent}
+.prev-app .ln .stp button{width:44px;height:42px}
+.prev-app .ln .stp span{min-width:56px;font-size:16px}
+.prev-app .ln .rm{font-size:0;width:36px;height:36px;color:var(--muted);text-decoration:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/22px no-repeat}
+.prev-app .ln .rm:hover{color:var(--terra-d)}
+.prev-app .cart .tot{padding:18px 22px 0}
+.prev-app .cart .iva,.prev-app .cart>p{padding:0 22px}
+.prev-app .cart>.cta{margin:14px 22px 8px;width:auto}
+.prev-app .cart>.azz{margin:0 22px 18px}
 .prev-app .dal-sito{animation:dalSito 2.2s ease}
 @keyframes dalSito{0%,40%{box-shadow:0 0 0 4px var(--terra);border-radius:16px}100%{box-shadow:0 0 0 0 transparent}}
 `;

@@ -50,12 +50,8 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     </ul>
     <script type="application/json" id="ass-dati" set:html={datiAss} />
   </section>
-  <div class="mob-bar" data-nascosta="true">
-    <a href={CONTATTI.inizia} class="btn btn-primary" data-cta>Calcola preventivo</a>
-    <button type="button" class="toggle round" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Apri l'assistente" set:html={svg(ic.chat, 22)} />
-  </div>
-  <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false">
-    <Fragment set:html={svg(ic.chat, 18)} /><span>Hai una domanda?</span>
+  <button type="button" class="toggle fab" aria-controls="pannello-contatti" aria-expanded="false" aria-label="Hai una domanda? Apri l'assistente">
+    <Fragment set:html={svg(ic.chat, 20)} /><span class="fab-t">Hai una domanda?</span>
   </button>
 </div>
 
@@ -107,28 +103,6 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
 
-  // Barra mobile: nascosta finché sullo schermo c'è già un altro pulsante "Calcola preventivo"
-  // (es. quello dell'hero) o finché non si è scesi un po'. Compare scorrendo, sparisce se torna visibile un altro pulsante.
-  const bar = document.querySelector<HTMLElement>('.mob-bar');
-  const prev = bar?.querySelector('a')?.getAttribute('href');
-  if (bar && prev) {
-    const altri = [...document.querySelectorAll<HTMLAnchorElement>(`a[href="${prev}"]`)].filter((a) => !bar.contains(a) && !a.closest('header'));
-    const visibili = new Set<Element>();
-    const aggiorna = () => {
-      const pieno = bar.dataset.pieno === 'true';
-      const nascondi = !pieno && (visibili.size > 0 || window.scrollY < 120);
-      bar.dataset.nascosta = String(nascondi && panel?.hidden !== false);
-    };
-    const io = new IntersectionObserver((voci) => {
-      voci.forEach((v) => (v.isIntersecting ? visibili.add(v.target) : visibili.delete(v.target)));
-      aggiorna();
-    });
-    altri.forEach((a) => io.observe(a));
-    window.addEventListener('scroll', aggiorna, { passive: true });
-    new MutationObserver(aggiorna).observe(bar, { attributes: true, attributeFilter: ['data-pieno'] });
-    toggles.forEach((t) => t.addEventListener('click', aggiorna));
-    aggiorna();
-  }
 </script>
 
 <style>
@@ -159,15 +133,11 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   .ico { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; }
   .fab { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: var(--radius-pill); border: 0; background: var(--brand); color: var(--on-brand); font: 600 15px var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; }
   .fab:hover { background: var(--brand-strong); }
-  .mob-bar { display: none; }
   @media (max-width: 719px) {
-    .contatti-rapidi { left: 0; right: 0; bottom: 0; gap: 0; align-items: stretch; }
-    .panel { width: auto; height: min(560px, calc(100dvh - 110px)); margin: 0 8px 8px; }
-    .fab { display: none; }
-    .mob-bar { transition: transform 0.25s ease, opacity 0.25s ease; }
-    .mob-bar[data-nascosta='true'] { transform: translateY(110%); opacity: 0; pointer-events: none; }
-    .mob-bar { display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(250, 244, 232, 0.96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
-    .mob-bar .btn { flex: 1; }
-    .round { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--brand); background: var(--surface-card); color: var(--brand-strong); display: grid; place-items: center; cursor: pointer; }
+    .panel { width: auto; height: min(560px, calc(100dvh - 110px)); }
+    .contatti-rapidi { left: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); align-items: flex-end; gap: 10px; }
+    .panel { position: fixed; left: 8px; right: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; }
+    .fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 50%; }
+    .fab .fab-t { display: none; }
   }
 </style>
