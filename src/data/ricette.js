@@ -17,6 +17,7 @@ export const RICETTE = [
       { file: 'brookies-1.webp', t: 'Il taglio', alt: 'Quadrotti di brookies impilati: base scura di brownie e copertura dorata di cookie con gocce di cioccolato' },
       { file: 'brookies-2.webp', t: 'Appena tagliati', alt: 'Brookies tagliati a quadrotti su un tagliere di legno, con gocce di cioccolato intorno' },
       { file: 'brookies-3.webp', t: 'Pronti per la festa', alt: 'Brookies visti dall\'alto su un tagliere di legno appoggiato su un tovagliolo di lino' },
+      { file: 'brookies-4.webp', t: 'Pronti da portare via', alt: 'Brookies nella scatola bianca per alimenti, avvolti nella pellicola sopra la carta da forno' },
     ],
     storia: [
       'Il nome dice tutto: brookie è l\'unione di brownie e cookie, due grandi classici della pasticceria americana. Sotto c\'è il brownie, scuro, umido e intenso di cioccolato fondente e cacao; sopra il cookie, dorato e friabile, pieno di gocce di cioccolato.',
