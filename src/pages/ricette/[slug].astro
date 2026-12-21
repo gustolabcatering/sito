@@ -36,6 +36,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
         <div class="acquista card">
           <p class="price">{prezzo(p.p, p.u)}{aPezzo && <small> · circa {aPezzo} a quadrotto</small>}</p>
           {p.nota && <p class="small muted">{p.nota.replace('cad.', 'l\'uno')}</p>}
+          {r.personePerKg && <p class="small muted">1 kg basta per circa {r.personePerKg} persone</p>}
           <div class="acq" data-acq data-t="p" data-i={idCarrello(p.n)}>
             <button type="button" class="btn btn-primary add">+ Aggiungi al preventivo</button>
           </div>
@@ -55,7 +56,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
 
   <section class="wrap section ricetta" id="ricetta">
     <h2 class="section-title">La ricetta</h2>
-    <p class="meta">{r.persone && <span><strong>Dosi</strong> per {r.persone} persone</span>}<span><strong>Cottura</strong> {r.cottura}</span></p>
+    <p class="meta">{r.persone && <span><strong>Dosi</strong> per circa {r.persone} persone</span>}<span><strong>Cottura</strong> {r.cottura}</span></p>
     <div class="cols">
       <div class="card ingr">
         <h3>Ingredienti</h3>
