@@ -40,7 +40,7 @@ export const RICETTE = [
     // `usa`: gruppo di ingredienti della fase (richiamato su mobile). `video`: nome del file in public/video/ricette/ senza
     // estensione (servono .mp4 16:9 senza audio e .webp come copertina); senza `video` la fase mostra solo il testo.
     procedimento: [
-      { video: 'brookies-1', fase: 'L\'impasto cookie', usa: 'Copertura cookie', passi: [
+      { video: 'brookies-1-v2', fase: 'L\'impasto cookie', usa: 'Copertura cookie', passi: [
         'Lavora con una spatola il burro morbido con lo zucchero di canna e quello semolato, finché il composto è liscio.',
         'Aggiungi l\'uovo e la vaniglia e mescola bene.',
         'Unisci farina e lievito fino ad avere un impasto compatto, poi incorpora le gocce di cioccolato. Tienilo da parte.',
