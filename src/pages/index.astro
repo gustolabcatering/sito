@@ -34,7 +34,7 @@ const SLIDE = [
 const promo = [
   { g: MENU[0], t: 'Buffet Classico', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, ciambellone e crostata.', all: 'glutine, latte, uova', img: 'menu-classico.webp', label: ['Buffet', 'Classico'], cta: 'Scegli il formato', href: u('/menu-buffet/buffet-classico/') },
   { g: MENU[1], t: 'Buffet Salato', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, plumcake salato e torta rustica.', all: 'glutine, latte, uova', img: 'menu-salato.webp', label: ['Buffet', 'Salato'], cta: 'Scegli il formato', href: u('/menu-buffet/buffet-salato/') },
-  { g: MENU[2], t: 'Apericena', sub: 'Summer · Winter', per: 'Ordine per almeno 10 persone', desc: 'Bottoncini gourmet, tris di fritti o pasta fredda, finger food e tartellette dolci.', all: 'glutine, latte, uova, sesamo, sedano (Winter), frutta a guscio in alcuni bottoncini', img: 'menu-apericena.webp', label: ['Menu', 'Apericena'], cta: 'Scegli la versione', href: u('/menu-buffet/apericena/') },
+  { g: MENU[2], t: 'Apericena', sub: 'Summer · Winter', per: 'Ordine per almeno 10 persone', desc: 'Bottoncini gourmet, tris di fritti o pasta fredda, finger food e tartellette dolci.', all: 'glutine, latte, uova, sesamo, senape (Summer), sedano (Winter), frutta a guscio in alcuni bottoncini', img: 'menu-apericena.webp', label: ['Menu', 'Apericena'], cta: 'Scegli la versione', href: u('/menu-buffet/apericena/') },
 ].map((p) => {
   const min = Math.min(...p.g.menu.map((m) => m.prezzo));
   const persona = p.g.menu[0].tipo === 'persona';
