@@ -99,8 +99,8 @@ export const CATEGORIE = [
   {
     slug: 'finger-food', nome: 'Finger food', cover: 'mini-suppli', incrociata: true,
     titolo: 'Finger food per buffet e aperitivi',
-    breve: 'Bocconcini, fritti e frittatine da mangiare in un morso, senza piatto né posate.',
-    intro: 'Tutto quello che si prende con le mani e si mangia in un boccone: tramezzini mignon, vol au vent, mini quiche, fritti e frittatine. Gli stessi prodotti li trovi anche nella loro categoria, con lo stesso prezzo.',
+    breve: 'Bocconcini, fritti e frittatine: piccoli assaggi per aperitivi e feste.',
+    intro: 'Piccoli assaggi salati preparati in casa: tramezzini mignon, vol au vent, mini quiche, fritti e frittatine. Gli stessi prodotti li trovi anche nella loro categoria, con lo stesso prezzo.',
     gruppi: FINGER_FOOD,
   },
   {
