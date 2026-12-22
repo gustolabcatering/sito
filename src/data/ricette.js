@@ -50,7 +50,7 @@ export const RICETTE = [
         'In un\'altra ciotola sbatti con la frusta le uova con i due zuccheri e la vaniglia, poi versa il cioccolato fuso.',
         'Setaccia farina e cacao nella ciotola, mescola fino a un impasto omogeneo e aggiungi le gocce di cioccolato.',
       ] },
-      { video: 'brookies-3', fase: 'In teglia', usa: 'In superficie', passi: [
+      { video: 'brookies-3-v2', fase: 'In teglia', usa: 'In superficie', passi: [
         'Fodera la teglia 22×32 con carta forno, versa il brownie e livellalo.',
         'Distribuisci sopra l\'impasto cookie a piccoli pezzi, senza preoccuparti di coprire tutto in modo regolare.',
         'Cospargi la superficie con 85\u00a0g di gocce di cioccolato fondente.',
