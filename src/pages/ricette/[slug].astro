@@ -82,7 +82,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
     <div class="cols" data-ricetta={r.slug}>
       <div class="card ingr" id="ingredienti">
         <div class="ingr-t"><h3>Ingredienti</h3><button type="button" class="azzera" hidden>Azzera</button></div>
-        <p class="small muted">Tocca un ingrediente per spuntarlo.</p>
+        <p class="small muted">Spunta quello che hai già preparato.</p>
         {r.ingredienti.map((gr, g) => (
           <fieldset data-gruppo={gr.gruppo}>
             <legend>{gr.gruppo}</legend>
@@ -93,7 +93,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
       <div class="proc">
         <div class="proc-t">
           <h3>Come li facciamo</h3>
-          <button type="button" class="chip sveglio" aria-pressed="false" hidden><Icona nome="sole" size={17} /><span>Tieni acceso lo schermo</span></button>
+          <button type="button" class="chip sveglio" aria-pressed="false" hidden><Icona nome="sole" size={17} /><span>Sto cucinando: non spegnere lo schermo</span></button>
         </div>
         <ol class="fasi">
           {r.procedimento.map((f, k) => {
@@ -191,7 +191,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
   .cols { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 32px; align-items: start; }
   .ingr { padding: 20px; }
   .ingr h3, .proc h3 { font-size: 28px; color: var(--brand-strong); }
-  .ingr-t, .proc-t { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  .ingr-t, .proc-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
   .proc-t { margin-bottom: 12px; }
   .azzera { border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 4px; cursor: pointer; }
   .ingr fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
@@ -331,7 +331,7 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
       sv.hidden = false;
       let blocco: any = null, acceso = false;
       const chiedi = async () => { try { blocco = await wl.request('screen'); } catch { acceso = false; } segno(); };
-      const segno = () => { sv.setAttribute('aria-pressed', String(acceso)); sv.querySelector('span')!.textContent = acceso ? 'Schermo sempre acceso' : 'Tieni acceso lo schermo'; };
+      const segno = () => { sv.setAttribute('aria-pressed', String(acceso)); sv.querySelector('span')!.textContent = acceso ? 'Lo schermo resta acceso' : 'Sto cucinando: non spegnere lo schermo'; };
       sv.addEventListener('click', () => { acceso = !acceso; if (acceso) chiedi(); else { blocco?.release(); blocco = null; segno(); } });
       document.addEventListener('visibilitychange', () => { if (acceso && document.visibilityState === 'visible') chiedi(); });
     }
