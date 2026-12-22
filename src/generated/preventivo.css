@@ -87,8 +87,11 @@
 .prev-app .sti{font-size:13px;color:var(--terra-d);font-weight:500;padding-left:4px}
 .prev-app .stp span{min-width:52px;text-align:center;font-weight:600;font-size:15px}
 .prev-app .mqi{display:flex;align-items:center;gap:2px;margin:0;font-weight:600;font-size:15px}
-.prev-app .mqi input{width:46px;border:0;background:none;text-align:right;font:600 16px Jost,sans-serif;color:inherit;-moz-appearance:textfield}
-.prev-app .mqi input::-webkit-inner-spin-button{display:none}
+.prev-app .mqi{justify-content:center;gap:4px;min-width:52px;cursor:text}
+.prev-app .mqi input{box-sizing:content-box;min-width:2ch;height:26px;padding:0 5px;border:1px solid var(--linea);border-radius:6px;background:var(--card);text-align:center;font:600 16px Jost,sans-serif;color:inherit}
+.prev-app .mqi i{font-style:normal;white-space:nowrap}
+.prev-app .hint{font-size:13px;color:var(--muted);margin-top:4px}
+.prev-app .err a{color:inherit}
 .prev-app .empty{padding:40px;text-align:center;color:var(--muted)}
 .prev-app .extra{border:1.5px dashed var(--terra);border-radius:14px;padding:20px 22px;margin:12px 0 8px;background:var(--card)}
 .prev-app .extra h2{font-size:28px;color:var(--terra-d);border:0;padding:0;margin:0 0 8px}
@@ -186,9 +189,9 @@
 .prev-app .err{color:#b3261e;font-size:13px;margin-top:4px}
 /* numero di persone: neutro finché non si controlla il modulo, rosso solo se manca */
 .prev-app .stp.pers{border-color:var(--linea);background:var(--card)}
-.prev-app .stp.pers button,.prev-app .stp.pers span{color:var(--ink)}
+.prev-app .stp.pers button,.prev-app .stp.pers input{color:var(--ink)}
 .prev-app .stp.pers.errato{border-color:#b3261e}
-.prev-app .stp.pers.errato span{color:#b3261e}
+.prev-app .stp.pers.errato input{color:#b3261e}
 .prev-app .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
 .prev-app .send{display:grid;gap:10px;margin-top:16px}
 .prev-app .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}

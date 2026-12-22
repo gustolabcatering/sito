@@ -6,8 +6,8 @@ export const INTRO_GRUPPI = {
 };
 
 export const ALLERGENI_MENU = {
-  'ap-su': 'glutine, latte, uova, sesamo',
-  'ap-wi': 'glutine, latte, uova, sedano',
+  'ap-su': 'glutine, latte, uova, sesamo; frutta a guscio nei bottoncini Genovese e Nobile',
+  'ap-wi': 'glutine, latte, uova, sesamo, sedano; frutta a guscio nei bottoncini Genovese e Nobile',
 };
 
 // Menu delle feste. Si mostra e si nasconde da solo in base alla data (mese-giorno, nel browser):

@@ -21,5 +21,5 @@ export const GALLERY = [
   { src: foto('tiramisu'), t: 'Tiramisù', c: 'dolci' },
   { src: foto('cheesecake'), t: 'Cheesecake', c: 'dolci' },
   { home: true, src: foto('mini-suppli'), t: 'Mini supplì', c: 'salato' },
-  { src: foto('nobile'), t: 'Bottoncino gourmet Nobile', c: 'salato' },
+  { src: foto('nobile'), t: 'Bottoncini gourmet Nobile', c: 'salato' },
 ];

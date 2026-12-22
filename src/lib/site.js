@@ -10,7 +10,7 @@ export const CONTATTI = {
   instagramNome: '@gustolab_catering',
   form: 'https://forms.gle/5XBZp2mbBDvximnRA',
   preventivo: u('/preventivo/'), // riepilogo e invio (dentro il sito)
-  inizia: u('/specialita/'), // "Calcola il tuo preventivo" quando il carrello è vuoto: si parte dai prodotti
+  inizia: u('/specialita/#inizia'), // "Calcola il tuo preventivo" quando il carrello è vuoto: si parte dai prodotti
   preventivoOnline: 'https://preventivi.gustolab.it',
   indirizzo: 'Via Capoterra 1, Guidonia',
   maps: 'https://maps.google.com/?cid=4542292457395254358',
@@ -58,19 +58,20 @@ export const GA_ID = 'G-5R994JNE5Q';
 
 const ALL_B = ['glutine', 'latte', 'uova'];
 const GOURMET_VEG = ['Mediterraneo', 'Bosco', 'Nobile', 'Vesuvio'];
-const EXTRA_AL = { Nobile: ['frutta a guscio'] };
+const ALL_G = [...ALL_B, 'sesamo']; // tutti i gourmet hanno il sesamo
+const EXTRA_AL = { Genovese: ['frutta a guscio'], Nobile: ['frutta a guscio'] };
 
 const BOTTONCINI = [
   {
     t: 'Bottoncini classici e gourmet',
     items: [
       {
-        n: 'Bottoncini classici', chiave: 'Bottoncini classici', p: 1, u: 'pz', step: 1, all: ALL_B, foto: 'classico',
+        n: 'Bottoncini classici', p: 1, u: 'pz', step: 1, all: ALL_B, foto: 'classico',
         desc: 'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',
       },
       ...catalogo.gourmet.gusti.map(([g, ing]) => ({
-      n: `Bottoncino ${g}`, chiave: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1,
-      all: [...ALL_B, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
+      n: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1,
+      all: [...ALL_G, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
       desc: ing.endsWith('.') ? ing : ing + '.', veg: GOURMET_VEG.includes(g),
     })),
     ],

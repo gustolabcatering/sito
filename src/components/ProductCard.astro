@@ -41,7 +41,7 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
       {veg && <span class="badge badge-veg">{veg}</span>}
       {(item.all ?? []).map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}
     </div>
-    <div class="acq" data-acq data-t="p" data-i={idCarrello(item.chiave ?? item.n)}>
+    <div class="acq" data-acq data-t="p" data-i={idCarrello(item.n)}>
       <button type="button" class="btn btn-secondary btn-sm add">
         <span aria-hidden="true">+</span> Aggiungi<span class="lungo">al preventivo</span>
       </button>

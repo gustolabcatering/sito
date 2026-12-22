@@ -150,6 +150,11 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   .panel[hidden] { display: none; }
   .ico { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; }
   .fab { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: var(--radius-pill); border: 0; background: var(--brand); color: var(--on-brand); font: 600 15px var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; }
+  /* con il pannello "Il tuo preventivo" a lato (pagine negozio, da 1180px) resta solo l'icona, per non coprire "Continua" */
+  @media (min-width: 1180px) {
+    :global(body:has([data-carrello])) .fab { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+    :global(body:has([data-carrello])) .fab-t { display: none; }
+  }
   .fab:hover { background: var(--brand-strong); }
   @media (max-width: 719px) {
     .panel { width: auto; height: min(560px, calc(100dvh - 110px)); }
