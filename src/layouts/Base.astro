@@ -87,7 +87,7 @@ const schema = {
       // Quelli già visibili all'apertura restano fermi; niente animazioni con "riduci animazioni".
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
         const sel = 'main .section-title, main .card:not(.pannello):not(.box), main .pcard, main .passi li, main .punti > div, main .famiglia > *, main .masonry li';
-        const els = [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => el.getBoundingClientRect().top > innerHeight * 0.95 && !el.closest('.scroller'));
+        const els = [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => el.getBoundingClientRect().top > innerHeight * 0.95 && !el.closest('.scroller') && !el.closest('#ricetta'));
         const io = new IntersectionObserver((voci) => voci.forEach((v) => {
           if (!v.isIntersecting) return;
           const el = v.target as HTMLElement;
