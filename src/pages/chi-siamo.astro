@@ -4,13 +4,20 @@ import Slider from '../components/Slider.astro';
 import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
 import Icona from '../components/Icona.astro';
-import { u, img, CONTATTI } from '../lib/site.js';
-// Foto della nostra cucina (la prima è una foto vera: treccine di frolla bicolore)
+import { u, foto, CONTATTI } from '../lib/site.js';
+// Foto vere di quello che prepariamo (scelte per colore e decorazioni fatte a mano)
 const FOTO = [
-  { src: img('chi-treccine.webp'), t: 'Treccine di frolla bicolore', alt: 'Mani che intrecciano frolla alla vaniglia e al cacao per fare le ciambelline' },
-  { src: img('chi-alberello.webp'), t: 'Frolla tagliata a mano', alt: 'Formina ad alberello sulla frolla stesa e infarinata' },
-  { src: img('chi-glassa.webp'), t: 'Decorati uno a uno', alt: 'Glassa rossa sul cappello di un biscotto di Babbo Natale' },
-  { src: img('chi-babbo.webp'), t: 'I biscotti delle feste', alt: 'Formina di Babbo Natale sulla frolla, accanto a un omino di pan di zenzero' },
+  { src: foto('crostata-classica'), t: 'Crostata classica', alt: 'Crostata di confettura con fiori e fiocchi di frolla spolverati di zucchero a velo' },
+  { src: foto('torta-rustica-farcita'), t: 'Torta rustica farcita', alt: 'Torta rustica decorata con spirali di zucchine e fiori di verdure e pasta' },
+  { src: foto('plumcake-salato-400-g'), t: 'Plumcake salato', alt: 'Plumcake salato appena sfornato, decorato con nastri di verdure colorate' },
+  { src: foto('millefoglie'), t: 'Millefoglie', alt: 'Millefoglie con crema e zucchero a velo, con le candeline di compleanno' },
+  { src: foto('grissini-golosi-cioccolato-e-praline'), t: 'Grissini golosi', alt: 'Grissini ricoperti di cioccolato e codette colorate' },
+];
+// Il racconto: titolo a sinistra, testo a destra
+const racconto = [
+  ['Frolle e lievitati', `Sono il nostro cuore. I <strong>bottoncini a lunga lievitazione</strong>, classici o gourmet, sono i più richiesti. Accanto trovi rustici, pizzette, tramezzini, piatti caldi della tradizione e dolci, dalle crostate ai biscotti delle feste.`, 'Scopri le specialità', u('/specialita/')],
+  ['Attenti a ogni ospite', `Ingredienti di qualità, <strong>locali e di stagione</strong> quando possibile, e grande cura per la cucina vegetariana. Su ogni prodotto trovi gli allergeni principali; per intolleranze e allergie, se serve, adattiamo il menu.`],
+  ['Prezzi trasparenti', `Il listino è online, <strong>IVA inclusa</strong>. Componendo il preventivo vedi subito il totale, prima ancora di scriverci. Poi ti confermiamo noi ogni dettaglio.`, 'Guarda il listino', u('/listino-prezzi/')],
 ];
 const valori = [
   ['foglia', 'Semplicità', 'Piatti semplici, in cui i sapori naturali degli ingredienti sono i protagonisti.'],
@@ -27,12 +34,18 @@ const valori = [
   </section>
 
   <section class="wrap section storia">
-    <Slider slides={FOTO} ratio="4 / 5" label="La nostra cucina in foto" />
+    <Slider slides={FOTO} ratio="4 / 5" label="Le nostre preparazioni in foto" />
     <div class="racconto">
-      <p>GustoLab nasce dalla passione per la cucina di casa, quella delle ricette di famiglia che si tramandano e si preparano come una volta. Siamo un catering a conduzione familiare tra Roma e Guidonia, e tutto quello che portiamo sulle vostre tavole nasce nella nostra cucina, impastato, steso e decorato a mano.</p>
-      <p>Il nostro cuore sono le frolle e i lievitati. I bottoncini a lunga lievitazione, classici o gourmet, sono il prodotto che i clienti ci chiedono di più; accanto a loro rustici, pizzette, tramezzini, piatti caldi della tradizione e dolci, dalle crostate ai biscotti delle feste.</p>
-      <p>Scegliamo ingredienti di qualità, locali e di stagione quando possibile, e diamo grande attenzione alla cucina vegetariana e a chi ha intolleranze o allergie: su ogni prodotto trovi gli allergeni principali, e se serve adattiamo il menu.</p>
-      <p>Crediamo nella trasparenza. Per questo il nostro listino è online, con tutti i prezzi IVA inclusa, e componendo il preventivo vedi subito il totale, prima ancora di scriverci. Poi ti confermiamo noi ogni dettaglio.</p>
+      <p class="apertura">Tutto quello che portiamo sulla tua tavola nasce nella nostra cucina: <em>impastato, steso e decorato a mano.</em></p>
+      <p class="intro">GustoLab nasce dalla passione per la cucina di casa, quella delle ricette di famiglia che si tramandano e si preparano come una volta.</p>
+      <div class="punti-r">
+        {racconto.map(([t, d, link, href]) => (
+          <div class="punto-r">
+            <h2>{t}</h2>
+            <div><p set:html={d} />{link && <a href={href}>{link}</a>}</div>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -52,11 +65,18 @@ const valori = [
 </Base>
 
 <style>
-  .storia { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-  .storia { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; }
+  .storia { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 56px; align-items: start; }
   .storia > :global(.sl) { max-width: 480px; }
-  .racconto p { font-size: 17px; line-height: 1.65; }
-  .storia p + p { margin-top: 14px; }
+  .apertura { font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+  .apertura em { color: var(--brand-strong); }
+  .intro { font-size: 18px; line-height: 1.6; margin: 18px 0 0; }
+  .punti-r { margin-top: 28px; border-bottom: 1px solid var(--line); }
+  .punto-r { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .punto-r h2 { font-size: 26px; color: var(--brand-strong); }
+  .punto-r p { margin: 0; font-size: 16px; line-height: 1.6; }
+  .punto-r strong { font-weight: 600; }
+  .punto-r a { display: inline-block; margin-top: 6px; padding: 4px 0; font-weight: 500; }
+  @media (max-width: 1023px) { .storia { gap: 32px; } .punto-r { grid-template-columns: 1fr; gap: 8px; } }
   .val { position: relative; padding: 18px 70px 18px 18px; }
   .val :global(.ic-val) { position: absolute; top: 18px; right: 18px; color: var(--brand-strong); }
   @media (max-width: 719px) { .val :global(.ic-val) { width: 30px; height: 30px; top: 50%; transform: translateY(-50%); } .val { padding-right: 60px; } }
@@ -64,5 +84,7 @@ const valori = [
   .info { margin-top: 22px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   @media (max-width: 719px) {
     .storia, .info { grid-template-columns: 1fr; gap: 18px; }
+    .storia { gap: 26px; }
+    .apertura { font-size: 29px; }
   }
 </style>
