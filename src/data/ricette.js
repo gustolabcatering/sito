@@ -34,7 +34,7 @@ export const RICETTE = [
     ingredienti: [
       { gruppo: 'Copertura cookie', voci: ['155 g di burro morbido', '140 g di zucchero di canna', '110 g di zucchero semolato', '1 uovo', '1 cucchiaino di estratto di vaniglia', '250 g di farina', '½ cucchiaino di lievito per dolci', '225 g di gocce di cioccolato'] },
       { gruppo: 'Base brownie', voci: ['170 g di cioccolato fondente', '210 g di burro', '3 uova', '130 g di zucchero semolato', '130 g di zucchero di canna', '1 cucchiaino di estratto di vaniglia', '155 g di farina', '70 g di cacao amaro', '150 g di gocce di cioccolato'] },
-      { gruppo: 'In superficie', voci: ['85 g di cioccolato fondente'] },
+      { gruppo: 'In superficie', voci: ['85 g di gocce di cioccolato fondente'] },
     ],
     // Procedimento a fasi (adattato alla teglia 22×32 di GustoLab). Ogni fase: titolo e passaggi.
     // `usa`: gruppo di ingredienti della fase (richiamato su mobile). `video`: nome del file in public/video/ricette/ senza
@@ -45,7 +45,7 @@ export const RICETTE = [
         'Aggiungi l\'uovo e la vaniglia e mescola bene.',
         'Unisci farina e lievito fino ad avere un impasto compatto, poi incorpora le gocce di cioccolato. Tienilo da parte.',
       ] },
-      { video: 'brookies-2', fase: 'La base brownie', usa: 'Base brownie', passi: [
+      { video: 'brookies-2-v2', fase: 'La base brownie', usa: 'Base brownie', passi: [
         'Sciogli il cioccolato fondente a bagnomaria; quando inizia a fondere aggiungi il burro a pezzetti e mescola finché è tutto liscio.',
         'In un\'altra ciotola sbatti con la frusta le uova con i due zuccheri e la vaniglia, poi versa il cioccolato fuso.',
         'Setaccia farina e cacao nella ciotola, mescola fino a un impasto omogeneo e aggiungi le gocce di cioccolato.',
@@ -53,7 +53,7 @@ export const RICETTE = [
       { video: 'brookies-3', fase: 'In teglia', usa: 'In superficie', passi: [
         'Fodera la teglia 22×32 con carta forno, versa il brownie e livellalo.',
         'Distribuisci sopra l\'impasto cookie a piccoli pezzi, senza preoccuparti di coprire tutto in modo regolare.',
-        'Spezzetta gli 85\u00a0g di cioccolato fondente e premili leggermente sulla superficie.',
+        'Cospargi la superficie con 85\u00a0g di gocce di cioccolato fondente.',
       ] },
       { video: 'brookies-4-v2', fase: 'Cottura e taglio', passi: [
         'Cuoci in forno ventilato già caldo a 170\u00a0°C per 40 minuti.',

@@ -106,7 +106,10 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
                     <video muted loop playsinline preload="none" poster={u(`/video/ricette/${f.video}.webp`)} width="1280" height="720" aria-label={`Video della fase ${k + 1}: ${f.fase}`}>
                       <source src={u(`/video/ricette/${f.video}.mp4`)} type="video/mp4" />
                     </video>
-                    <button type="button" class="pausa" aria-label="Avvia il video">
+                    <button type="button" class="tondo intero" aria-label={`Guarda a tutto schermo il video della fase ${k + 1}`} hidden>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+                    </button>
+                    <button type="button" class="tondo pausa" aria-label="Avvia il video">
                       <svg class="i-p" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
                       <svg class="i-g" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                     </button>
@@ -203,10 +206,13 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
 
   .sveglio { gap: 7px; min-height: 44px; }
   .fasi { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
-  .media { position: relative; background: var(--surface-sunken); }
+  .media { position: relative; aspect-ratio: 16 / 9; background: var(--surface-sunken); }
   .media video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   /* in alto: in basso ci sono le scritte dei video */
-  .pausa { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(59, 42, 32, .72); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .tondo { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(59, 42, 32, .72); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .tondo[hidden] { display: none; }
+  .pausa { right: auto; left: 12px; }
+  .media video:fullscreen { aspect-ratio: auto; height: 100%; object-fit: contain; background: #000; }
   .pausa .i-p, .pausa.va .i-g { display: none; }
   .pausa.va .i-p { display: block; }
   .corpo { padding: 22px 26px 26px; }
@@ -315,13 +321,37 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
     box.querySelectorAll<HTMLElement>('.media').forEach((m) => {
       const v = m.querySelector('video')!;
       const b = m.querySelector<HTMLButtonElement>('.pausa')!;
-      let voluto = !manuale;
+      let voluto = !manuale, pieno = false;
       const stato = () => { b.classList.toggle('va', !v.paused); b.setAttribute('aria-label', v.paused ? 'Avvia il video' : 'Metti in pausa il video'); };
       v.addEventListener('play', stato);
       v.addEventListener('pause', stato);
       const vai = () => { v.play().catch(() => {}); };
+
+      // Tutto schermo con i comandi del browser; su iPhone si apre il lettore di iOS
+      const t = m.querySelector<HTMLButtonElement>('.intero')!;
+      const ios = v as any;
+      const standard = !!v.requestFullscreen && document.fullscreenEnabled;
+      t.hidden = !standard && !ios.webkitEnterFullscreen;
+      const esci = () => { if (!pieno) return; pieno = false; v.controls = false; if (voluto) vai(); };
+      t.addEventListener('click', async () => {
+        voluto = true; pieno = true; v.controls = true;
+        try {
+          if (standard) {
+            const chiesto = v.requestFullscreen();
+            vai();
+            await chiesto;
+            (screen.orientation as any)?.lock?.('landscape')?.catch?.(() => {});
+          } else {
+            // su iOS serve che il video sia già caricato
+            await v.play();
+            ios.webkitEnterFullscreen();
+          }
+        } catch { esci(); }
+      });
+      document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement !== v) { if (pieno) voluto = !v.paused; esci(); } });
+      v.addEventListener('webkitendfullscreen', () => setTimeout(esci, 300));
       b.addEventListener('click', () => { voluto = v.paused; if (v.paused) vai(); else v.pause(); });
-      new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (voluto) vai(); } else v.pause(); }, { threshold: 0.35 }).observe(m);
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (voluto) vai(); } else if (!pieno) v.pause(); }, { threshold: 0.35 }).observe(m);
     });
 
     // Schermo sempre acceso mentre si cucina (dove il browser lo permette)
