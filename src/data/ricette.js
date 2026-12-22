@@ -55,7 +55,7 @@ export const RICETTE = [
         'Distribuisci sopra l\'impasto cookie a piccoli pezzi, senza preoccuparti di coprire tutto in modo regolare.',
         'Cospargi la superficie con 85\u00a0g di gocce di cioccolato fondente.',
       ] },
-      { video: 'brookies-4-v2', fase: 'Cottura e taglio', passi: [
+      { video: 'brookies-4-v3', fase: 'Cottura e taglio', passi: [
         'Cuoci in forno ventilato già caldo a 170\u00a0°C per 40 minuti.',
         'Lascia raffreddare del tutto nella teglia prima di tagliare: così i quadrotti restano compatti.',
         'Taglia a quadrotti.',
