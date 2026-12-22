@@ -17,11 +17,10 @@ const p = tutti.find((i) => i.n === r.prodotto);
 if (!p) console.warn(`Ricetta "${r.slug}": prodotto "${r.prodotto}" non trovato nel preventivo`);
 const slides = r.foto.map((f) => ({ src: img(f.file), t: f.t, alt: f.alt }));
 const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
-const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
 ---
-<Base title={`${r.titolo} – ricetta e novità`} description={`${r.titolo} fatti in casa da GustoLab: ${r.sottotitolo} Ingredienti, allergeni, conservazione e prezzo.`} current="specialita">
+<Base title={`${r.titolo} – ricetta e novità`} description={`${r.titolo} fatti in casa da GustoLab: ${r.sottotitolo} Ingredienti, allergeni, conservazione e prezzo.`} current="ricette">
   <section class="wrap page-head">
-    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/specialita/')}>Specialità</a>{categoria && <> › <a href={u(`/specialita/${categoria}/`)}>{p.cat === 'Dolce' ? 'Dolci' : p.cat}</a></>} › {r.titolo}</p>
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/ricette/')}>Ricette</a> › {r.titolo}</p>
   </section>
 
   <section class="wrap section top">

@@ -6,6 +6,8 @@
 // Dati della ricetta presi dal doc di progetto "Grammature e ricette" (bacheca Trello RICETTE).
 // Struttura pensata anche per il ricettario e il libro da stampare: stessi campi per tutte le ricette.
 
+import catalogo from './catalogo.json';
+
 export const RICETTE = [
   {
     slug: 'brookies',
@@ -71,3 +73,9 @@ export const RICETTE = [
 ];
 
 export const ricetta = (slug) => RICETTE.find((r) => r.slug === slug);
+
+/** Categoria mostrata nel ricettario: il campo `categoria` della ricetta, se c'è, altrimenti quella del prodotto nel preventivo. */
+export const categoriaRicetta = (r) => {
+  const c = r.categoria ?? catalogo.cat.find((x) => x.groups.some((g) => g.items.some((i) => i.n === r.prodotto)))?.c;
+  return { Dolce: 'Dolci' }[c] ?? c ?? '';
+};

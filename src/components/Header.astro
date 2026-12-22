@@ -6,6 +6,7 @@ const nov = RICETTE.filter((r) => r.novita);
 const novHref = nov.length === 1 ? u(`/ricette/${nov[0].slug}/`) : u('/#t-novita');
 const { current, sub } = Astro.props;
 const voci = [
+  { id: 'ricette', label: 'Ricette', href: u('/ricette/') },
   { id: 'servizi', label: 'Servizi', href: u('/servizi/') },
   { id: 'chi-siamo', label: 'Chi siamo', href: u('/chi-siamo/') },
   { id: 'gallery', label: 'Gallery', href: u('/gallery/') },
@@ -122,6 +123,12 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
   .nav-mob .sub .sub-listino { grid-column: span 2; text-align: center; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
   .nav-mob .btn { margin-top: 14px; }
   .nav-mob .payoff { text-align: center; font-size: 18px; margin-top: 14px; }
+  .top, .cta-desk { white-space: nowrap; }
+  @media (min-width: 1024px) and (max-width: 1179px) {
+    .bar { gap: 16px; }
+    .nav-desk { gap: 14px; font-size: 14.5px; }
+    .logo img { height: 48px; }
+  }
   @media (max-width: 1023px) {
     .nav-desk, .cta-desk { display: none; }
     .burger { display: inline-flex; margin-left: 0; }

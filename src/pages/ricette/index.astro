@@ -1,0 +1,86 @@
+---
+// Ricettario: elenco di tutte le ricette in src/data/ricette.js (le più recenti in cima all'elenco del file compaiono per prime).
+// Una ricetta nuova compare qui da sola. I filtri per categoria appaiono quando le categorie sono almeno due.
+import Base from '../../layouts/Base.astro';
+import Blocchi from '../../components/Blocchi.astro';
+import Icona from '../../components/Icona.astro';
+import { RICETTE, categoriaRicetta } from '../../data/ricette.js';
+import { u, img } from '../../lib/site.js';
+
+const ricette = RICETTE.map((r) => ({ r, c: categoriaRicetta(r) }));
+const categorie = [...new Set(ricette.map((x) => x.c).filter(Boolean))];
+const una = ricette.length === 1;
+---
+<Base title="Ricette" description="Le ricette di GustoLab Catering spiegate passo per passo: ingredienti, dosi, tempi, cottura e video di ogni fase." current="ricette">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › Ricette</p>
+    <p class="eyebrow" style="margin-top:22px">Dalla nostra cucina alla tua</p>
+    <h1>Le nostre ricette</h1>
+    <p class="lead">Ingredienti, dosi e passaggi, fase per fase, per rifare a casa i nostri piatti.{ricette.length < 3 && ' Ne aggiungeremo altre un po\' alla volta.'}</p>
+    {categorie.length > 1 && (
+      <div class="filtri" role="group" aria-label="Filtra le ricette">
+        <button type="button" class="chip" data-f="" aria-pressed="true">Tutte</button>
+        {categorie.map((c) => <button type="button" class="chip" data-f={c} aria-pressed="false">{c}</button>)}
+      </div>
+    )}
+  </section>
+
+  <section class="wrap section" style="padding-top:28px">
+    <ul class:list={['ricette', { una }]}>
+      {ricette.map(({ r, c }, i) => (
+        <li data-c={c}>
+          <a href={u(`/ricette/${r.slug}/`)} class="card ric">
+            <img src={img(r.foto[0].file)} alt={r.foto[0].alt} loading={i < 3 ? 'eager' : 'lazy'} width="600" height="750" />
+            <span class="b">
+              {c && <span class="eyebrow small">{c}</span>}
+              <h2>{r.titolo}</h2>
+              <span class="muted">{r.sottotitolo}</span>
+              <span class="dati">
+                {r.prontoIn && <span><Icona nome="tempo" size={18} /> {r.prontoIn}</span>}
+                {r.facilita && <span><Icona nome="livello" size={18} /> {r.facilita}</span>}
+                {r.dosi && <span><Icona nome="persone" size={18} /> {r.dosi}</span>}
+              </span>
+              <span class="vai">Vai alla ricetta →</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Blocchi esigenza={false} />
+</Base>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filtri .chip');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.ricette li').forEach((li) => { li.hidden = !!b.dataset.f && li.dataset.c !== b.dataset.f; });
+  }));
+</script>
+
+<style>
+  .filtri { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .ricette { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .ricette li[hidden] { display: none; }
+  .ric { height: 100%; display: flex; flex-direction: column; overflow: hidden; color: var(--ink); text-decoration: none; }
+  .ric img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .b { flex: 1; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  h2 { font-size: 34px; color: var(--brand-strong); }
+  .dati { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 8px; font-size: 14px; }
+  .dati > span { display: inline-flex; align-items: center; gap: 6px; }
+  .vai { margin-top: auto; padding-top: 10px; color: var(--brand-strong); font-weight: 500; }
+  /* Con una sola ricetta la scheda è larga, foto a sinistra */
+  @media (min-width: 720px) {
+    .una { grid-template-columns: 1fr; }
+    .una .ric { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    .una .ric img { height: 100%; aspect-ratio: auto; min-height: 340px; max-height: 460px; }
+    .una .b { padding: 26px; justify-content: center; }
+    .una .vai { margin-top: 0; }
+  }
+  @media (min-width: 720px) and (max-width: 1023px) { .ricette:not(.una) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 719px) {
+    .ricette { grid-template-columns: minmax(0, 1fr); }
+    h2 { font-size: 30px; }
+  }
+</style>
