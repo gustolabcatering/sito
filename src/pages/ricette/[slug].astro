@@ -206,7 +206,8 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
   .fasi { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
   .media { position: relative; background: var(--surface-sunken); }
   .media video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  .pausa { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(59, 42, 32, .72); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  /* in alto: in basso ci sono le scritte dei video */
+  .pausa { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(59, 42, 32, .72); color: #fff; display: grid; place-items: center; cursor: pointer; }
   .pausa .i-p, .pausa.va .i-g { display: none; }
   .pausa.va .i-p { display: block; }
   .corpo { padding: 22px 26px 26px; }
