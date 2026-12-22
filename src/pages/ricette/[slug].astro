@@ -128,7 +128,6 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
             );
           })}
         </ol>
-        {r.procedimento.some((f) => f.video) && <p class="small muted ai">Video illustrativi creati con l'intelligenza artificiale: per dosi e tempi segui il testo.</p>}
       </div>
     </div>
   </section>
@@ -219,7 +218,6 @@ const categoria = { Dolce: 'dolci', Salato: 'salato' }[p?.cat] ?? '';
   .serve { display: none; }
   .fatto { margin-top: 20px; }
   .fatto[aria-pressed="true"] { background: var(--veg-bg); border-color: var(--veg-line); color: var(--veg-ink); }
-  .ai { margin-top: 14px; }
   @media (min-width: 860px) { .ingr { position: sticky; top: calc(var(--header-h) + 76px); max-height: calc(100vh - var(--header-h) - 92px); overflow-y: auto; } }
   .rev { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
   .rev blockquote { font-family: var(--font-display); font-size: 21px; line-height: 1.3; flex: 1; }
