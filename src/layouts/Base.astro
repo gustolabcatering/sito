@@ -63,6 +63,28 @@ const schema = {
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     <script is:inline>
+      // Il preventivo salvato nel browser scade dopo 2 giorni dall'ultima visita ("gl-prev-t"), poi si riparte da zero.
+      // Deve restare prima degli altri script, che leggono "gl-prev".
+      (function () {
+        var GIORNI = 2;
+        function segna() { try { localStorage.setItem('gl-prev-t', Date.now()); } catch (e) {} }
+        function scaduto() {
+          try {
+            var t = +localStorage.getItem('gl-prev-t');
+            if (!t || Date.now() - t < GIORNI * 864e5) return false;
+            var c = !!localStorage.getItem('gl-prev');
+            localStorage.removeItem('gl-prev'); localStorage.removeItem('gl-sito'); sessionStorage.removeItem('gl-tutti');
+            return c;
+          } catch (e) { return false; }
+        }
+        // scheda rimasta aperta (o ripresa con "indietro"): se nel frattempo è scaduto, si ricarica pulita
+        function torna() { var s = scaduto(); segna(); if (s) location.reload(); }
+        scaduto(); segna();
+        document.addEventListener('visibilitychange', function () { if (document.hidden) segna(); else torna(); });
+        addEventListener('pageshow', function (e) { if (e.persisted) torna(); });
+      })();
+    </script>
+    <script is:inline>
       // carrello portato da preventivi.gustolab.it (che ora rimanda al sito): #carrello=<stato in JSON>
       if (location.hash.indexOf('#carrello=') === 0) {
         try {

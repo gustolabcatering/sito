@@ -42,6 +42,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     <div class="azioni">
       <button class="btn btn-primary">Mostrami i prodotti adatti</button>
       <p class="modulo">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a></p>
+      <button type="button" class="capo" data-ev-capo hidden>Ricomincia da capo</button>
     </div>
   </form>
 </dialog>
@@ -54,7 +55,29 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   let e: Evento = leggiEvento();
   let resta = false; // aperta da "Modifica": si rimane sulla pagina
 
+  // "Ricomincia da capo": compare solo se c'è qualcosa di salvato; chiede un secondo tocco di conferma
+  const capo = $<HTMLButtonElement>('[data-ev-capo]');
+  let conferma = 0;
+  const salvato = () => { try { return JSON.parse(localStorage.getItem('gl-prev') || '{}') || {}; } catch { return {}; } };
+  const prodotti = () => { const s = salvato(); return Object.keys(s.qty || {}).length + Object.keys(s.mq || {}).length > 0; };
+  function riposo() { clearTimeout(conferma); conferma = 0; capo.textContent = 'Ricomincia da capo'; }
+  function daCapo() {
+    if (!conferma) {
+      capo.textContent = prodotti() ? 'Tocca di nuovo: togliamo anche i prodotti scelti' : 'Tocca di nuovo per confermare';
+      conferma = window.setTimeout(riposo, 4000);
+      return;
+    }
+    riposo();
+    try { localStorage.removeItem('gl-prev'); sessionStorage.removeItem('gl-tutti'); } catch { /* niente */ }
+    if (document.querySelector('.prev-app')) { location.reload(); return; } // il preventivo tiene lo stato in memoria
+    e = leggiEvento(); altro.value = ''; disegna(); num.focus();
+    dispatchEvent(new Event('gl-evento')); // filtri
+    dispatchEvent(new StorageEvent('storage', { key: 'gl-prev' })); // carrello
+  }
+
   function disegna(scrivi = true) {
+    const s = leggiEvento();
+    capo.hidden = !(s.persone || s.al.length || s.altro.length || s.veg || prodotti());
     if (scrivi) num.value = e.persone ? String(e.persone) : '';
     d.querySelectorAll<HTMLElement>('[data-ev-n]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.evN! === e.persone)));
     d.querySelectorAll<HTMLElement>('[data-ev-al]').forEach((b) => b.setAttribute('aria-pressed', String(e.al.includes(b.dataset.evAl!))));
@@ -74,7 +97,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     altro.value = ''; disegna();
   }
   function apri(modifica: boolean) {
-    resta = modifica; e = leggiEvento(); altro.value = ''; disegna();
+    resta = modifica; e = leggiEvento(); altro.value = ''; riposo(); disegna();
     $('.modulo').hidden = modifica;
     d.showModal(); d.scrollTop = 0;
   }
@@ -97,6 +120,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     else if (k.evVia) e.altro = e.altro.filter((_, i) => i !== +k.evVia!);
     else if ('evVeg' in k) e.veg = !e.veg;
     else if ('evAgg' in k) aggiungiAltro();
+    else if ('evCapo' in k) { daCapo(); return; }
     else return;
     disegna();
   });
@@ -145,7 +169,9 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   .azioni .btn { width: 100%; }
   .modulo { margin: 0; padding: 8px 0 4px; font-size: 14px; color: var(--ink-muted); text-align: center; }
   .modulo a { display: inline-block; padding: 4px 0; font-weight: 500; }
-  .modulo[hidden], .nota-altro[hidden] { display: none; }
+  .capo { min-height: 40px; padding: 4px 8px; border: 0; background: none; color: var(--ink-muted); font: 500 14px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .capo:hover { color: var(--ink); }
+  .capo[hidden], .modulo[hidden], .nota-altro[hidden] { display: none; }
   @media (max-width: 719px) {
     form { padding: 20px 18px 0; } .azioni { margin: 16px -18px 0; padding: 12px 18px 10px; }
     h2 { font-size: 30px; } .pers { gap: 6px; } .pers .stp { gap: 2px; margin-right: 0; } .pers .stp input { width: 3ch; } .pers .chip { min-width: 40px; padding: 7px 8px; }
