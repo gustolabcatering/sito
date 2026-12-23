@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import MenuCard from '../../components/MenuCard.astro';
+import DettaglioMenu from '../../components/DettaglioMenu.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, img, euro, MENU, CONTATTI } from '../../lib/site.js';
 import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA } from '../../data/menu-extra.js';
@@ -25,10 +26,10 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
 
   {gruppi.map((g) => (
     <section class="wrap section" id={g.id}>
-      <h2 class="section-title">{g.gruppo} <a href={u(`/menu-buffet/${g.slug}/`)}>Vedi il menu completo</a></h2>
+      <h2 class="section-title">{g.gruppo}</h2>
       <p class="muted intro">{g.testo}</p>
       <div class:list={['grid', g.menu.length === 2 ? 'grid-2 due' : 'grid-3', 'scroller']} role="region" aria-label={`Formati ${g.gruppo}`}>
-        {g.menu.map((m) => <MenuCard m={m} gruppo={g.gruppo} allergeni={ALLERGENI_MENU[m.id] ?? g.allergeni} compatto href={u(`/menu-buffet/${g.slug}/`)} />)}
+        {g.menu.map((m) => <MenuCard m={m} gruppo={g.gruppo} allergeni={ALLERGENI_MENU[m.id] ?? g.allergeni} compatto />)}
       </div>
       <p class="scroller-hint">Scorri per vederli tutti →</p>
     </section>
@@ -39,15 +40,13 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
       <h2 class="section-title">Menu delle feste</h2>
       <div class="grid grid-3">
         <article class="card feste">
-          <a class="illu-btn" href={u(`/menu-buffet/${MENU_FESTE_PAGINA.slug}/`)} aria-label={`Vedi il ${MENU_FESTE.nome}`}>
-            <img src={img('capodanno.svg')} alt="" width="360" height="240" />
-          </a>
+          <div class="illu-btn"><img src={img('capodanno.svg')} alt="" width="360" height="240" /></div>
           <div class="corpo">
             <span class="badge">Solo nel periodo delle feste</span>
             <h3>{MENU_FESTE.nome}</h3>
             <p class="price">{euro(MENU_FESTE.prezzo)} <span>a persona</span></p>
             <p class="small muted">{MENU_FESTE.testo}</p>
-            <a class="vedi" href={u(`/menu-buffet/${MENU_FESTE_PAGINA.slug}/`)}>Vedi il menu completo</a>
+            {festeId ? <button type="button" class="vedi" data-dentro={festeId} aria-haspopup="dialog" aria-label={`Mostra menu: ${MENU_FESTE.nome}`}>Mostra menu</button> : <a class="vedi" href={u(`/menu-buffet/${MENU_FESTE_PAGINA.slug}/`)}>Mostra menu</a>}
             <p class="small muted">{MENU_FESTE.allergeni ? `Contiene: ${MENU_FESTE.allergeni}` : 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.'} Ordini entro il 28 dicembre.</p>
             {festeId ? (
               <div class="acq" data-acq data-t="m" data-i={festeId}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
@@ -63,6 +62,7 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
   <section class="wrap" style="margin-top:18px">
     <p class="small muted">Per menu personalizzati che tengano conto di intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
   </section>
+  <DettaglioMenu />
   <Blocchi />
 </Base>
 
@@ -82,7 +82,7 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
   .feste h3 { font-size: 30px; }
   .feste .price { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
   .feste .price span { font-size: 14px; font-weight: 400; color: var(--ink-muted); }
-  .vedi { padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .vedi { min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .feste .acq { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; }
   .feste .acq :global(.stp) { min-width: 220px; }
   @media (max-width: 719px) {

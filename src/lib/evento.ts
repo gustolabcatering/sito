@@ -76,3 +76,16 @@ export function capisci(testo: string): { al: string[]; altro: string[]; veg: bo
 export const filtra = (e: Evento) => e.al.length > 0 || e.veg;
 /** Il prodotto va bene? "all" sono i suoi allergeni, compresi quelli ancora da confermare. */
 export const adatto = (e: Evento, all: string[], veg: boolean) => !e.al.some((a) => all.includes(a)) && (!e.veg || veg);
+
+/** Avvisi di un menu rispetto alle scelte del cliente. "all": allergeni separati da |, "?" se non ancora confermati. */
+export function avvisiMenu(e: Evento, all: string, tipo: string): string[] {
+  const parti: string[] = [];
+  if (all === '?') { if (e.al.length || e.altro.length) parti.push('Allergeni da confermare.'); }
+  else {
+    const c = e.al.filter((a) => all.split('|').includes(a)).sort((a, b) => +(a === 'pesce') - +(b === 'pesce'));
+    if (c.length) parti.push(`Contiene ${c.map((a) => (a === 'pesce' && tipo === 'fisso' ? 'pesce in alcuni tramezzini' : a === 'frutta a guscio' ? 'frutta a guscio in alcuni bottoncini' : a)).join(', ')}.`);
+    if (e.altro.length) parti.push(`Da verificare: ${e.altro.join(', ')}.`);
+  }
+  if (e.veg) parti.push('Non è pensato solo per vegetariani.');
+  return parti;
+}
