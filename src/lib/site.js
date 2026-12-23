@@ -148,11 +148,8 @@ export function prezzoMinimo(cat) {
 // ---- Allergeni per il filtro "Partiamo dal tuo evento" ----
 // Allergeni possibili ma non ancora confermati da Simone: il filtro li considera presenti
 // (il prodotto non viene proposto a chi li evita). Le etichette sulle schede restano quelle del listino.
-const DA_CONFERMARE = {
-  Muffin: ['soia'], 'Mini muffin': ['soia'],
-  // soia: manca l'etichetta del cioccolato del ripieno
-  'Tartellette di frolla ripiene': ['soia'],
-};
+// Esempio: { 'Muffin': ['soia'] }. Oggi non c'è niente in sospeso.
+const DA_CONFERMARE = {};
 const ORDINE_ALL = ['glutine', 'latte', 'uova', 'frutta a guscio', 'pesce', 'crostacei', 'sedano', 'soia', 'sesamo', 'senape', 'solfiti'];
 /** Allergeni di un prodotto per il filtro ("pesce in alcuni gusti" vale come pesce). */
 export function allFiltro(item) {
