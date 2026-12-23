@@ -21,7 +21,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   <section class="wrap section" id="inizia" style="padding-top:10px">
     <FiltroEvento />
     <Consigliati />
-    <h2 class="componi" hidden>Preferisci comporlo tu?</h2>
+    <h2 class="componi">Seleziona per categoria</h2>
     <div class="grid grid-3 cats" data-ordine={JSON.stringify(Object.fromEntries(TIPI.map((t) => [t.v, t.cat])))}>
       {CATEGORIE.map((c, n) => (
         <a href={u(`/specialita/${c.slug}/`)} class="card cat" data-slug={c.slug} data-n={n} data-prod={JSON.stringify(prodotti(c).map((i) => [allFiltro(i), !!i.veg]))}>
@@ -67,7 +67,6 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     const pos = (c: HTMLElement) => { const i = prime.indexOf(c.dataset.slug!); return i < 0 ? 50 + +c.dataset.n! : i; };
     const feste = griglia.querySelector('.feste');
     [...griglia.querySelectorAll<HTMLElement>('[data-slug]')].sort((a, b) => pos(a) - pos(b)).forEach((c) => griglia.insertBefore(c, feste));
-    document.querySelector<HTMLElement>('.componi')!.hidden = document.querySelector<HTMLElement>('.consigliati')!.hidden;
   }
   addEventListener('gl-evento', applica); addEventListener('pageshow', applica); applica();
 </script>
@@ -75,7 +74,6 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 <style>
   .testa { padding-top: 0; }
   .componi { margin-top: 36px; color: var(--ink); }
-  .componi[hidden] { display: none; }
   .cats { margin-top: 22px; }
   .zero img, .zero .b > :not(.foot) { opacity: 0.5; }
   .cat { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }

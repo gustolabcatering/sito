@@ -94,7 +94,6 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
       : e.persone > 20 && e.persone < 25 ? 'Siete a metà tra due formati: Small è pensato per 20 persone, Medium per 30. Scegli quello che preferisci.'
       : e.tipo.startsWith('Pranzo') ? 'Già composti e a prezzo speciale. Per un pranzo o una cena, qui sotto trovi anche primi e secondi piatti.' : 'Già composti e a prezzo speciale: scegli quello che ti piace e, se vuoi, aggiungi altri prodotti.';
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
-    const comp = document.querySelector('.componi'); if (comp) comp.textContent = tutti ? 'Componi il tuo preventivo' : 'Preferisci comporlo tu?';
     if (tutti && cats) cats.after(sez); else inizio?.before(sez);
   }
   addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
