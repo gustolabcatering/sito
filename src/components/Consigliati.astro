@@ -35,7 +35,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
           <p class="muted per">{s.m.sott}</p>
           <p class="avv" hidden></p>
           <p class="breve">{s.breve}</p>
-          <button type="button" class="dentro" data-dentro={s.m.id} aria-haspopup="dialog">Vedi cosa c'è dentro</button>
+          <button type="button" class="dentro" data-dentro={s.m.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${s.nome}`}>Mostra menu</button>
           <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
         </div>
       </li>
@@ -51,7 +51,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
         <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
         <p class="muted d-per"></p>
         <p class="avv d-avv" hidden></p>
-        <h3>Cosa c'è dentro</h3>
+        <h3>Il menu comprende</h3>
         <ul class="voci">{s.m.voci.map((v) => v.startsWith('§') ? <li class="sez">{v.slice(1)}</li> : <li>{v}</li>)}</ul>
         <p class="small muted">{s.allergeni ? `Allergeni: ${s.allergeni}.` : 'Allergeni da confermare: chiedili a noi prima di ordinare.'}</p>
       </div>
@@ -116,7 +116,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
     if (tutti && cats) cats.after(sez); else inizio?.before(sez);
   }
-  // "Vedi cosa c'è dentro": prezzo per persone e avviso allergeni sono quelli già scritti sulla card
+  // "Mostra menu": prezzo per persone e avviso allergeni sono quelli già scritti sulla card
   sez.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-dentro]');
     if (b) {
