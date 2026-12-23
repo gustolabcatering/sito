@@ -14,6 +14,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   if (!(chiave in ALL_MENU_ELENCO)) throw new Error(`Menu "${m.id}": aggiungi gli allergeni in ALL_MENU_ELENCO (menu-extra.js)`);
   return {
     m, k, da, a, all: ALL_MENU_ELENCO[chiave], foto: FOTO[chiave],
+    gruppo: g.gruppo.replace('Menu ', '').replace('Buffet ', ''), // etichetta sul mosaico, come in MenuCard.astro
     nome: k === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     // anteprima sulla card: solo i nomi, senza quantità e parentesi
     // i buffet hanno gli stessi prodotti in ogni formato: qui servono le quantità ("1 kg di Pizzette (≈ 50 pz)" → "≈ 50 pizzette")
@@ -37,7 +38,7 @@ const gruppi = MENU.map((g) => {
   <ul class="lista">
     {schede.map((s) => (
       <li class="card" data-k={s.k} data-nome={s.nome} data-corto={s.k === 'cd' ? s.nome : s.m.nome} data-id={s.m.id} data-da={s.da} data-a={s.a} data-prezzo={s.m.prezzo} data-tipo={s.m.tipo} data-dal={s.m.dal} data-al={s.m.al} data-all={s.all ? s.all.join('|') : '?'} hidden>
-        <div class="ph"><img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" /><span class="badge badge-brand cons" hidden>Consigliato per il tuo evento</span></div>
+        <div class="ph"><img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" />{s.k !== 'cd' && <span class="label" aria-hidden="true"><small>{s.gruppo}</small>{s.m.nome}</span>}<span class="badge badge-brand cons" hidden>Consigliato per il tuo evento</span></div>
         <div class="b">
           <h3>{s.nome}</h3>
           <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
@@ -149,6 +150,8 @@ const gruppi = MENU.map((g) => {
   .lista > li { display: flex; flex-direction: column; min-width: 0; }
   .ph { position: relative; }
   .ph img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--surface-tint); }
+  .label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(250, 244, 232, 0.94); border-radius: var(--radius-pill); padding: 6px 20px 8px; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 26px; line-height: 1; color: var(--brand-strong); }
+  .label small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
   .cons { position: absolute; left: 12px; top: 12px; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 14px; }
   .b { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
   h3 { font-size: 28px; }
