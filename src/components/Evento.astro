@@ -39,13 +39,8 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
         {ALLERGENI.map((a) => <button type="button" class="chip" data-ev-al={a} aria-pressed="false">{cap(a)}</button>)}
         <span class="extra"></span>
       </div>
-      <div class="altro">
-        <label class="sr-only" for="ev-altro">Aggiungi un altro allergene o intolleranza</label>
-        <input id="ev-altro" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Altro, es. arachidi" />
-        <button type="button" class="btn btn-secondary btn-sm" data-ev-agg>Aggiungi</button>
-      </div>
-      <p class="aiuto nota-altro" hidden>Quello che aggiungi a mano non filtra i prodotti: lo trovi già scritto nella richiesta e lo verifichiamo noi.</p>
       <button type="button" class="chip chip-veg" data-ev-veg aria-pressed="false">Solo piatti vegetariani</button>
+      <p class="aiuto altre">Per altre allergie <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare.</p>
     </details>
 
     <div class="azioni">
@@ -56,10 +51,10 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
 </dialog>
 
 <script>
-  import { leggiEvento, salvaEvento, capisci, esc, type Evento } from '../lib/evento';
+  import { leggiEvento, salvaEvento, esc, type Evento } from '../lib/evento';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
   const $ = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
-  const num = $<HTMLInputElement>('#ev-n'), altro = $<HTMLInputElement>('#ev-altro');
+  const num = $<HTMLInputElement>('#ev-n');
   let e: Evento = leggiEvento();
   let resta = false; // aperta da "Modifica": si rimane sulla pagina
 
@@ -77,18 +72,9 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     if (e.persone) $('#ev-en').hidden = true;
     if (e.tipo) $('#ev-et').hidden = true;
     $('.azioni .btn').textContent = resta ? 'Aggiorna' : 'Vedi le nostre proposte';
-    $('.nota-altro').hidden = !e.altro.length;
-  }
-  function aggiungiAltro() {
-    if (!altro.value.trim()) return;
-    const c = capisci(altro.value);
-    e.al = [...new Set([...e.al, ...c.al])];
-    e.altro = [...new Set([...e.altro, ...c.altro])];
-    e.veg ||= c.veg;
-    altro.value = ''; disegna();
   }
   function apri(modifica: boolean) {
-    resta = modifica; e = leggiEvento(); altro.value = ''; disegna();
+    resta = modifica; e = leggiEvento(); disegna();
     $('#ev-en').hidden = $('#ev-et').hidden = true;
     $<HTMLDetailsElement>('.allergie').open = e.al.length + e.altro.length > 0 || e.veg;
     $('.modulo').hidden = modifica;
@@ -124,20 +110,18 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     else if (k.evTogli) e.al = e.al.filter((x) => x !== k.evTogli);
     else if (k.evVia) e.altro = e.altro.filter((_, i) => i !== +k.evVia!);
     else if ('evVeg' in k) e.veg = !e.veg;
-    else if ('evAgg' in k) aggiungiAltro();
     else return;
     disegna();
   });
   num.addEventListener('input', () => { e.persone = parseInt(num.value.replace(/\D/g, ''), 10) || 0; disegna(false); });
   num.addEventListener('focus', () => num.select());
-  // Invio: nel campo "Altro" aggiunge, nel numero chiude la tastiera; non manda avanti per sbaglio
+  // Invio nel numero chiude la tastiera; non manda avanti per sbaglio
   d.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Enter') return;
-    if (ev.target === altro) { ev.preventDefault(); aggiungiAltro(); }
     if (ev.target === num) { ev.preventDefault(); num.blur(); }
   });
   $('form').addEventListener('submit', (ev) => {
-    ev.preventDefault(); aggiungiAltro();
+    ev.preventDefault();
     $('#ev-en').hidden = !!e.persone; $('#ev-et').hidden = !!e.tipo;
     if (!e.persone) { num.focus(); return; }
     if (!e.tipo) { $('[data-ev-tipo]').focus(); $('#ev-et').scrollIntoView({ block: 'center' }); return; }
@@ -176,14 +160,12 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   .pers .stp { margin-right: 4px; }
   .pers .stp input { width: 4ch; box-sizing: content-box; height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-card); color: inherit; font: 600 18px var(--font-sans); text-align: center; }
   .aiuto { margin: 4px 0 10px; font-size: 15px; color: var(--ink-muted); }
-  .altro { display: flex; gap: 8px; margin: 12px 0; }
-  .altro input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-pill); font: 16px var(--font-sans); color: var(--ink); background: var(--surface-page); }
-  .altro .btn { min-height: 44px; }
+  .altre { margin: 12px 0 14px; }
   .azioni { position: sticky; bottom: 0; margin: 12px -26px 0; padding: 14px 26px 16px; background: var(--surface-card); border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .azioni .btn { width: 100%; }
   .modulo { margin: 0; padding: 8px 0 4px; font-size: 14px; color: var(--ink-muted); text-align: center; }
   .modulo a { display: inline-block; padding: 4px 0; font-weight: 500; }
-  .modulo[hidden], .nota-altro[hidden] { display: none; }
+  .modulo[hidden] { display: none; }
   @media (max-width: 719px) {
     form { padding: 20px 18px 0; } .azioni { margin: 16px -18px 0; padding: 12px 18px 10px; }
     h2 { font-size: 30px; } .pers { gap: 6px; } .pers .stp { gap: 2px; margin-right: 0; } .pers .stp input { width: 3ch; } .pers .chip { min-width: 40px; padding: 7px 8px; }
