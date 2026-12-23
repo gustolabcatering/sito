@@ -59,7 +59,9 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     d.querySelectorAll<HTMLElement>('[data-ev-n]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.evN! === e.persone)));
     d.querySelectorAll<HTMLElement>('[data-ev-al]').forEach((b) => b.setAttribute('aria-pressed', String(e.al.includes(b.dataset.evAl!))));
     $('[data-ev-veg]').setAttribute('aria-pressed', String(e.veg));
-    $('.extra').innerHTML = e.altro.map((x, i) => `<button type="button" class="chip" aria-pressed="true" data-ev-via="${i}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('');
+    // allergeni riconosciuti ma senza scelta rapida: si vedono qui e si possono togliere
+    const senzaChip = e.al.filter((a) => !d.querySelector(`[data-ev-al="${a}"]`));
+    $('.extra').innerHTML = senzaChip.map((x) => `<button type="button" class="chip" aria-pressed="true" data-ev-togli="${esc(x)}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('') + e.altro.map((x, i) => `<button type="button" class="chip" aria-pressed="true" data-ev-via="${i}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('');
     $('.azioni .btn').textContent = e.al.length || e.veg ? 'Mostrami i prodotti adatti' : 'Vai alle specialità';
     $('.nota-altro').hidden = !e.altro.length;
   }
@@ -91,6 +93,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     if (k.evP) e.persone = Math.min(999, Math.max(0, e.persone + +k.evP));
     else if (k.evN) e.persone = e.persone === +k.evN ? 0 : +k.evN;
     else if (k.evAl) e.al = e.al.includes(k.evAl) ? e.al.filter((x) => x !== k.evAl) : [...e.al, k.evAl];
+    else if (k.evTogli) e.al = e.al.filter((x) => x !== k.evTogli);
     else if (k.evVia) e.altro = e.altro.filter((_, i) => i !== +k.evVia!);
     else if ('evVeg' in k) e.veg = !e.veg;
     else if ('evAgg' in k) aggiungiAltro();

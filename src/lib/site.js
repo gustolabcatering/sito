@@ -162,7 +162,9 @@ export function allFiltro(item) {
     return x;
   }), ...(DA_CONFERMARE[item.n] ?? [])])];
 }
-export const ALLERGENI = ORDINE_ALL;
+// Scelte rapide: senza "frutta a guscio" (tolta da Simone il 23/12/2026). Chi la scrive nel campo "Altro"
+// (anche come noci, nocciole…) filtra comunque i prodotti; le etichette sulle schede restano.
+export const ALLERGENI = ORDINE_ALL.filter((a) => a !== 'frutta a guscio');
 
 export const MENU = catalogo.menu;
 
