@@ -3,7 +3,7 @@
 // Persone non indicate: tutti i menu, con i buffet nel formato Small. Meno di 10 persone: nessun menu. 10-14: Apericena. 15-20 Small, 21-24 Small e Medium (sceglie il cliente), 25-34 Medium, da 35 Large.
 // Apericena Summer e Winter (prima quella di stagione) e Menu di Capodanno, nel suo periodo, sempre da 10 persone in su.
 import { u, img, euro, CONTATTI, MENU, TIPI } from '../lib/site.js';
-import { INTRO_GRUPPI, MENU_FESTE_PAGINA, ALL_MENU_ELENCO } from '../data/menu-extra.js';
+import { INTRO_GRUPPI, MENU_FESTE_PAGINA, ALL_MENU_ELENCO, ALLERGENI_MENU } from '../data/menu-extra.js';
 const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno.svg' };
 const SOGLIE = { s: [15, 24], m: [21, 34], p: [35, 999] }; // finale dell'id del menu: cl-s, cl-m, cl-p…
 const schede = MENU.flatMap((g) => g.menu.map((m) => {
@@ -16,6 +16,9 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     nome: k === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     href: u(`/menu-buffet/${k === 'cd' ? MENU_FESTE_PAGINA.slug : INTRO_GRUPPI[g.gruppo].slug}/`),
     voci: m.voci.filter((v) => !v.startsWith('§')),
+    // anteprima sulla card: solo i nomi, senza quantità e parentesi
+    breve: m.voci.filter((v) => !v.startsWith('§')).map((v) => v.replace(/\s*[(:].*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim()).join(', '),
+    allergeni: ALLERGENI_MENU[m.id] ?? INTRO_GRUPPI[g.gruppo]?.allergeni ?? null,
   };
 }));
 ---
@@ -31,13 +34,30 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
           <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
           <p class="muted per">{s.m.sott}</p>
           <p class="avv" hidden></p>
-          <details><summary>Cosa c'è dentro</summary><ul>{s.voci.map((v) => <li>{v}</li>)}</ul><a href={s.href}>Vai alla pagina del menu</a></details>
+          <p class="breve">{s.breve}</p>
+          <button type="button" class="dentro" data-dentro={s.m.id} aria-haspopup="dialog">Vedi cosa c'è dentro</button>
           <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
         </div>
       </li>
     ))}
   </ul>
   <p class="scroller-hint"></p>
+  {schede.map((s) => (
+    <dialog class="dett" id={`dett-${s.m.id}`} aria-labelledby={`dett-t-${s.m.id}`}>
+      <button type="button" class="x" data-dett-x aria-label="Chiudi">×</button>
+      <img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" />
+      <div class="corpo">
+        <h2 id={`dett-t-${s.m.id}`}>{s.nome}</h2>
+        <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
+        <p class="muted d-per"></p>
+        <p class="avv d-avv" hidden></p>
+        <h3>Cosa c'è dentro</h3>
+        <ul class="voci">{s.m.voci.map((v) => v.startsWith('§') ? <li class="sez">{v.slice(1)}</li> : <li>{v}</li>)}</ul>
+        <p class="small muted">{s.allergeni ? `Allergeni: ${s.allergeni}.` : 'Allergeni da confermare: chiedili a noi prima di ordinare.'}</p>
+      </div>
+      <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary add">Aggiungi al preventivo</button></div>
+    </dialog>
+  ))}
   <p class="oltre" hidden>Siete più di 44? Puoi aggiungere un altro pacchetto o completare con i prodotti qui sotto. Se preferisci, <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> e lo componiamo insieme.</p>
 </section>
 
@@ -96,6 +116,17 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
     if (tutti && cats) cats.after(sez); else inizio?.before(sez);
   }
+  // "Vedi cosa c'è dentro": prezzo per persone e avviso allergeni sono quelli già scritti sulla card
+  sez.addEventListener('click', (ev) => {
+    const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-dentro]');
+    if (b) {
+      const d = document.getElementById('dett-' + b.dataset.dentro) as HTMLDialogElement, li = b.closest('li')!;
+      d.querySelector('.d-per')!.textContent = li.querySelector('.per')!.textContent;
+      const da = li.querySelector<HTMLElement>('.avv')!, a = d.querySelector<HTMLElement>('.d-avv')!;
+      a.hidden = da.hidden; a.replaceChildren(...[...da.cloneNode(true).childNodes]);
+      d.showModal(); d.scrollTop = 0;
+    } else if (t.matches('dialog.dett') || t.closest('[data-dett-x]')) t.closest('dialog')!.close();
+  });
   addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
 </script>
 
@@ -116,9 +147,20 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   .prezzo { font-size: 24px; font-weight: 600; color: var(--brand-strong); line-height: 1.2; }
   .prezzo small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
   .avv { padding: 8px 12px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
-  summary { min-height: 44px; display: flex; align-items: center; color: var(--brand-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  details ul { margin: 0 0 8px; padding-left: 18px; font-size: 15px; }
+  .breve { font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .breve::first-letter { text-transform: uppercase; }
+  .dentro { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .dett { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 0; background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-float); }
+  .dett::backdrop { background: rgba(59, 42, 32, 0.45); }
+  .dett img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; }
+  .dett .x { position: sticky; top: 10px; z-index: 1; float: right; margin: 10px 10px -54px 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-card); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-float); }
+  .corpo { padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .corpo h3 { margin-top: 12px; font: 600 18px var(--font-sans); }
+  .voci { list-style: none; margin: 0 0 10px; padding: 0; }
+  .voci li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .voci .sez { padding-top: 14px; font-weight: 600; color: var(--brand-strong); }
+  .dett .acq { position: sticky; bottom: 0; margin: 0; padding: 12px 22px 14px; background: var(--surface-card); border-top: 1px solid var(--line); }
+  .dett .acq .btn { min-height: 48px; }
   .acq { margin-top: auto; padding-top: 4px; }
   .acq .btn { width: 100%; min-height: 44px; }
   .oltre { margin-top: 14px; }
