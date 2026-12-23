@@ -1,0 +1,191 @@
+---
+// Ricerca nelle Specialità con suggerimenti. Mentre si scrive si apre solo la lista; la pagina si filtra
+// con Invio o "Vedi tutti i risultati". Prodotti, prezzi e foto si leggono dalle schede già in pagina.
+---
+<form class="cerca" role="search">
+  <svg class="lente" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+  <input type="search" placeholder="Cerca un prodotto" aria-label="Cerca un prodotto" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"
+    role="combobox" aria-expanded="false" aria-controls="cerca-lista" aria-autocomplete="list" />
+  <button type="button" class="svuota" aria-label="Cancella la ricerca" hidden>×</button>
+  <div class="sugg" hidden>
+    <div id="cerca-lista" role="listbox" aria-label="Suggerimenti"></div>
+    <p class="nota" hidden></p>
+  </div>
+  <p class="stato" role="status"></p>
+</form>
+
+<script>
+  import { leggiEvento, adatto, filtra } from '../lib/evento';
+  import { cerca, cercato, trova, piatto, mostra } from '../lib/scelte';
+  const form = document.querySelector<HTMLFormElement>('.cerca')!;
+  const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const campo = $<HTMLInputElement>('input'), svuota = $('.svuota'), tendina = $('.sugg'), lista = $('#cerca-lista'), nota = $('.nota'), stato = $('.stato');
+  const MAX = 6;
+  let attiva = -1;
+  let azioni: (() => void)[] = [];
+
+  // ---- catalogo, letto una volta dalla pagina ----
+  type Voce = { nome: string; testo: string; el: HTMLElement; gruppo?: string };
+  const prodotti: Voce[] = [...document.querySelectorAll<HTMLElement>('.reparto .pcard')].map((el) => {
+    const nome = el.querySelector('.body > h3')!.textContent!, g = el.closest<HTMLElement>('.gruppo')!, r = el.closest<HTMLElement>('.reparto')!;
+    return { nome, el, gruppo: r.getAttribute('aria-label')!, testo: `${nome} ${g.dataset.sotto ?? r.getAttribute('aria-label')}` };
+  });
+  // sezioni: categorie e sottocategorie; per i menu basta il gruppo in pagina
+  const sezioni = [...document.querySelectorAll<HTMLElement>('.reparto')].flatMap((r) => {
+    const cat = r.getAttribute('aria-label')!, slug = r.dataset.slug!;
+    return [{ nome: cat, sotto: 'Categoria', el: r, vai: () => vaiA(slug) },
+      ...[...r.querySelectorAll<HTMLElement>('.gruppo[data-sotto]')].map((g) => ({ nome: g.dataset.sotto!, sotto: cat, el: g, vai: () => vaiA(slug, g) }))];
+  });
+  const oggi = new Date(), md = String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate()).padStart(2, '0');
+  // letti al momento: l'ordine cambia con la stagione
+  const menu = () => [...document.querySelectorAll<HTMLElement>('.consigliati li.card')]
+    .filter((c) => !c.dataset.dal || (md >= c.dataset.dal && md <= c.dataset.al!))
+    .map((c) => ({ nome: c.dataset.nome!, el: c }));
+
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  function vaiA(slug: string, g?: HTMLElement) {
+    mostra(slug);
+    // due fotogrammi: prima la pagina si ridisegna, poi si misura
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const barra = document.querySelector<HTMLElement>('.catnav')!, meta = g && !g.hidden ? g : document.querySelector<HTMLElement>('.negozio')!;
+      scrollTo({ top: scrollY + meta.getBoundingClientRect().top - barra.offsetHeight - parseFloat(getComputedStyle(barra).top) - 16, behavior: calmo.matches ? 'auto' : 'smooth' });
+    }));
+  }
+
+  // ---- lista ----
+  // prima chi contiene proprio il testo scritto (nel nome, poi nel gruppo), poi chi gli somiglia ("fritti" → fritte)
+  function ordine(nome: string, testo: string, q: string) {
+    const n = piatto(nome), c = piatto(q);
+    return n.startsWith(c) ? 0 : n.includes(' ' + c) ? 1 : (' ' + piatto(testo)).includes(' ' + c) ? 2 : 3;
+  }
+  const ordina = <T extends { nome: string; testo?: string }>(v: T[], q: string) => v.map((x, i) => ({ x, i, o: ordine(x.nome, x.testo ?? '', q) })).sort((a, b) => a.o - b.o || a.i - b.i).map((r) => r.x);
+  function voce(scelta: () => void, classe: string, ...figli: (Node | string)[]) {
+    const li = document.createElement('div');
+    li.className = 'op ' + classe; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.id = 'cerca-' + azioni.length;
+    li.dataset.n = String(azioni.length); azioni.push(scelta);
+    li.append(...figli); return li;
+  }
+  const span = (c: string, t: string) => { const s = document.createElement('span'); s.className = c; s.textContent = t; return s; };
+  function gruppo(titolo: string, voci: Node[]) {
+    const g = document.createElement('div'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', titolo);
+    const t = span('tit', titolo); t.setAttribute('aria-hidden', 'true');
+    g.append(t, ...voci); return g;
+  }
+
+  function chiudi() {
+    tendina.hidden = true; attiva = -1; stato.textContent = '';
+    campo.setAttribute('aria-expanded', 'false'); campo.removeAttribute('aria-activedescendant');
+  }
+  function apri() {
+    const q = campo.value.trim();
+    if (piatto(q).length < 2) { chiudi(); return; }
+    const e = leggiEvento(), attivo = filtra(e);
+    const va = (el: HTMLElement) => !attivo || adatto(e, el.dataset.all!.split('|'), el.dataset.veg === 'si');
+    const trovati = prodotti.filter((p) => trova(p.testo, q));
+    const buoni = ordina(trovati.filter((p) => va(p.el)), q);
+    const esclusi = trovati.length - buoni.length;
+    const altri = [
+      ...ordina(sezioni.filter((s) => trova(s.nome, q) && [...s.el.querySelectorAll<HTMLElement>('.pcard')].some(va)), q).slice(0, 2).map((s) => () => voce(s.vai, 'sez', span('n', s.nome), span('p', s.sotto))),
+      ...ordina(menu().filter((m) => trova(m.nome, q)), q).map((m) => () => voce(() => m.el.querySelector<HTMLElement>('[data-dentro]')!.click(), 'sez', span('n', m.nome), span('p', m.el.querySelector('.prezzo')!.textContent!.trim()))),
+    ].slice(0, buoni.length ? 2 : MAX);
+
+    azioni = []; attiva = -1; campo.removeAttribute('aria-activedescendant');
+    const parti: Node[] = [];
+    // categorie e menu davanti solo se iniziano come il testo scritto ("fritti"); se no dopo i prodotti ("la" → Buffet Large)
+    const inizia = (n: string) => ordine(n, '', q) === 0;
+    const davanti = !buoni.length || sezioni.some((s) => inizia(s.nome) && trova(s.nome, q)) || menu().some((m) => inizia(m.nome));
+    const mettiAltri = () => { if (altri.length) parti.push(gruppo('Categorie e menu', altri.map((f) => f()))); };
+    if (davanti) mettiAltri();
+    const mostrati = buoni.slice(0, MAX - altri.length);
+    if (mostrati.length) parti.push(gruppo('Prodotti', mostrati.map((p) => {
+      const img = p.el.querySelector('img'), f = document.createElement('span'); f.className = 'f';
+      if (img) { const i = new Image(); i.src = img.currentSrc || img.src; i.alt = ''; f.append(i); } else f.textContent = p.nome[0];
+      const t = document.createElement('span'); t.className = 't'; t.append(span('n', p.nome), span('p', p.el.querySelector('.price')!.textContent!.trim()));
+      return voce(() => p.el.querySelector<HTMLElement>('[data-det]')!.click(), 'prod', f, t);
+    })));
+    if (!davanti) mettiAltri();
+    if (buoni.length) parti.push(voce(() => tutti(), 'tutti', buoni.length === 1 ? 'Vedi il risultato nella pagina' : `Vedi tutti i ${buoni.length} risultati`));
+    lista.replaceChildren(...parti);
+    nota.hidden = !(esclusi || !azioni.length);
+    nota.textContent = esclusi ? (esclusi === 1 ? '1 prodotto non è adatto ai filtri che hai scelto.' : `${esclusi} prodotti non sono adatti ai filtri che hai scelto.`) : azioni.length ? '' : `Nessun prodotto per "${q}".`;
+    stato.textContent = [buoni.length ? `${buoni.length} ${buoni.length === 1 ? 'prodotto' : 'prodotti'}` : '', altri.length ? `${altri.length} tra categorie e menu` : '', nota.textContent].filter(Boolean).join('. ');
+    tendina.hidden = false; tendina.scrollTop = 0; campo.setAttribute('aria-expanded', 'true');
+    misura();
+  }
+  // la lista sta nello spazio libero sopra la tastiera; se è poco, il campo sale sotto la barra
+  function misura() {
+    if (tendina.hidden) return;
+    const vv = window.visualViewport, fondo = vv ? vv.offsetTop + vv.height : innerHeight;
+    tendina.style.maxHeight = Math.max(190, Math.min(460, fondo - campo.getBoundingClientRect().bottom - 16)) + 'px';
+  }
+  function faiPosto() {
+    const barra = document.querySelector<HTMLElement>('.catnav')!, sopra = barra.offsetHeight + parseFloat(getComputedStyle(barra).top) + 10;
+    const d = campo.getBoundingClientRect().top - sopra;
+    if (innerWidth < 720 && d > 0) scrollBy({ top: d, behavior: 'auto' });
+    misura();
+  }
+  function tutti() { chiudi(); campo.blur(); cerca(campo.value); }
+  function scegli(n: number) {
+    const f = azioni[n]; if (!f) return;
+    if (!lista.querySelector(`[data-n="${n}"]`)!.classList.contains('tutti')) pulisci();
+    chiudi(); campo.blur(); f();
+  }
+  // scelto un suggerimento la ricerca è finita: il campo torna vuoto
+  function pulisci() { campo.value = ''; svuota.hidden = true; if (cercato()) cerca(''); }
+  function evidenzia(n: number) {
+    const op = [...lista.querySelectorAll<HTMLElement>('[role="option"]')]; if (!op.length) return;
+    attiva = n < -1 ? op.length - 1 : n >= op.length ? -1 : n;
+    op.forEach((o, i) => o.setAttribute('aria-selected', String(i === attiva)));
+    if (attiva < 0) campo.removeAttribute('aria-activedescendant');
+    else { campo.setAttribute('aria-activedescendant', op[attiva].id); op[attiva].scrollIntoView({ block: 'nearest' }); }
+  }
+
+  campo.addEventListener('input', () => {
+    svuota.hidden = !campo.value;
+    if (!campo.value.trim() && cercato()) cerca('');
+    const prima = tendina.hidden; apri(); if (prima && !tendina.hidden) faiPosto();
+  });
+  campo.addEventListener('focus', () => { if (campo.value.trim() && campo.value.trim() !== cercato()) apri(); });
+  campo.addEventListener('keydown', (ev) => {
+    if (ev.isComposing) return;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); if (tendina.hidden) apri(); evidenzia(attiva + (ev.key === 'ArrowDown' ? 1 : -1)); }
+    else if (ev.key === 'Enter' && attiva >= 0 && !tendina.hidden) { ev.preventDefault(); scegli(attiva); }
+    else if (ev.key === 'Escape' && !tendina.hidden) { ev.preventDefault(); chiudi(); }
+    else if (ev.key === 'Tab') chiudi();
+  });
+  form.addEventListener('submit', (ev) => { ev.preventDefault(); tutti(); });
+  tendina.addEventListener('mousedown', (ev) => ev.preventDefault()); // il campo non perde il fuoco prima del tocco
+  lista.addEventListener('click', (ev) => { const o = (ev.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (o) scegli(+o.dataset.n!); });
+  document.addEventListener('pointerdown', (ev) => { if (!form.contains(ev.target as Node)) chiudi(); });
+  svuota.addEventListener('click', () => { pulisci(); chiudi(); campo.focus(); });
+  window.visualViewport?.addEventListener('resize', misura);
+  // una categoria o un filtro hanno chiuso la ricerca: il campo si allinea
+  const allinea = () => { if (document.activeElement !== campo) { campo.value = cercato(); svuota.hidden = !campo.value; } };
+  addEventListener('gl-categoria', allinea); addEventListener('gl-cerca', allinea);
+</script>
+
+<style>
+  .cerca { position: relative; z-index: 15; display: flex; align-items: center; max-width: 440px; margin-top: 18px; }
+  .lente { position: absolute; left: 16px; color: var(--brand-strong); pointer-events: none; }
+  input { flex: 1; min-width: 0; height: 48px; padding: 0 48px 0 46px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface-card); color: var(--ink); font: 400 16px var(--font-sans); appearance: none; }
+  input::placeholder { color: var(--ink-muted); opacity: 1; }
+  input::-webkit-search-cancel-button { display: none; }
+  .svuota { position: absolute; right: 2px; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; }
+  .cerca [hidden] { display: none; }
+  .sugg { position: absolute; top: calc(100% + 6px); left: 0; right: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-card); box-shadow: var(--shadow-float); }
+  .sugg :global(.tit) { display: block; padding: 8px 16px 4px; font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+  .sugg :global(.op) { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 16px; cursor: pointer; line-height: 1.25; }
+  .sugg :global(.op[aria-selected='true']) { background: var(--surface-tint); }
+  @media (hover: hover) { .sugg :global(.op:hover) { background: var(--surface-tint); } }
+  .sugg :global(.sez) { justify-content: space-between; }
+  .sugg :global(.f) { flex: none; width: 48px; height: 48px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-tint); color: var(--brand-strong); font: 600 22px var(--font-display); }
+  .sugg :global(.f img) { width: 100%; height: 100%; object-fit: cover; }
+  .sugg :global(.t) { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sugg :global(.n) { font-size: 16px; font-weight: 500; }
+  .sugg :global(.p) { font-size: 14px; color: var(--ink-muted); }
+  .sugg :global(.sez .p) { flex: none; }
+  .sugg :global(.tutti) { position: sticky; bottom: -6px; background: var(--surface-card); justify-content: center; margin-top: 6px; border-top: 1px solid var(--line); min-height: 48px; font-weight: 500; color: var(--brand-strong); }
+  .nota { margin: 0; padding: 10px 16px; font-size: 14px; color: var(--ink-muted); }
+  .stato { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 719px) { .cerca { max-width: none; } }
+</style>

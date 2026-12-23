@@ -20,11 +20,11 @@ export function mostra(cat: string, foglie: string[] = []) {
 
 // ---- ricerca per nome: vale su tutto il catalogo, qualunque categoria sia scelta ----
 export const cercato = () => pagina()?.dataset.cerca ?? '';
-const piatto = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-/** Tutte le parole cercate devono esserci. "lasagne" trova anche "lasagna": si toglie la vocale finale. */
+export const piatto = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Tutte le parole cercate devono esserci, all'inizio di una parola ("la" trova lasagna, non salato). "lasagne" trova anche "lasagna": si toglie la vocale finale. */
 export function trova(testo: string, q = cercato()) {
-  const t = piatto(testo);
-  return piatto(q).split(' ').every((p) => t.includes(p.length > 4 ? p.replace(/[aeio]$/, '') : p));
+  const t = ' ' + piatto(testo);
+  return piatto(q).split(' ').every((p) => t.includes(' ' + (p.length > 4 ? p.replace(/[aeio]$/, '') : p)));
 }
 export function cerca(q: string) {
   const p = pagina(); if (!p) return;

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
 import CarrelloPannello from '../../components/CarrelloPannello.astro';
+import Cerca from '../../components/Cerca.astro';
 import Consigliati from '../../components/Consigliati.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import DettaglioProdotto from '../../components/DettaglioProdotto.astro';
@@ -19,11 +20,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     <p class="eyebrow grande">Specialità homemade</p>
     <h1>Le nostre specialità</h1>
     <p class="lead">Tutto preparato in casa, con gli allergeni indicati prodotto per prodotto.<span class="grande"> I prezzi sono quelli del listino: nel preventivo online vedi subito il totale. Per molti prodotti al kg trovi anche la resa: quanti pezzi, fette o porzioni vengono.</span></p>
-    <form class="cerca" role="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input type="search" placeholder="Cerca un prodotto" aria-label="Cerca un prodotto" autocomplete="off" enterkeyhint="search" />
-      <button type="button" class="svuota" aria-label="Cancella la ricerca" hidden>×</button>
-    </form>
+    <Cerca />
   </section>
 
   <section class="wrap section" id="inizia" style="padding-top:10px">
@@ -66,7 +63,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 
 <script>
   import { leggiEvento, adatto, filtra } from '../../lib/evento';
-  import { vista, scelte, siVede, cerca, cercato, trova } from '../../lib/scelte';
+  import { vista, scelte, siVede, cercato, trova } from '../../lib/scelte';
   const neg = document.querySelector<HTMLElement>('.negozio')!, box = document.querySelector<HTMLElement>('.tutti-prodotti')!;
   const ORDINE = JSON.parse(neg.dataset.ordine!) as Record<string, string[]>;
   const reparti = [...box.querySelectorAll<HTMLElement>('.reparto')], feste = box.querySelector<HTMLElement>('.feste')!;
@@ -101,14 +98,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     $('.dolci-veg').hidden = !!q || !e.veg || cat !== 'tutti' || !!box.querySelector('[data-slug="dolci"] .pcard[data-veg="si"]');
     $('.nessuno').hidden = soloMenu ? !senzaMenu : vis > 0 || (!!q && !document.querySelector<HTMLElement>('.consigliati')!.hidden);
     $('.ness-t').textContent = soloMenu ? 'I menu in promozione partono da 10 persone' : q ? `Nessun prodotto per "${q}"${attivo ? ' con i filtri scelti' : ''}` : "Qui non c'è un prodotto già adatto";
-    if (campo.value.trim() !== q) campo.value = q; // svuotata da una categoria o dai filtri
-    svuota.hidden = !campo.value;
   }
-  const form = document.querySelector<HTMLFormElement>('.cerca')!, campo = form.querySelector('input')!, svuota = form.querySelector<HTMLElement>('.svuota')!;
-  let attesa = 0;
-  campo.addEventListener('input', () => { svuota.hidden = !campo.value; clearTimeout(attesa); attesa = window.setTimeout(() => cerca(campo.value), 150); });
-  form.addEventListener('submit', (ev) => { ev.preventDefault(); clearTimeout(attesa); cerca(campo.value); campo.blur(); }); // chiude la tastiera
-  svuota.addEventListener('click', () => { clearTimeout(attesa); campo.value = ''; cerca(''); campo.focus(); });
   addEventListener('gl-cerca', applica);
   addEventListener('gl-categoria', applica); // la categoria scelta la scrive Catnav in data-vista
   addEventListener('gl-evento', applica); addEventListener('pageshow', applica); applica();
@@ -116,14 +106,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 
 <style>
   .testa { padding-top: 0; }
-  .cerca { position: relative; display: flex; align-items: center; max-width: 440px; margin-top: 18px; }
-  .cerca svg { position: absolute; left: 16px; color: var(--brand-strong); pointer-events: none; }
-  .cerca input { flex: 1; min-width: 0; height: 48px; padding: 0 48px 0 46px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface-card); color: var(--ink); font: 400 16px var(--font-sans); appearance: none; }
-  .cerca input::placeholder { color: var(--ink-muted); opacity: 1; }
-  .cerca input::-webkit-search-cancel-button { display: none; }
-  .svuota { position: absolute; right: 2px; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; }
-  .svuota[hidden] { display: none; }
-  @media (max-width: 719px) { .testa .grande { display: none; } .cerca { max-width: none; } }
+  @media (max-width: 719px) { .testa .grande { display: none; } }
   .negozio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
   .negozio > :global(.pannello) { margin-top: 28px; }
   @media (max-width: 1179px) { .negozio { grid-template-columns: minmax(0, 1fr); } .negozio > :global(.pannello) { display: none; } }
