@@ -108,7 +108,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     (window as any).glTrack?.('preventivo_guidato', { origine: 'assistente' });
     const altro = ev.altro.length ? ` ${esc(ev.altro.join(', '))}: lo verifichiamo noi, lo trovi già scritto nella richiesta.` : '';
     const all = ev.al.length ? ' In caso di allergia o celiachia scrivici prima di ordinare: verifichiamo insieme ogni prodotto.' : '';
-    setTimeout(() => scrivi(`<p>Tutto pronto${ev.persone ? ` per ${ev.persone} ${ev.persone === 1 ? 'persona' : 'persone'}` : ''}.${ev.al.length || ev.veg ? ' Ti mostro i prodotti adatti.' : ''}${altro}${all} Scegli i prodotti: gli altri dati te li chiediamo alla fine.</p>${azioni([['Vai alle specialità', D.spec]])}`, 'bot'), 250);
+    setTimeout(() => scrivi(`<p>Tutto pronto${ev.persone ? ` per ${ev.persone} ${ev.persone === 1 ? 'persona' : 'persone'}` : ''}.${ev.al.length || ev.veg ? ' Ti mostro i prodotti adatti.' : ''}${altro}${all} Scegli con calma quello che ti piace: data e consegna le vediamo alla fine.</p>${azioni([['Vai alle specialità', D.spec]])}`, 'bot'), 250);
   }
   msgs?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;

@@ -9,7 +9,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   <form novalidate>
     <button type="button" class="x" data-ev-chiudi aria-label="Chiudi">×</button>
     <h2 id="ev-t">Partiamo dal tuo evento</h2>
-    <p class="sotto">Bastano due indicazioni e ti mostriamo i prodotti adatti. Gli altri dati te li chiediamo alla fine.</p>
+    <p class="sotto">Dicci quanti siete e se qualcuno ha allergie o intolleranze: pensiamo noi a mostrarti i piatti giusti per tutti. Per il resto c'è tempo.</p>
 
     <fieldset>
       <legend>Per quante persone?</legend>
@@ -25,7 +25,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
 
     <fieldset>
       <legend>Allergeni o intolleranze?</legend>
-      <p class="aiuto">Tocca quello che vuoi evitare, oppure lascia vuoto.</p>
+      <p class="aiuto">Tocca quello che preferisci evitare. Se non c'è nulla, vai pure avanti.</p>
       <div class="scelte">
         {ALLERGENI.map((a) => <button type="button" class="chip" data-ev-al={a} aria-pressed="false">{cap(a)}</button>)}
         <span class="extra"></span>
