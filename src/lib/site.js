@@ -152,7 +152,6 @@ const DA_CONFERMARE = {
   Muffin: ['soia'], 'Mini muffin': ['soia'],
   // gusci Metro: possibili tracce di arachidi, nocciole, mandorle e lupini (etichetta, 23/12/2026); soia: manca l'etichetta del cioccolato del ripieno
   'Tartellette di frolla ripiene': ['frutta a guscio', 'soia'],
-  'Piselli e pancetta': ['sedano'],
 };
 const ORDINE_ALL = ['glutine', 'latte', 'uova', 'frutta a guscio', 'pesce', 'crostacei', 'sedano', 'soia', 'sesamo', 'senape', 'solfiti'];
 /** Allergeni di un prodotto per il filtro ("pesce in alcuni gusti" vale come pesce). */
