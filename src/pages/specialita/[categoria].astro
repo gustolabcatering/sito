@@ -103,7 +103,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   .catnav .wrap::-webkit-scrollbar { display: none; }
   h1 { font-size: 60px; }
   .lead { margin-top: 14px; }
-  .filtri { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .filtri { scroll-margin-top: calc(var(--header-h) + 90px); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
   .negozio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
   .negozio > :global(.pannello) { margin-top: 40px; }
   @media (min-width: 1180px) { .negozio .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

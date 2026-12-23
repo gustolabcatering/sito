@@ -11,10 +11,29 @@ import { CONTATTI } from '../lib/site.js';
   <p class="avviso">Il filtro usa gli allergeni principali di ogni ricetta. In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
 </div>
 
+<!-- Promemoria: quando il riquadro esce dalla vista resta una pillola in basso, che apre il dettaglio dal basso -->
+<button type="button" class="pillola" aria-haspopup="dialog" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+  <span class="p-testo"></span>
+</button>
+<dialog class="foglio" aria-labelledby="fg-t">
+  <button type="button" class="x" data-fg-chiudi aria-label="Chiudi">×</button>
+  <h2 id="fg-t"></h2>
+  <p class="fg-cosa"></p>
+  <p class="fg-quanti"></p>
+  <div class="fg-az">
+    <button type="button" class="btn btn-primary" data-evento>Modifica</button>
+    <button type="button" class="btn btn-secondary" data-tutti></button>
+  </div>
+  <p class="fg-avviso">In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
+</dialog>
+
 <script>
   import { leggiEvento, filtra, mostraTutti } from '../lib/evento';
   const el = document.getElementById('filtro-evento')!;
-  const b = el.querySelector<HTMLButtonElement>('[data-tutti]')!;
+  const bottoni = document.querySelectorAll<HTMLButtonElement>('[data-tutti]');
+  const pill = document.querySelector<HTMLButtonElement>('.pillola')!, foglio = document.querySelector<HTMLDialogElement>('.foglio')!;
+  let passato = false; // il riquadro è già sopra lo schermo
   const disegna = () => {
     const e = leggiEvento(), f = filtra(e), tutti = mostraTutti();
     el.hidden = !(e.persone || f || e.altro.length);
@@ -24,14 +43,34 @@ import { CONTATTI } from '../lib/site.js';
       e.veg ? 'Solo piatti vegetariani' : '',
       e.altro.length ? `Da verificare con noi: ${e.altro.join(', ')}` : '',
     ].filter(Boolean).join(' · ');
-    b.hidden = !f;
-    b.textContent = tutti ? 'Mostra solo gli adatti' : 'Mostra tutti i prodotti';
+    bottoni.forEach((b) => { b.hidden = !f; b.textContent = tutti ? 'Mostra solo gli adatti' : 'Mostra tutti i prodotti'; });
+    // la pillola serve solo se c'è un filtro da ricordare (il numero di persone da solo non nasconde nulla)
+    pill.hidden = !(f && passato);
+    const evita = [e.al.join(', '), e.veg ? 'solo vegetariani' : ''].filter(Boolean).join(' · ');
+    pill.querySelector('.p-testo')!.textContent = tutti ? 'Filtro in pausa' : e.al.length ? `Da evitare: ${evita}` : 'Solo vegetariani';
+    pill.setAttribute('aria-label', `${tutti ? 'Filtro in pausa' : 'Filtro attivo'}: ${evita}. Apri i dettagli`);
+    foglio.querySelector('h2')!.textContent = el.querySelector('.chi')!.textContent;
+    foglio.querySelector('.fg-cosa')!.textContent = el.querySelector('.cosa')!.textContent;
+    foglio.querySelector<HTMLElement>('.fg-avviso')!.hidden = !(e.al.length || e.altro.length);
     el.querySelector<HTMLElement>('.avviso')!.hidden = !(e.al.length || e.altro.length);
   };
-  b.addEventListener('click', () => {
+  new IntersectionObserver(([v]) => { passato = !v.isIntersecting && !el.hidden && v.boundingClientRect.top < innerHeight / 2; disegna(); },
+    { rootMargin: '-80px 0px 0px 0px' }).observe(el);
+  pill.addEventListener('click', () => {
+    const tot = document.querySelectorAll('.prodotti .pcard').length, vis = document.querySelectorAll('.prodotti .pcard:not([hidden])').length;
+    const q = foglio.querySelector<HTMLElement>('.fg-quanti')!;
+    q.hidden = !tot;
+    q.textContent = vis === tot ? `Stai vedendo tutti i ${tot} prodotti di questa pagina.` : `Stai vedendo ${vis} ${vis === 1 ? 'prodotto' : 'prodotti'} su ${tot} in questa pagina.`;
+    foglio.showModal();
+  });
+  // tocco fuori, ×, "Modifica" e "Mostra tutti" chiudono il foglio
+  foglio.addEventListener('click', (ev) => { if (ev.target === foglio || (ev.target as HTMLElement).closest('button')) foglio.close(); });
+  bottoni.forEach((b) => b.addEventListener('click', () => {
     try { mostraTutti() ? sessionStorage.removeItem('gl-tutti') : sessionStorage.setItem('gl-tutti', '1'); } catch { /* niente */ }
     dispatchEvent(new Event('gl-evento'));
-  });
+    // dal foglio l'elenco cambia lunghezza: si torna all'inizio dei prodotti
+    if (b.closest('.foglio')) (document.querySelector('.filtri') ?? document.querySelector('.cats'))?.scrollIntoView({ block: 'start' });
+  }));
   addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
 </script>
 
@@ -42,5 +81,24 @@ import { CONTATTI } from '../lib/site.js';
   .az { display: flex; flex-wrap: wrap; gap: 0 14px; }
   .az button { min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--brand-strong); font: 600 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .avviso { grid-column: 1 / -1; font-size: 14px; color: var(--ink-muted-tint); }
+  .pillola { position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 25; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; max-width: min(320px, calc(100vw - 104px)); padding: 0 18px 0 14px; border: 1px solid var(--brand); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--brand-strong); font: 600 15px var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; animation: pill 0.2s ease; }
+  .pillola:hover { background: var(--surface-tint); }
+  .pillola svg { flex: none; }
+  .p-testo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pillola[hidden], .foglio [hidden] { display: none; }
+  @keyframes pill { from { opacity: 0; transform: translateY(12px); } }
+  .foglio { position: fixed; inset: auto 0 0; margin: 0 auto; width: min(560px, 100vw); max-width: 100vw; max-height: 85dvh; border: 0; border-radius: 20px 20px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-float); }
+  .foglio[open] { animation: sale 0.25s ease; }
+  @keyframes sale { from { transform: translateY(100%); } }
+  .foglio::backdrop { background: rgba(59, 42, 32, 0.45); }
+  .foglio h2 { font-size: 30px; padding-right: 44px; }
+  .fg-cosa { margin-top: 8px; font-weight: 500; }
+  .fg-quanti { margin-top: 4px; color: var(--ink-muted); }
+  .fg-az { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .fg-az .btn { padding: 0 10px; }
+  .fg-avviso { margin-top: 14px; font-size: 14px; color: var(--ink-muted); }
+  .foglio .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+  @media (max-width: 719px) { .pillola { left: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); } .fg-az { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .pillola, .foglio[open] { animation: none; } }
   @media (max-width: 719px) { .filtro-evento { grid-template-columns: 1fr; } .riga { flex-direction: column; } }
 </style>
