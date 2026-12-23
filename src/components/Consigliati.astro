@@ -1,10 +1,10 @@
 ---
 // Menu in promozione proposti in base al numero di persone e al tipo di evento (pagina Specialità).
-// Persone non indicate: tutti i menu, con i buffet nel formato Small. Meno di 10 persone: nessun menu. 10-14: Apericena. 15-20 Small, 21-24 Small e Medium (sceglie il cliente), 25-34 Medium, da 35 Large.
+// Persone non indicate: tutti i pacchetti divisi per menu (Classico, Salato, Apericena) con tutte le quantità; Capodanno in un blocco a sé. Meno di 10 persone: nessun menu. 10-14: Apericena. 15-20 Small, 21-24 Small e Medium (sceglie il cliente), 25-34 Medium, da 35 Large.
 // Apericena Summer e Winter (prima quella di stagione) e Menu di Capodanno, nel suo periodo, sempre da 10 persone in su.
 import DettaglioMenu from './DettaglioMenu.astro';
 import { img, euro, CONTATTI, MENU, TIPI } from '../lib/site.js';
-import { INTRO_GRUPPI, ALL_MENU_ELENCO } from '../data/menu-extra.js';
+import { INTRO_GRUPPI, ALL_MENU_ELENCO, MENU_FESTE } from '../data/menu-extra.js';
 const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno.svg' };
 const SOGLIE = { s: [15, 24], m: [21, 34], p: [35, 999] }; // finale dell'id del menu: cl-s, cl-m, cl-p…
 const schede = MENU.flatMap((g) => g.menu.map((m) => {
@@ -19,13 +19,18 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     breve: m.voci.filter((v) => !v.startsWith('§')).map((v) => v.replace(/\s*[(:].*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim()).join(', '),
   };
 }));
+// vista senza numero di persone: un blocco per menu
+const gruppi = MENU.map((g) => {
+  const k = g.menu[0].id.split('-')[0];
+  return { k, t: k === 'cd' ? 'Menu di Capodanno' : g.gruppo, testo: k === 'cd' ? MENU_FESTE.testo : INTRO_GRUPPI[g.gruppo]?.testo, foto: k === 'cd' ? null : FOTO[k] ?? FOTO['ap-wi'] };
+});
 ---
 <section class="consigliati" aria-labelledby="cons-t" data-tipi={JSON.stringify(Object.fromEntries(TIPI.map((t) => [t.v, t.menu])))} hidden>
   <h2 id="cons-t"></h2>
   <p class="intro muted"></p>
   <ul class="lista">
     {schede.map((s) => (
-      <li class="card" data-k={s.k} data-id={s.m.id} data-da={s.da} data-a={s.a} data-prezzo={s.m.prezzo} data-tipo={s.m.tipo} data-dal={s.m.dal} data-al={s.m.al} data-all={s.all ? s.all.join('|') : '?'} hidden>
+      <li class="card" data-k={s.k} data-nome={s.nome} data-corto={s.k === 'cd' ? s.nome : s.m.nome} data-id={s.m.id} data-da={s.da} data-a={s.a} data-prezzo={s.m.prezzo} data-tipo={s.m.tipo} data-dal={s.m.dal} data-al={s.m.al} data-all={s.all ? s.all.join('|') : '?'} hidden>
         <div class="ph"><img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" /><span class="badge badge-brand cons" hidden>Consigliato per il tuo evento</span></div>
         <div class="b">
           <h3>{s.nome}</h3>
@@ -39,14 +44,31 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
       </li>
     ))}
   </ul>
-  <p class="scroller-hint"></p>
+  <p class="scroller-hint tot"></p>
+  <div class="gruppi" hidden>
+    {gruppi.map((g) => (
+      <section class={`gm gm-${g.k}`} data-g={g.k} aria-labelledby={`gm-${g.k}`}>
+        <div class="gm-t">
+          {g.foto && <img src={img(g.foto)} alt="" loading="lazy" width="120" height="80" />}
+          <div>
+            {g.k === 'cd' ? <h2 id={`gm-${g.k}`}>{g.t}</h2> : <h3 id={`gm-${g.k}`}>{g.t}</h3>}
+            <p class="muted">{g.testo}</p>
+            <span class="badge badge-brand gcons" hidden>Consigliato per il tuo evento</span>
+          </div>
+        </div>
+        <ul class="lista"></ul>
+        <p class="scroller-hint"></p>
+      </section>
+    ))}
+  </div>
   <p class="oltre" hidden>Siete più di 44? Puoi aggiungere un altro pacchetto o completare con i prodotti qui sotto. Se preferisci, <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> e lo componiamo insieme.</p>
 </section>
 <DettaglioMenu />
 
 <script>
   import { leggiEvento, avvisiMenu } from '../lib/evento';
-  const sez = document.querySelector<HTMLElement>('.consigliati')!, lista = sez.querySelector('.lista')!;
+  const sez = document.querySelector<HTMLElement>('.consigliati')!, lista = sez.querySelector<HTMLElement>(':scope > .lista')!, box = sez.querySelector<HTMLElement>('.gruppi')!;
+  const gruppi = [...box.querySelectorAll<HTMLElement>('.gm')];
   const TIPI = JSON.parse(sez.dataset.tipi!) as Record<string, string[]>;
   const schede = [...lista.querySelectorAll<HTMLElement>(':scope > li')];
   const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -59,7 +81,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     const viste: { s: HTMLElement; o: number; avviso: boolean }[] = [];
     for (const s of schede) {
       const k = s.dataset, id = k.id!;
-      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : (k.tipo === 'persona' || id.endsWith('-s'))) || (!!k.dal && !(md >= k.dal && md <= k.al!));
+      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : true) || (!!k.dal && !(md >= k.dal && md <= k.al!));
       if (s.hidden) continue;
       // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
       const av = s.querySelector<HTMLElement>('.avv')!, parti = avvisiMenu(e, k.all!, k.tipo!);
@@ -75,17 +97,33 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
       const i = consigliati.indexOf(k.k!);
       viste.push({ s, avviso: !!parti.length, o: (parti.length ? 100 : 0) + (i < 0 ? 10 + schede.indexOf(s) : i) + (k.k === 'ap' && id !== stagione ? (i < 0 ? 1.5 : 0.1) : 0) });
     }
-    viste.sort((a, b) => a.o - b.o).forEach((v) => lista.append(v.s));
+    viste.sort((a, b) => a.o - b.o);
+    // senza numero di persone: un blocco per menu, con le quantità dalla più piccola; altrimenti una lista sola
+    const divisi = !e.persone;
+    box.hidden = !divisi; lista.hidden = divisi;
+    for (const s of schede) s.querySelector('h3')!.textContent = divisi ? s.dataset.corto! : s.dataset.nome!;
+    if (divisi) {
+      const primo = (g: HTMLElement) => { const i = consigliati.indexOf(g.dataset.g!); return g.dataset.g === 'cd' ? 99 : i < 0 ? 10 + gruppi.indexOf(g) : i; };
+      [...gruppi].sort((a, b) => primo(a) - primo(b)).forEach((g) => box.append(g));
+      for (const g of gruppi) {
+        const k = g.dataset.g!, sue = viste.filter((v) => v.s.dataset.k === k), ul = g.querySelector('.lista')!, h = g.querySelector<HTMLElement>('.scroller-hint')!;
+        if (k !== 'ap') sue.sort((a, b) => schede.indexOf(a.s) - schede.indexOf(b.s));
+        sue.forEach((v) => ul.append(v.s));
+        g.hidden = !sue.length;
+        g.querySelector<HTMLElement>('.gcons')!.hidden = !consigliati.includes(k) || sue.some((v) => v.avviso);
+        h.hidden = sue.length < 2; h.textContent = `${sue.length} ${k === 'ap' ? 'versioni' : 'formati'}: scorri per vederli tutti`.replace('versioni: scorri per vederli tutti', 'versioni: scorri per vederle tutte');
+      }
+    } else viste.forEach((v) => lista.append(v.s));
     sez.hidden = !viste.length;
     const n = viste.length;
     lista.classList.toggle('uno', n < 3);
     lista.style.setProperty('--col', String(n === 4 ? 2 : 3)); // a lato c'è "Il tuo preventivo"
-    const hint = sez.querySelector<HTMLElement>('.scroller-hint')!; hint.hidden = n < 2; hint.textContent = `${n} menu: scorri per vederli tutti`;
+    const hint = sez.querySelector<HTMLElement>('.scroller-hint.tot')!; hint.hidden = divisi || n < 2; hint.textContent = `${n} menu: scorri per vederli tutti`;
     const tutti = viste.length > 0 && viste.every((v) => v.avviso);
     sez.querySelector('h2')!.textContent = !e.persone ? (tutti ? 'Menu da adattare insieme' : 'I nostri menu in promozione') : tutti ? `Menu per ${e.persone} persone, da adattare insieme` : `I nostri menu per ${e.persone} persone`;
-    sez.querySelector('.intro')!.textContent = tutti
+    const intro = sez.querySelector<HTMLElement>('.intro')!; intro.hidden = divisi && !tutti;
+    intro.textContent = tutti
       ? 'Con le esigenze che ci hai indicato, questi menu vanno rivisti insieme prima di ordinare.'
-      : !e.persone ? 'I buffet sono anche per 30 e 40 persone. Se indichi in quanti sarete, ti mostriamo il formato giusto.'
       : e.persone > 20 && e.persone < 25 ? 'Siete a metà tra due formati: Small è pensato per 20 persone, Medium per 30. Scegli quello che preferisci.'
       : e.tipo.startsWith('Pranzo') ? 'Già composti e a prezzo speciale. Per un pranzo o una cena, qui sotto trovi anche primi e secondi piatti.' : 'Già composti e a prezzo speciale: scegli quello che ti piace e, se vuoi, aggiungi altri prodotti.';
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
@@ -117,11 +155,29 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   .acq { margin-top: auto; padding-top: 4px; }
   .acq .btn { width: 100%; min-height: 44px; }
   .oltre { margin-top: 14px; }
+  .gm { margin-top: 26px; }
+  .gm-t { display: flex; align-items: center; gap: 16px; }
+  .gm-t img { flex: none; width: 108px; height: 72px; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-tint); }
+  .gcons { display: inline-block; margin-top: 6px; }
+  .gm .lista { margin-top: 14px; }
+  .gm:not(.gm-cd) .ph { display: none; } /* la foto è già nel titolo del menu */
+  .gm:not(.gm-cd) .per { color: var(--ink); font-weight: 500; }
+  .gm-ap .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-cd { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .gm-cd .lista { grid-template-columns: minmax(0, 1fr); }
+  .gm-cd .card h3 { display: none; } /* c'è già il titolo del blocco */
+  @media (min-width: 720px) {
+    .gm-cd .lista > li { flex-direction: row; }
+    .gm-cd .ph { flex: 0 0 42%; }
+    .gm-cd .ph img { height: 100%; }
+  }
   @media (max-width: 719px) {
     h2 { font-size: 30px; }
     .lista, .lista.uno { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 0 16px 4px; scroll-padding: 0 16px; }
     .lista::-webkit-scrollbar { display: none; }
     .lista > li { flex: 0 0 84%; scroll-snap-align: start; }
     .lista > li:only-child { flex-basis: 100%; }
+    .gm-t img { width: 84px; height: 64px; }
+    .gm:not(.gm-cd) .lista > li { flex-basis: 74%; }
   }
 </style>
