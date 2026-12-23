@@ -22,7 +22,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
 // vista senza numero di persone: un blocco per menu
 const gruppi = MENU.map((g) => {
   const k = g.menu[0].id.split('-')[0];
-  return { k, t: k === 'cd' ? 'Menu di Capodanno' : g.gruppo, testo: k === 'cd' ? MENU_FESTE.testo : INTRO_GRUPPI[g.gruppo]?.testo, foto: k === 'cd' ? null : FOTO[k] ?? FOTO['ap-wi'] };
+  return { k, t: k === 'cd' ? 'Menu di Capodanno' : g.gruppo, testo: k === 'cd' ? MENU_FESTE.testo : INTRO_GRUPPI[g.gruppo]?.testo };
 });
 ---
 <section class="consigliati" aria-labelledby="cons-t" data-tipi={JSON.stringify(Object.fromEntries(TIPI.map((t) => [t.v, t.menu])))} hidden>
@@ -49,12 +49,9 @@ const gruppi = MENU.map((g) => {
     {gruppi.map((g) => (
       <section class={`gm gm-${g.k}`} data-g={g.k} aria-labelledby={`gm-${g.k}`}>
         <div class="gm-t">
-          {g.foto && <img src={img(g.foto)} alt="" loading="lazy" width="120" height="80" />}
-          <div>
             {g.k === 'cd' ? <h2 id={`gm-${g.k}`}>{g.t}</h2> : <h3 id={`gm-${g.k}`}>{g.t}</h3>}
             <p class="muted">{g.testo}</p>
             <span class="badge badge-brand gcons" hidden>Consigliato per il tuo evento</span>
-          </div>
         </div>
         <ul class="lista"></ul>
         <p class="scroller-hint"></p>
@@ -156,11 +153,9 @@ const gruppi = MENU.map((g) => {
   .acq .btn { width: 100%; min-height: 44px; }
   .oltre { margin-top: 14px; }
   .gm { margin-top: 26px; }
-  .gm-t { display: flex; align-items: center; gap: 16px; }
-  .gm-t img { flex: none; width: 108px; height: 72px; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-tint); }
   .gcons { display: inline-block; margin-top: 6px; }
   .gm .lista { margin-top: 14px; }
-  .gm:not(.gm-cd) .ph { display: none; } /* la foto è già nel titolo del menu */
+  .gm .cons { display: none; } /* il badge è accanto al titolo del menu */
   .gm:not(.gm-cd) .per { color: var(--ink); font-weight: 500; }
   .gm-ap .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gm-cd { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
@@ -177,7 +172,6 @@ const gruppi = MENU.map((g) => {
     .lista::-webkit-scrollbar { display: none; }
     .lista > li { flex: 0 0 84%; scroll-snap-align: start; }
     .lista > li:only-child { flex-basis: 100%; }
-    .gm-t img { width: 84px; height: 64px; }
     .gm:not(.gm-cd) .lista > li { flex-basis: 74%; }
   }
 </style>
