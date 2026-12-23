@@ -69,6 +69,5 @@ export function capisci(testo: string): { al: string[]; altro: string[]; veg: bo
 }
 
 export const filtra = (e: Evento) => e.al.length > 0 || e.veg;
-export const mostraTutti = () => { try { return sessionStorage.getItem('gl-tutti') === '1'; } catch { return false; } };
 /** Il prodotto va bene? "all" sono i suoi allergeni, compresi quelli ancora da confermare. */
 export const adatto = (e: Evento, all: string[], veg: boolean) => !e.al.some((a) => all.includes(a)) && (!e.veg || veg);

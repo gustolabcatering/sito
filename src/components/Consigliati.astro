@@ -56,7 +56,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     const viste: { s: HTMLElement; o: number; avviso: boolean }[] = [];
     for (const s of schede) {
       const k = s.dataset, id = k.id!;
-      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : e.visto && (k.tipo === 'persona' || id.endsWith('-s'))) || (!!k.dal && !(md >= k.dal && md <= k.al!));
+      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : (k.tipo === 'persona' || id.endsWith('-s'))) || (!!k.dal && !(md >= k.dal && md <= k.al!));
       if (s.hidden) continue;
       // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
       const av = s.querySelector<HTMLElement>('.avv')!, parti: string[] = [];

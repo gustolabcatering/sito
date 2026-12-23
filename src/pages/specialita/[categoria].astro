@@ -12,7 +12,6 @@ export function getStaticPaths() {
 }
 const { cat } = Astro.props;
 const tutti = prodotti(cat);
-const nVeg = tutti.filter((i) => i.veg).length;
 const altre = CATEGORIE.filter((c) => c.slug !== cat.slug);
 const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ---
@@ -24,11 +23,8 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   <section class="wrap">
     <h1>{cat.titolo}</h1>
     <p class="lead">{cat.intro}</p>
-    <FiltroEvento link />
-    <div class="filtri" role="group" aria-label="Filtra i prodotti">
-      <button type="button" class="chip" data-f="tutti" aria-pressed="true">Tutti ({tutti.length})</button>
-      {nVeg > 0 && <button type="button" class="chip chip-veg" data-f="veg" aria-pressed="false">Vegetariani ({nVeg})</button>}
-    </div>
+    <FiltroEvento />
+    <p class="quanti muted" role="status"></p>
   </section>
 
   <section class="wrap negozio">
@@ -67,37 +63,27 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 </Base>
 
 <script>
-  import { leggiEvento, adatto, mostraTutti, filtra } from '../../lib/evento';
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filtri .chip');
+  import { leggiEvento, adatto, filtra } from '../../lib/evento';
   const schede = [...document.querySelectorAll<HTMLElement>('.prodotti .pcard')];
-  let soloVeg = false;
-  // due filtri insieme: "Vegetariani" della pagina e "Il tuo evento" (allergeni da evitare)
   function applica() {
-    const e = leggiEvento(), attivo = filtra(e) && !mostraTutti();
-    const ok = (c: HTMLElement) => !attivo || adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si');
-    schede.forEach((c) => { c.hidden = !ok(c) || (soloVeg && c.dataset.veg !== 'si'); });
+    const e = leggiEvento(), attivo = filtra(e);
+    schede.forEach((c) => { c.hidden = attivo && !adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si'); });
     document.querySelectorAll<HTMLElement>('.prodotti .gruppo').forEach((g) => {
       const n = g.querySelectorAll('.pcard:not([hidden])').length;
       g.hidden = !n;
       const s = g.querySelector('h2 span'); if (s) s.textContent = `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
     });
-    buttons.forEach((b) => {
-      const veg = b.dataset.f === 'veg';
-      const n = schede.filter((c) => ok(c) && (!veg || c.dataset.veg === 'si')).length;
-      b.textContent = veg ? `Vegetariani (${n})` : `${attivo ? 'Adatti' : 'Tutti'} (${n})`;
-      b.setAttribute('aria-pressed', String(veg === soloVeg));
-      if (veg) b.hidden = attivo && (e.veg || !n);
-    });
-    document.querySelector<HTMLElement>('.nessuno')!.hidden = schede.some((c) => !c.hidden);
+    const n = schede.filter((c) => !c.hidden).length;
+    document.querySelector('.quanti')!.textContent = attivo ? `${n} ${n === 1 ? 'prodotto adatto' : 'prodotti adatti'} su ${schede.length}` : `${schede.length} prodotti`;
+    document.querySelector<HTMLElement>('.nessuno')!.hidden = n > 0;
   }
-  buttons.forEach((b) => b.addEventListener('click', () => { soloVeg = b.dataset.f === 'veg'; applica(); }));
-  addEventListener('gl-evento', () => { soloVeg = false; applica(); }); addEventListener('pageshow', applica); applica();
+  addEventListener('gl-evento', applica); addEventListener('pageshow', applica); applica();
 </script>
 
 <style>
   h1 { font-size: 60px; }
   .lead { margin-top: 14px; }
-  .filtri { scroll-margin-top: calc(var(--header-h) + 90px); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .quanti { margin-top: 18px; }
   .negozio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
   .negozio > :global(.pannello) { margin-top: 40px; }
   @media (min-width: 1180px) { .negozio .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -106,7 +92,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     .negozio > :global(.pannello) { display: none; }
   }
   .gruppo { margin-top: 40px; }
-  .gruppo[hidden], .nessuno[hidden], .filtri .chip[hidden] { display: none; }
+  .gruppo[hidden], .nessuno[hidden] { display: none; }
   .nessuno { margin-top: 40px; padding: 24px; border: 1px dashed var(--brand); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   .nessuno h2 { font-size: 28px; }
   .gruppo h2 { font-size: 36px; color: var(--brand-strong); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 20px; }
