@@ -60,7 +60,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
 </div>
 
 <script>
-  import { leggiEvento, salvaEvento, capisci, type Evento } from '../lib/evento';
+  import { leggiEvento, salvaEvento, capisci, nessuno, type Evento } from '../lib/evento';
   const panel = document.getElementById('pannello-contatti');
   const toggles = document.querySelectorAll<HTMLButtonElement>('.contatti-rapidi .toggle');
   const set = (open: boolean) => {
@@ -108,7 +108,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     (window as any).glTrack?.('preventivo_guidato', { origine: 'assistente' });
     const altro = ev.altro.length ? ` ${esc(ev.altro.join(', '))}: lo verifichiamo noi, lo trovi già scritto nella richiesta.` : '';
     const all = ev.al.length ? ' In caso di allergia o celiachia scrivici prima di ordinare: verifichiamo insieme ogni prodotto.' : '';
-    setTimeout(() => scrivi(`<p>Tutto pronto per ${ev.persone} ${ev.persone === 1 ? 'persona' : 'persone'}.${ev.al.length || ev.veg ? ' Ti mostro i prodotti adatti.' : ''}${altro}${all} Scegli i prodotti: gli altri dati te li chiediamo alla fine.</p>${azioni([['Vai alle specialità', D.spec]])}`, 'bot'), 250);
+    setTimeout(() => scrivi(`<p>Tutto pronto${ev.persone ? ` per ${ev.persone} ${ev.persone === 1 ? 'persona' : 'persone'}` : ''}.${ev.al.length || ev.veg ? ' Ti mostro i prodotti adatti.' : ''}${altro}${all} Scegli i prodotti: gli altri dati te li chiediamo alla fine.</p>${azioni([['Vai alle specialità', D.spec]])}`, 'bot'), 250);
   }
   msgs?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
@@ -123,10 +123,11 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     if (q.includes('?')) return false;
     if (passo === 'persone') {
       const n = parseInt(q.match(/\d+/)?.[0] ?? '', 10);
+      if (!n && /\b(non (lo )?so|boh|non ancora|da definire)\b/i.test(q)) { persone(0); return true; }
       if (!n) return false;
       persone(n); return true;
     }
-    if (/^\s*(no|nessun[oa]?|niente)\b/i.test(q)) { ev.al = []; ev.altro = []; ev.veg = false; }
+    if (nessuno(q)) { ev.al = []; ev.altro = []; ev.veg = false; }
     else { const c = capisci(q); ev.al = [...new Set([...ev.al, ...c.al])]; ev.altro = [...new Set([...ev.altro, ...c.altro])]; ev.veg ||= c.veg; }
     fineGuida(); return true;
   }
@@ -152,7 +153,9 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
       const p = a.k.reduce((s, k) => s + (n.includes(` ${k}`) ? (k.includes(' ') ? 2 : 1) : 0), 0);
       if (p > punti) { punti = p; best = a; }
     }
-    if (best) rispondi(best);
+    const quanti = best?.guida ? parseInt(q.match(/(\d+)\s*(person|ospit|invitat)/i)?.[1] ?? '', 10) : 0;
+    if (quanti) { ev = leggiEvento(); panel.classList.add('guida'); persone(quanti); } // "preventivo per 30 persone": il numero c'è già
+    else if (best) rispondi(best);
     else setTimeout(() => scrivi(`<p>${D.NON_CAPITO}</p>${azioni([['Scrivici su WhatsApp', `${D.wa}?text=${encodeURIComponent('Ciao GustoLab Catering! ' + q)}`]])}`, 'bot'), 250);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });

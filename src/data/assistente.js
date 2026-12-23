@@ -32,7 +32,7 @@ export const ARGOMENTI = [
   },
   {
     id: 'preventivo', t: 'Come ordinare',
-    k: ['ordinare', 'ordine', 'preventivo', 'prenotare', 'prenotazione', 'come funziona', 'richiesta', 'carrello'],
+    k: ['ordinare', 'ordina', 'si ordina', 'ordine', 'preventivo', 'prenotare', 'prenotazione', 'come funziona', 'richiesta', 'carrello'],
     r: 'Scegli i prodotti o un menu buffet e aggiungili al preventivo: vedi subito il totale. Poi inserisci i dati dell’evento e ci invii la richiesta su WhatsApp o via email. Ti confermiamo noi tutti i dettagli.',
     a: [['Calcola preventivo', CONTATTI.inizia]],
   },
@@ -44,7 +44,7 @@ export const ARGOMENTI = [
   },
   {
     id: 'consegna', t: 'Consegna e ritiro',
-    k: ['consegna', 'consegnate', 'domicilio', 'ritiro', 'ritirare', 'portate', 'spedizione', 'km', 'zona', 'zone', 'guidonia', 'roma', 'villanova', 'villalba', 'setteville', 'montecelio', 'dove'],
+    k: ['consegna', 'la consegna', 'consegnate', 'domicilio', 'ritiro', 'ritirare', 'portate', 'spedizione', 'km', 'zona', 'zone', 'guidonia', 'roma', 'villanova', 'villalba', 'setteville', 'montecelio', 'dove'],
     r: `Puoi ritirare in sede, in ${CONTATTI.indirizzo}, su appuntamento. Oppure consegniamo a domicilio: <strong>gratis entro 5 km</strong>, oltre la consegna si concorda.`,
     a: [['Le zone che serviamo', u('/catering-guidonia-montecelio/')], ['Servizi', u('/servizi/')]],
   },

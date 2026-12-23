@@ -49,11 +49,14 @@ export function salvaEvento(e: Evento) {
   dispatchEvent(new Event('gl-evento'));
 }
 
+/** "No", "nessuna", "no grazie"… ma non "no lattosio", che è un'intolleranza. */
+export const nessuno = (x: string) => /^(no|nessun[oa]?|niente|nulla|grazie|allergi[ae]|allergen[ei]|intolleranz[ae]|particolar[ei]|non ce ne sono|non ci sono| )+$/.test(norm(x));
+
 /** Divide un testo libero in allergeni del listino e altro. */
 export function capisci(testo: string): { al: string[]; altro: string[]; veg: boolean } {
   const al = new Set<string>(), altro: string[] = [];
   let veg = false;
-  for (const pezzo of testo.split(/[,;\n]| e | ed /i).map((x) => x.trim()).filter(Boolean)) {
+  for (const pezzo of testo.split(/[,;\n]| e | ed /i).map((x) => x.trim()).filter((x) => x && !nessuno(x))) {
     const n = ` ${norm(pezzo)} `;
     let ok = false;
     for (const [a, parole] of Object.entries(SINONIMI)) if (parole.some((p) => n.includes(` ${p}`))) { al.add(a); ok = true; }
