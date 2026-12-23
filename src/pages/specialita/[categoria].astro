@@ -4,6 +4,7 @@ import CarrelloPannello from '../../components/CarrelloPannello.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
+import DettaglioProdotto from '../../components/DettaglioProdotto.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, foto, CONTATTI, CATEGORIE, prodotti, prezzoMinimo } from '../../lib/site.js';
 
@@ -59,6 +60,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     </div>
   </section>
 
+  <DettaglioProdotto />
   <Blocchi />
 </Base>
 
