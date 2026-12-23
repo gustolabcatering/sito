@@ -4,7 +4,6 @@ import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
 import Consigliati from '../../components/Consigliati.astro';
 import Blocchi from '../../components/Blocchi.astro';
-import Icona from '../../components/Icona.astro';
 import { u, foto, CATEGORIE, prodotti, prezzoMinimo, allFiltro, TIPI } from '../../lib/site.js';
 const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ---
@@ -17,7 +16,6 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     <p class="eyebrow">Specialità homemade</p>
     <h1>Le nostre specialità</h1>
     <p class="lead">Tutto preparato in casa, con gli allergeni indicati prodotto per prodotto. I prezzi sono quelli del listino: nel preventivo online vedi subito il totale. Per molti prodotti al kg trovi anche la resa: quanti pezzi, fette o porzioni vengono.</p>
-    <a href={u('/listino-prezzi/')} class="btn btn-secondary btn-sm" style="margin-top:18px"><Icona nome="elenco" size={18} /> Vedi il listino prezzi</a>
   </section>
 
   <section class="wrap section" style="padding-top:28px">
