@@ -1,5 +1,5 @@
 ---
-// Barra unica delle Specialità, sempre visibile sotto la testata: "Filtri" (persone, evento, allergie) + categorie.
+// Barra unica delle Specialità, sempre visibile sotto la testata: "Filtri" (persone, evento, allergie), "Vegetariani" (si accende e spegne) e categorie.
 // "Filtri" apre la finestra di Evento.astro in versione filtri; il numero lo scrive FiltroEvento.astro.
 import { u, CATEGORIE } from '../lib/site.js';
 const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Specialità (menu in promozione)
@@ -11,6 +11,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
       Filtri<span class="nf" hidden></span>
     </button>
     <div class="cat-riga">
+      <button type="button" class="chip chip-veg" data-veg-rapido aria-pressed="false">Vegetariani</button>
       <a href={u('/specialita/')} class="chip" aria-current={attuale ? undefined : 'page'}>Menu</a>
       {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
     </div>

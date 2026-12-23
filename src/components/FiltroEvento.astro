@@ -13,6 +13,7 @@ import { CONTATTI, TIPI } from '../lib/site.js';
   const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
   const TIPI = JSON.parse(el.dataset.tipi!) as [string, string][];
   const nf = document.querySelector<HTMLElement>('.nf'), btn = document.querySelector<HTMLElement>('.filtri-btn');
+  const veg = document.querySelector<HTMLElement>('[data-veg-rapido]');
   const disegna = () => {
     const e = leggiEvento();
     const v: [string, string, string][] = [
@@ -24,11 +25,14 @@ import { CONTATTI, TIPI } from '../lib/site.js';
     $('.attivi').hidden = !v.length;
     $('.attivi').innerHTML = v.map(([k, x, t]) => `<button type="button" class="chip" data-via="${k}" data-v="${esc(x)}" aria-label="Togli il filtro ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`).join('')
       + (v.length > 1 ? '<button type="button" class="azzera" data-via="tutti">Togli tutti</button>' : '');
-    if (nf) { nf.hidden = !v.length; nf.textContent = String(v.length); }
-    btn?.setAttribute('aria-label', v.length ? `Filtri, ${v.length} accesi` : 'Filtri');
+    const n = v.length - (e.veg ? 1 : 0); // "Vegetariani" ha la sua chip nella barra, non sta in "Filtri"
+    if (nf) { nf.hidden = !n; nf.textContent = String(n); }
+    btn?.setAttribute('aria-label', n ? `Filtri, ${n} accesi` : 'Filtri');
+    veg?.setAttribute('aria-pressed', String(e.veg));
     $('.avviso').hidden = !(e.al.length || e.altro.length);
     $('.f-mano').textContent = e.altro.length ? `Il filtro non riconosce "${e.altro.join(', ')}": va verificato con noi, prodotto per prodotto. ` : '';
   };
+  veg?.addEventListener('click', () => { const e = leggiEvento(); e.veg = !e.veg; salvaEvento(e); });
   el.addEventListener('click', (ev) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-via]'); if (!b) return;
     const k = b.dataset.via, x = b.dataset.v, e = leggiEvento(), via = k === 'tutti';
