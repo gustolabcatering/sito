@@ -16,6 +16,12 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     m, k, da, a, all: ALL_MENU_ELENCO[chiave], foto: FOTO[chiave],
     nome: k === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     // anteprima sulla card: solo i nomi, senza quantità e parentesi
+    // i buffet hanno gli stessi prodotti in ogni formato: qui servono le quantità ("1 kg di Pizzette (≈ 50 pz)" → "≈ 50 pizzette")
+    quanto: m.tipo === 'fisso' && m.voci.map((v) => {
+      const pz = v.match(/≈ (\d+) pz/), nome = v.replace(/\s*\(.*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim();
+      const q = pz ? `≈ ${pz[1]}` : v.match(/^[\d½,.]+( kg)?/)?.[0];
+      return `${q ? q + ' ' : ''}${nome[0].toLowerCase()}${nome.slice(1)}`;
+    }).join(', '),
     breve: m.voci.filter((v) => !v.startsWith('§')).map((v) => v.replace(/\s*[(:].*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim()).join(', '),
   };
 }));
@@ -37,7 +43,7 @@ const gruppi = MENU.map((g) => {
           <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
           <p class="muted per">{s.m.sott}</p>
           <p class="avv" hidden></p>
-          <p class="breve">{s.breve}</p>
+          <p class:list={['breve', { intera: s.quanto }]}>{s.quanto || s.breve}</p>
           <button type="button" class="dentro" data-dentro={s.m.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${s.nome}`}>Mostra menu</button>
           <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
         </div>
@@ -64,7 +70,7 @@ const gruppi = MENU.map((g) => {
 
 <script>
   import { leggiEvento, avvisiMenu } from '../lib/evento';
-  import { vista, siVede } from '../lib/scelte';
+  import { vista, siVede, cercato, trova } from '../lib/scelte';
   const sez = document.querySelector<HTMLElement>('.consigliati')!, lista = sez.querySelector<HTMLElement>(':scope > .lista')!, box = sez.querySelector<HTMLElement>('.gruppi')!;
   const gruppi = [...box.querySelectorAll<HTMLElement>('.gm')];
   const TIPI = JSON.parse(sez.dataset.tipi!) as Record<string, string[]>;
@@ -80,7 +86,8 @@ const gruppi = MENU.map((g) => {
     for (const s of schede) {
       const k = s.dataset, id = k.id!;
       s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : true) || (!!k.dal && !(md >= k.dal && md <= k.al!));
-      if (vista() === 'scelte' && !siVede(`menu/${k.k}`)) s.hidden = true; // tolto dalle caselle di "Filtri"
+      if (cercato() && !trova(k.nome!)) s.hidden = true;
+      if (!cercato() && vista() === 'scelte' && !siVede(`menu/${k.k}`)) s.hidden = true; // tolto dalle caselle di "Filtri"
       if (s.hidden) continue;
       // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
       const av = s.querySelector<HTMLElement>('.avv')!, parti = avvisiMenu(e, k.all!, k.tipo!);
@@ -128,7 +135,7 @@ const gruppi = MENU.map((g) => {
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
     if (tutti && cats) cats.after(sez); else inizio?.before(sez);
   }
-  addEventListener('gl-categoria', disegna); addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
+  addEventListener('gl-cerca', disegna); addEventListener('gl-categoria', disegna); addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
 </script>
 
 <style>
@@ -149,6 +156,7 @@ const gruppi = MENU.map((g) => {
   .prezzo small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
   .avv { padding: 8px 12px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
   .breve { font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .breve.intera { display: block; }
   .breve::first-letter { text-transform: uppercase; }
   .dentro { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .acq { margin-top: auto; padding-top: 4px; }

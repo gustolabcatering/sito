@@ -12,7 +12,27 @@ export function siVede(foglia: string, v = vista(), s = scelte()) {
 }
 export function mostra(cat: string, foglie: string[] = []) {
   const p = pagina(); if (!p) return;
+  p.dataset.cerca = ''; // scegliere una categoria chiude la ricerca
   p.dataset.vista = cat; p.dataset.scelte = JSON.stringify(foglie);
   history.replaceState(null, '', cat === 'tutti' || cat === 'scelte' ? location.pathname : '#' + cat);
   dispatchEvent(new Event('gl-categoria'));
+}
+
+// ---- ricerca per nome: vale su tutto il catalogo, qualunque categoria sia scelta ----
+export const cercato = () => pagina()?.dataset.cerca ?? '';
+const piatto = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Tutte le parole cercate devono esserci. "lasagne" trova anche "lasagna": si toglie la vocale finale. */
+export function trova(testo: string, q = cercato()) {
+  const t = piatto(testo);
+  return piatto(q).split(' ').every((p) => t.includes(p.length > 4 ? p.replace(/[aeio]$/, '') : p));
+}
+export function cerca(q: string) {
+  const p = pagina(); if (!p) return;
+  p.dataset.cerca = q.trim();
+  // si cerca ovunque: la categoria scelta prima si toglie, così barra e filtri dicono il vero
+  if (p.dataset.cerca && p.dataset.vista !== 'tutti') {
+    p.dataset.vista = 'tutti'; p.dataset.scelte = '[]';
+    history.replaceState(null, '', location.pathname);
+    dispatchEvent(new Event('gl-categoria'));
+  } else dispatchEvent(new Event('gl-cerca'));
 }

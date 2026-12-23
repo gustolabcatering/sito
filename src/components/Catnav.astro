@@ -23,7 +23,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
 </nav>
 
 <script>
-  import { vista, scelte, mostra } from '../lib/scelte';
+  import { vista, scelte, mostra, cercato } from '../lib/scelte';
   // Le chip filtrano i prodotti nella pagina Specialità, senza ricaricare. Da una pagina di categoria (quelle
   // per Google) portano alle Specialità già filtrate. Senza JavaScript restano normali link.
   const riga = document.querySelector<HTMLElement>('.cat-riga')!;
@@ -32,7 +32,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
   const inVista = (c?: HTMLElement) => { if (c) riga.scrollTo({ left: c.offsetLeft - riga.offsetLeft - 60 }); };
   // accese: la categoria scelta, o tutte quelle toccate dalle caselle di "Filtri"
   function segna() {
-    const cat = vista(), s = scelte();
+    const cat = cercato() ? 'tutti' : vista(), s = scelte();
     const accesa = (c: HTMLElement) => (cat === 'scelte' ? s.some((f) => f.startsWith(c.dataset.cat! + '/')) : c.dataset.cat === cat);
     chips.forEach((c) => (accesa(c) ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
     inVista(chips.find(accesa));
@@ -50,7 +50,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     if (inizio.getBoundingClientRect().top < 0) inizio.scrollIntoView({ block: 'start' });
   });
   if (qui) {
-    addEventListener('gl-categoria', segna);
+    addEventListener('gl-categoria', segna); addEventListener('gl-cerca', segna);
     const parti = () => { const c = daIndirizzo(); if (c !== 'tutti') mostra(c); else segna(); };
     parti();
     addEventListener('hashchange', parti);
@@ -78,7 +78,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     evidenzia(n);
   }
   function sottocategorie() {
-    mete = qui?.dataset.vista === 'tutti' ? [] : [...document.querySelectorAll<HTMLElement>('[data-sotto]')].filter((m) => m.offsetHeight);
+    mete = qui && (cercato() || vista() === 'tutti') ? [] : [...document.querySelectorAll<HTMLElement>('[data-sotto]')].filter((m) => m.offsetHeight);
     if (mete.length < 2) mete = [];
     voci.replaceChildren(...mete.map((m) => {
       const b = document.createElement('button');
@@ -105,7 +105,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     doveSono();
   }, { passive: true });
   const dopo = () => requestAnimationFrame(sottocategorie); // prima gli altri script nascondono e mostrano i gruppi
-  addEventListener('gl-categoria', () => { fermo = false; clearTimeout(attesa); dopo(); }); addEventListener('gl-evento', dopo); addEventListener('pageshow', dopo); addEventListener('resize', dopo);
+  addEventListener('gl-cerca', dopo); addEventListener('gl-categoria', () => { fermo = false; clearTimeout(attesa); dopo(); }); addEventListener('gl-evento', dopo); addEventListener('pageshow', dopo); addEventListener('resize', dopo);
 </script>
 
 <style>
