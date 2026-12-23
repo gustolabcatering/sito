@@ -25,6 +25,12 @@ function stato(): any {
   try { return JSON.parse(localStorage.getItem('gl-prev') || '{}') || {}; } catch { return {}; }
 }
 
+/** C'è già qualcosa nel preventivo? */
+export function preventivoIniziato() {
+  const s = stato();
+  return [...Object.values(s.qty || {}), ...Object.values(s.mq || {})].some((q) => +(q as number) > 0);
+}
+
 export function leggiEvento(): Evento {
   const s = stato(), F = s.F || {};
   return { persone: +s.nPers || 0, tipo: F.evento || '', al: F.al || [], altro: F.altro || [], veg: !!F.soloVeg };

@@ -5,7 +5,7 @@
 import { u, ALLERGENI, CONTATTI, TIPI } from '../lib/site.js';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
 ---
-<dialog class="evento" aria-labelledby="ev-t" data-vai={u('/specialita/')}>
+<dialog class="evento" aria-labelledby="ev-t" data-vai={u('/specialita/')} data-prev={u('/preventivo/')}>
   <form novalidate>
     <button type="button" class="x" data-ev-chiudi aria-label="Chiudi">×</button>
     <h2 id="ev-t">Partiamo dal tuo evento</h2>
@@ -49,7 +49,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
 </dialog>
 
 <script>
-  import { leggiEvento, salvaEvento, esc, type Evento } from '../lib/evento';
+  import { preventivoIniziato, leggiEvento, salvaEvento, esc, type Evento } from '../lib/evento';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
   const $ = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
   const num = $<HTMLInputElement>('#ev-n');
@@ -88,10 +88,13 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     const link = t.closest<HTMLAnchorElement>('a[href$="#inizia"]');
     if (link && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
       ev.preventDefault();
-      apri(false); // sempre, con le risposte già date in evidenza
+      // preventivo vuoto o azzerato: si parte dalle domande; già iniziato: si va al riepilogo
+      if (preventivoIniziato()) location.href = d.dataset.prev!; else apri(false);
       return;
     }
     if (t.closest('[data-evento]')) apri(true);
+    // "Azzera preventivo" nel riepilogo (due tocchi): si riparte subito dalle domande
+    if (t.id === 'azz') setTimeout(() => { if (!preventivoIniziato()) apri(false); });
   });
   d.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
