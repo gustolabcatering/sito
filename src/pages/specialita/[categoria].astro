@@ -36,7 +36,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
       <a href={CONTATTI.whatsapp} target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Scrivici su WhatsApp</a>
     </div>
     {cat.gruppi.map((g) => (
-      <div class="gruppo">
+      <div class="gruppo" data-sotto={g.t}>
         {g.t && <h2>{g.t} <span>{g.items.length} prodotti</span></h2>}
         <div class="grid grid-4">
           {g.items.map((item) => <ProductCard item={item} />)}

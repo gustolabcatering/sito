@@ -18,6 +18,8 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
       {CATEGORIE.filter((c) => !c.incrociata).map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" data-cat={c.slug} aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
     </div>
   </div>
+  {/* sottocategorie della scelta: le scrive lo script dai blocchi [data-sotto] visibili */}
+  <div class="sotto" role="group" aria-label="Vai a" hidden><div class="wrap"></div></div>
 </nav>
 
 <script>
@@ -51,12 +53,70 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     addEventListener('hashchange', () => segna(daIndirizzo()));
     if (daIndirizzo() !== 'tutti') addEventListener('load', () => document.getElementById('filtro-evento')!.scrollIntoView({ block: 'start' }));
   } else inVista(riga.querySelector<HTMLElement>('[aria-current]') ?? undefined);
+
+  // Sottocategorie (es. Salato: Bottoncini, Pizze e rustici…): portano al gruppo, senza nascondere gli altri.
+  // Con "Tutti" non compaiono; un gruppo svuotato dai filtri perde la sua voce.
+  const barra = document.querySelector<HTMLElement>('.catnav')!, sotto = barra.querySelector<HTMLElement>('.sotto')!, voci = sotto.firstElementChild as HTMLElement;
+  let mete: HTMLElement[] = [], fermo = false, attesa = 0;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const soglia = () => barra.getBoundingClientRect().height + parseFloat(getComputedStyle(barra).top);
+  function evidenzia(n: number) {
+    [...voci.children].forEach((b, i) => {
+      if (i !== n) { b.removeAttribute('aria-current'); return; }
+      if (b.hasAttribute('aria-current')) return;
+      b.setAttribute('aria-current', 'true');
+      voci.scrollTo({ left: (b as HTMLElement).offsetLeft - voci.offsetLeft - 40, behavior: calmo.matches ? 'auto' : 'smooth' });
+    });
+  }
+  function doveSono() {
+    const y = soglia() + 40;
+    let n = 0;
+    mete.forEach((m, i) => { if (m.getBoundingClientRect().top <= y) n = i; });
+    evidenzia(n);
+  }
+  function sottocategorie() {
+    mete = qui?.dataset.vista === 'tutti' ? [] : [...document.querySelectorAll<HTMLElement>('[data-sotto]')].filter((m) => m.offsetHeight);
+    if (mete.length < 2) mete = [];
+    voci.replaceChildren(...mete.map((m) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = m.dataset.sotto!;
+      return b;
+    }));
+    sotto.hidden = !mete.length;
+    document.documentElement.style.setProperty('--sotto-h', `${sotto.offsetHeight}px`);
+    if (mete.length) doveSono();
+  }
+  voci.addEventListener('click', (ev) => {
+    const n = [...voci.children].indexOf((ev.target as HTMLElement).closest('button')!);
+    if (n < 0) return;
+    fermo = true; clearTimeout(attesa); attesa = window.setTimeout(() => { fermo = false; }, 200);
+    evidenzia(n);
+    scrollTo({ top: scrollY + mete[n].getBoundingClientRect().top - soglia() - 16, behavior: calmo.matches ? 'auto' : 'smooth' });
+    const t = mete[n].querySelector<HTMLElement>('h2, h3');
+    if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+  });
+  addEventListener('scroll', () => {
+    if (!mete.length) return;
+    // dopo un tocco la voce scelta resta accesa finché la pagina non si ferma
+    if (fermo) { clearTimeout(attesa); attesa = window.setTimeout(() => { fermo = false; }, 200); return; }
+    doveSono();
+  }, { passive: true });
+  const dopo = () => requestAnimationFrame(sottocategorie); // prima gli altri script nascondono e mostrano i gruppi
+  addEventListener('gl-categoria', () => { fermo = false; clearTimeout(attesa); dopo(); }); addEventListener('gl-evento', dopo); addEventListener('pageshow', dopo); addEventListener('resize', dopo);
 </script>
 
 <style>
   .catnav { position: sticky; top: var(--header-h); z-index: 20; background: var(--surface-page); padding: 12px 0; border-bottom: 1px solid var(--line); margin: 16px 0 28px; }
   .wrap { display: flex; align-items: center; gap: 12px; }
   .chip { min-height: 40px; }
+  .sotto { margin: 10px 0 -12px; border-top: 1px solid var(--line); }
+  .sotto[hidden] { display: none; }
+  .sotto .wrap { position: relative; gap: 24px; overflow-x: auto; scrollbar-width: none; }
+  .sotto .wrap::-webkit-scrollbar { display: none; }
+  .sotto :global(button) { flex: none; min-height: 44px; padding: 0; border: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent; background: none; color: var(--ink); font: 400 15px/1.3 var(--font-sans); cursor: pointer; white-space: nowrap; }
+  .sotto :global(button:hover) { color: var(--brand-strong); }
+  .sotto :global(button[aria-current]) { border-bottom-color: var(--brand); color: var(--brand-strong); font-weight: 600; }
+  :global([data-sotto] :is(h2, h3):focus) { outline: none; }
   .chip-veg { margin-left: -4px; }
   .filtri-btn { gap: 8px; font-weight: 600; border-color: var(--brand); color: var(--brand-strong); }
   .filtri-btn:hover { background: var(--surface-tint); }
@@ -64,5 +124,5 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
   .nf[hidden] { display: none; }
   .cat-riga { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-left: 12px; border-left: 1px solid var(--line); }
   .cat-riga::-webkit-scrollbar { display: none; }
-  @media (max-width: 719px) { .lungo { display: none; } .chip-veg { padding-inline: 12px; } .catnav { margin: 10px 0 18px; padding: 10px 0; } .wrap { gap: 10px; padding-right: 0; } .cat-riga { padding: 0 16px 0 10px; } }
+  @media (max-width: 719px) { .lungo { display: none; } .chip-veg { padding-inline: 12px; } .catnav { margin: 10px 0 18px; padding: 10px 0; } .wrap { gap: 10px; padding-right: 0; } .cat-riga { padding: 0 16px 0 10px; } .sotto { margin-bottom: -10px; } .sotto .wrap { gap: 20px; padding-right: 16px; } }
 </style>

@@ -37,7 +37,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
         <section class="reparto" data-slug={c.slug} data-n={n} aria-label={c.nome}>
           <h2>{c.nome} <span></span></h2>
           {c.gruppi.map((g) => (
-            <div class="gruppo">
+            <div class="gruppo" data-sotto={g.t}>
               {g.t && <h3 class="gt">{g.t}</h3>}
               <div class="grid grid-4">{g.items.map((item) => <ProductCard item={item} />)}</div>
             </div>

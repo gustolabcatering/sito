@@ -47,7 +47,7 @@ const gruppi = MENU.map((g) => {
   <p class="scroller-hint tot"></p>
   <div class="gruppi" hidden>
     {gruppi.map((g) => (
-      <section class={`gm gm-${g.k}`} data-g={g.k} aria-labelledby={`gm-${g.k}`}>
+      <section class={`gm gm-${g.k}`} data-g={g.k} data-sotto={g.t.replace('Menu di ', '').replace('Menu ', '')} aria-labelledby={`gm-${g.k}`}>
         <div class="gm-t">
             {g.k === 'cd' ? <h2 id={`gm-${g.k}`}>{g.t}</h2> : <h3 id={`gm-${g.k}`}>{g.t}</h3>}
             <p class="muted">{g.testo}</p>

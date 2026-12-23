@@ -49,7 +49,7 @@ import { CONTATTI, TIPI } from '../lib/site.js';
 </script>
 
 <style>
-  .filtro-evento { scroll-margin-top: calc(var(--header-h) + 80px); }
+  .filtro-evento { scroll-margin-top: calc(var(--header-h) + 80px + var(--sotto-h, 0px)); }
   .attivi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
   .filtro-evento [hidden] { display: none; }
   .attivi :global(.chip) { min-height: 40px; gap: 8px; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
