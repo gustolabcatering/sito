@@ -88,8 +88,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     const link = t.closest<HTMLAnchorElement>('a[href$="#inizia"]');
     if (link && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
       ev.preventDefault();
-      // chi l'ha già vista (anche senza rispondere) non rivede la finestra: si cambia tutto dai filtri
-      if (leggiEvento().visto) vaiSpecialita(); else apri(false);
+      apri(false); // sempre, con le risposte già date in evidenza
       return;
     }
     if (t.closest('[data-evento]')) apri(true);
