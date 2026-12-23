@@ -264,6 +264,7 @@ const tr = CARRELLO.tramezzini;
 
   aggiorna();
   window.addEventListener('pageshow', () => aggiorna());
+  window.addEventListener('gl-ridisegna', () => aggiorna()); // finestra dei dettagli prodotto
   window.addEventListener('storage', (e) => { if (e.key === 'gl-prev') aggiorna(); });
 </script>
 

@@ -1,6 +1,6 @@
 ---
 import { img, euro, CONTATTI } from '../lib/site.js';
-const { m, gruppo, allergeni, compatto = false, href } = Astro.props;
+const { m, gruppo, allergeni, compatto = false } = Astro.props;
 const COLLAGE = {
   'menu-buffet-classico': 'menu-classico.webp',
   'menu-buffet-salato': 'menu-salato.webp',
@@ -33,7 +33,7 @@ for (const v of m.voci) {
         <ul>{x.voci.map((v) => <li>{v}</li>)}</ul>
       </>
     ))}
-    {compatto && href && <a href={href} class="vedi">Vedi il menu completo</a>}
+    {compatto && <button type="button" class="vedi" data-dentro={m.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${gruppo} ${m.nome}`}>Mostra menu</button>}
     {allergeni && <p class="small muted">Contiene: {allergeni}</p>}
     <div class="acq" data-acq data-t="m" data-i={m.id}>
       <button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button>
@@ -48,7 +48,7 @@ for (const v of m.voci) {
   .label { position: absolute; left: 50%; top: calc(50% + 7px); transform: translate(-50%, -50%); background: rgba(250, 244, 232, 0.94); border-radius: var(--radius-pill); padding: 6px 20px 8px; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 28px; line-height: 1; color: var(--brand-strong); }
   .label small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
   h4 { font-family: var(--font-display); font-style: italic; font-size: 22px; color: var(--brand); margin-top: 4px; }
-  .vedi { color: var(--brand-strong); font-weight: 500; }
+  .vedi { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   h3 { font-size: 32px; }

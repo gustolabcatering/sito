@@ -1,98 +1,124 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
+import CarrelloPannello from '../../components/CarrelloPannello.astro';
+import Consigliati from '../../components/Consigliati.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import DettaglioProdotto from '../../components/DettaglioProdotto.astro';
 import Blocchi from '../../components/Blocchi.astro';
-import Icona from '../../components/Icona.astro';
-import { u, foto, CATEGORIE, prodotti, prezzoMinimo, allFiltro } from '../../lib/site.js';
+import { u, CATEGORIE, CONTATTI, TIPI } from '../../lib/site.js';
 const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ---
 <Base title="Le nostre specialità" description="Salato, primi e secondi piatti, contorni e dolci fatti in casa da GustoLab Catering: prezzi e allergeni prodotto per prodotto." current="specialita">
   <section class="wrap page-head">
     <p class="breadcrumb"><a href={u('/')}>Home</a> › Specialità</p>
-    <p class="eyebrow" style="margin-top:22px">Specialità homemade</p>
+  </section>
+  <Catnav />
+  <section class="wrap page-head testa">
+    <p class="eyebrow">Specialità homemade</p>
     <h1>Le nostre specialità</h1>
     <p class="lead">Tutto preparato in casa, con gli allergeni indicati prodotto per prodotto. I prezzi sono quelli del listino: nel preventivo online vedi subito il totale. Per molti prodotti al kg trovi anche la resa: quanti pezzi, fette o porzioni vengono.</p>
-    <a href={u('/listino-prezzi/')} class="btn btn-secondary btn-sm" style="margin-top:18px"><Icona nome="elenco" size={18} /> Vedi il listino prezzi</a>
   </section>
 
-  <section class="wrap section" style="padding-top:28px">
-    <!-- "Calcola preventivo" con il carrello vuoto arriva qui -->
-    <div class="inizia" id="inizia">
-      <h2>Componi il tuo preventivo</h2>
-      <ol>
-        <li><span>1</span>Scegli una categoria</li>
-        <li><span>2</span>Aggiungi i prodotti e le quantità</li>
-        <li><span>3</span>Controlla il totale e inviaci la richiesta</li>
-      </ol>
-      <a href="#inizia" class="btn btn-primary btn-sm parti">Parti dal tuo evento</a>
-    </div>
+  <section class="wrap section" id="inizia" style="padding-top:10px">
     <FiltroEvento />
-    <div class="grid grid-3 cats">
-      {CATEGORIE.map((c) => (
-        <a href={u(`/specialita/${c.slug}/`)} class="card cat" data-prod={JSON.stringify(prodotti(c).map((i) => [allFiltro(i), !!i.veg]))}>
-          <img src={foto(c.cover)} alt={c.nome} loading="lazy" width="400" height="300" />
-          <span class="b">
-            <h2>{c.nome}</h2>
-            <span class="muted">{c.breve}</span>
-            <span class="foot"><strong>{prezzoMinimo(c)}</strong><span><span class="quanti">{prodotti(c).length} prodotti</span> <Fragment set:html={arrow} /></span></span>
-          </span>
-        </a>
+    <div class="negozio" data-vista="tutti" data-ordine={JSON.stringify(Object.fromEntries(TIPI.map((t) => [t.v, t.cat])))}>
+    <div>
+    <Consigliati />
+    <div class="tutti-prodotti">
+      <div class="testa-p"><h2>Tutti i prodotti</h2><p class="muted n-tot" role="status"></p></div>
+      <div class="nessuno" hidden>
+        <h3 class="ness-t"></h3>
+        <p>Possiamo però adattare molte ricette alle tue esigenze: raccontaci cosa ti serve, oppure guarda le altre specialità.</p>
+        <a href={CONTATTI.whatsapp} target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Scrivici su WhatsApp</a>
+      </div>
+      {CATEGORIE.filter((c) => !c.incrociata).map((c, n) => (
+        <section class="reparto" data-slug={c.slug} data-n={n} aria-label={c.nome}>
+          <h2>{c.nome} <span></span></h2>
+          {c.gruppi.map((g) => (
+            <div class="gruppo">
+              {g.t && <h3 class="gt">{g.t}</h3>}
+              <div class="grid grid-4">{g.items.map((item) => <ProductCard item={item} />)}</div>
+            </div>
+          ))}
+        </section>
       ))}
-      <a href={u('/listino-prezzi/#feste')} class="card cat feste">
-        <img src={foto('pastiera-napoletana')} alt="Pastiera napoletana" loading="lazy" width="400" height="300" />
-        <span class="b">
-          <span class="eyebrow small">Solo in stagione</span>
-          <h2>Per le festività</h2>
-          <span class="muted">Pastiera, frappe, castagnole e biscotti natalizi, quando è il loro momento.</span>
-          <span class="foot"><span></span><span>Vedi i prezzi <Fragment set:html={arrow} /></span></span>
-        </span>
-      </a>
+      {/* finché nessun dolce è segnato come vegetariano nel catalogo: si chiede, non si nasconde e basta */}
+      <p class="dolci-veg" hidden>Cerchi dolci adatti ai vegetariani? <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">Scrivici</a>: ti diciamo noi quali scegliere.</p>
+      <a href={u('/listino-prezzi/#feste')} class="feste"><strong>Per le festività</strong><span>Pastiera, frappe, castagnole e biscotti natalizi, quando è il loro momento.</span><span class="vp">Vedi i prezzi <Fragment set:html={arrow} /></span></a>
     </div>
-    <p class="small muted" style="margin-top:22px">In ogni categoria trovi il filtro <span class="badge badge-veg">Vegetariano</span> per vedere solo i prodotti senza carne né pesce.</p>
+    </div>
+    <CarrelloPannello />
+    </div>
+    <p class="small muted" style="margin-top:22px">Cerchi piatti senza carne né pesce? Tocca "Vegetariani" in alto.</p>
     <p class="small muted" style="margin-top:10px">Gli allergeni indicati sono quelli principali di ogni ricetta. Per intolleranze o allergie scrivici prima di ordinare: per i menu personalizzati potrebbe essere applicato un piccolo sovrapprezzo.</p>
   </section>
 
+  <DettaglioProdotto />
   <Blocchi />
 </Base>
 
 <script>
-  import { leggiEvento, adatto, mostraTutti, filtra } from '../../lib/evento';
-  // con "Il tuo evento" ogni categoria dice quanti prodotti sono adatti
+  import { leggiEvento, adatto, filtra } from '../../lib/evento';
+  const neg = document.querySelector<HTMLElement>('.negozio')!, box = document.querySelector<HTMLElement>('.tutti-prodotti')!;
+  const ORDINE = JSON.parse(neg.dataset.ordine!) as Record<string, string[]>;
+  const reparti = [...box.querySelectorAll<HTMLElement>('.reparto')], feste = box.querySelector<HTMLElement>('.feste')!;
+  const $ = (s: string) => box.querySelector<HTMLElement>(s)!;
+  const nomi = (n: number) => `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
+  // "Tutti": menu e tutte le categorie. Altrimenti solo la scelta.
   function applica() {
-    const e = leggiEvento(), attivo = filtra(e) && !mostraTutti();
-    document.querySelectorAll<HTMLElement>('[data-prod]').forEach((c) => {
-      const p = JSON.parse(c.dataset.prod!) as [string[], boolean][];
-      const n = p.filter(([all, veg]) => adatto(e, all, veg)).length;
-      c.querySelector('.quanti')!.textContent = !attivo ? `${p.length} prodotti` : n ? `${n} ${n === 1 ? 'adatto' : 'adatti'} su ${p.length}` : 'Nessuno già adatto';
-      c.classList.toggle('zero', attivo && !n);
-    });
-    document.querySelector<HTMLElement>('.inizia')!.hidden = !document.getElementById('filtro-evento')!.hidden;
+    const cat = neg.dataset.vista!, e = leggiEvento(), attivo = filtra(e), prime = ORDINE[e.tipo] ?? [];
+    let vis = 0, tot = 0;
+    for (const r of reparti) {
+      const schede = [...r.querySelectorAll<HTMLElement>('.pcard')];
+      schede.forEach((c) => { c.hidden = attivo && !adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si'); });
+      r.querySelectorAll<HTMLElement>('.gruppo').forEach((g) => { g.hidden = !g.querySelector('.pcard:not([hidden])'); });
+      const n = schede.filter((c) => !c.hidden).length, mostra = cat === 'tutti' || cat === r.dataset.slug;
+      r.querySelector('h2 span')!.textContent = attivo ? `${n} ${n === 1 ? 'adatto' : 'adatti'} su ${schede.length}` : nomi(n);
+      r.hidden = !mostra || !n;
+      if (mostra) { vis += n; tot += schede.length; }
+    }
+    // le categorie più adatte al tipo di evento vanno per prime, senza nascondere le altre
+    const pos = (r: HTMLElement) => { const i = prime.indexOf(r.dataset.slug!); return i < 0 ? 50 + +r.dataset.n! : i; };
+    [...reparti].sort((a, b) => pos(a) - pos(b)).forEach((r) => box.insertBefore(r, $('.dolci-veg')));
+    const senzaMenu = cat === 'menu' && document.querySelector<HTMLElement>('.consigliati')!.hidden;
+    box.hidden = cat === 'menu' && !senzaMenu;
+    $('.testa-p').hidden = cat !== 'tutti' || !vis;
+    $('.n-tot').textContent = attivo ? `${vis} ${vis === 1 ? 'adatto' : 'adatti'} su ${tot}` : nomi(tot);
+    feste.hidden = cat !== 'tutti';
+    $('.dolci-veg').hidden = !e.veg || cat !== 'tutti' || !!box.querySelector('[data-slug="dolci"] .pcard[data-veg="si"]');
+    $('.nessuno').hidden = cat === 'menu' ? !senzaMenu : vis > 0;
+    $('.ness-t').textContent = cat === 'menu' ? 'I menu in promozione partono da 10 persone' : "Qui non c'è un prodotto già adatto";
   }
+  addEventListener('gl-categoria', applica); // la categoria scelta la scrive Catnav in data-vista
   addEventListener('gl-evento', applica); addEventListener('pageshow', applica); applica();
 </script>
 
 <style>
-  .inizia { margin-bottom: 22px; padding: 18px 20px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 16px); }
-  .inizia[hidden] { display: none; }
-  .parti { margin-top: 16px; }
-  .cats { margin-top: 22px; }
-  .zero img, .zero .b > :not(.foot) { opacity: 0.5; }
-  .inizia h2 { font-size: 30px; }
-  .inizia ol { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
-  .inizia li { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-  .inizia li span { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-size: 14px; font-weight: 600; }
-  .inizia:target { animation: evidenzia 1.6s ease; }
-  @keyframes evidenzia { 0%, 40% { box-shadow: 0 0 0 3px var(--brand); } 100% { box-shadow: 0 0 0 3px transparent; } }
-  @media (prefers-reduced-motion: reduce) { .inizia:target { animation: none; } }
-  .cat { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
-  .cat img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .b { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  h2 { font-size: 34px; color: var(--brand-strong); }
-  .foot { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--brand-strong); }
-  .foot span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
-  .feste { --ink-muted: var(--ink-muted-tint); background: var(--surface-tint); border: 1px dashed var(--brand); }
-  @media (max-width: 719px) {
-    .cat img { aspect-ratio: 16 / 9; }
-    h2 { font-size: 30px; }
-  }
+  .testa { padding-top: 0; }
+  .negozio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+  .negozio > :global(.pannello) { margin-top: 28px; }
+  @media (max-width: 1179px) { .negozio { grid-template-columns: minmax(0, 1fr); } .negozio > :global(.pannello) { display: none; } }
+  /* con una categoria scelta i menu si nascondono */
+  .negozio:not([data-vista='tutti']):not([data-vista='menu']) :global(.consigliati) { display: none; }
+  .tutti-prodotti { margin-top: 36px; }
+  .tutti-prodotti[hidden], .tutti-prodotti [hidden] { display: none; }
+  .negozio:not([data-vista='tutti']) .tutti-prodotti { margin-top: 28px; }
+  .testa-p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-bottom: 14px; }
+  h2 { font-size: 36px; color: var(--ink); }
+  .reparto { margin-bottom: 44px; }
+  .reparto > h2 { color: var(--brand-strong); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .reparto > h2 span { font: 400 15px var(--font-sans); color: var(--ink-muted); }
+  .gt { margin: 20px 0 12px; font: 600 18px var(--font-sans); }
+  .gruppo:first-of-type .grid:first-child { margin-top: 20px; }
+  @media (min-width: 1180px) { .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  :global(.pcard[hidden]) { display: none; }
+  .nessuno { padding: 24px; border: 1px dashed var(--brand); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .nessuno h3 { font-size: 28px; }
+  .dolci-veg { margin-bottom: 24px; }
+  .feste { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 0; border-block: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .feste strong { font-family: var(--font-display); font-size: 24px; color: var(--brand-strong); }
+  .vp { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--brand-strong); }
+  @media (max-width: 719px) { h2 { font-size: 30px; } .vp { margin-left: 0; } .reparto { margin-bottom: 32px; } }
 </style>

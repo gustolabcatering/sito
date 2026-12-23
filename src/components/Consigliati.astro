@@ -1,0 +1,127 @@
+---
+// Menu in promozione proposti in base al numero di persone e al tipo di evento (pagina Specialità).
+// Persone non indicate: tutti i menu, con i buffet nel formato Small. Meno di 10 persone: nessun menu. 10-14: Apericena. 15-20 Small, 21-24 Small e Medium (sceglie il cliente), 25-34 Medium, da 35 Large.
+// Apericena Summer e Winter (prima quella di stagione) e Menu di Capodanno, nel suo periodo, sempre da 10 persone in su.
+import DettaglioMenu from './DettaglioMenu.astro';
+import { img, euro, CONTATTI, MENU, TIPI } from '../lib/site.js';
+import { INTRO_GRUPPI, ALL_MENU_ELENCO } from '../data/menu-extra.js';
+const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno.svg' };
+const SOGLIE = { s: [15, 24], m: [21, 34], p: [35, 999] }; // finale dell'id del menu: cl-s, cl-m, cl-p…
+const schede = MENU.flatMap((g) => g.menu.map((m) => {
+  const [k, f] = m.id.split('-');
+  const [da, a] = m.tipo === 'persona' ? [10, 999] : SOGLIE[f];
+  const chiave = m.id in ALL_MENU_ELENCO ? m.id : k;
+  if (!(chiave in ALL_MENU_ELENCO)) throw new Error(`Menu "${m.id}": aggiungi gli allergeni in ALL_MENU_ELENCO (menu-extra.js)`);
+  return {
+    m, k, da, a, all: ALL_MENU_ELENCO[chiave], foto: FOTO[chiave],
+    nome: k === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
+    // anteprima sulla card: solo i nomi, senza quantità e parentesi
+    breve: m.voci.filter((v) => !v.startsWith('§')).map((v) => v.replace(/\s*[(:].*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim()).join(', '),
+  };
+}));
+---
+<section class="consigliati" aria-labelledby="cons-t" data-tipi={JSON.stringify(Object.fromEntries(TIPI.map((t) => [t.v, t.menu])))} hidden>
+  <h2 id="cons-t"></h2>
+  <p class="intro muted"></p>
+  <ul class="lista">
+    {schede.map((s) => (
+      <li class="card" data-k={s.k} data-id={s.m.id} data-da={s.da} data-a={s.a} data-prezzo={s.m.prezzo} data-tipo={s.m.tipo} data-dal={s.m.dal} data-al={s.m.al} data-all={s.all ? s.all.join('|') : '?'} hidden>
+        <div class="ph"><img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" /><span class="badge badge-brand cons" hidden>Consigliato per il tuo evento</span></div>
+        <div class="b">
+          <h3>{s.nome}</h3>
+          <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
+          <p class="muted per">{s.m.sott}</p>
+          <p class="avv" hidden></p>
+          <p class="breve">{s.breve}</p>
+          <button type="button" class="dentro" data-dentro={s.m.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${s.nome}`}>Mostra menu</button>
+          <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="scroller-hint"></p>
+  <p class="oltre" hidden>Siete più di 44? Puoi aggiungere un altro pacchetto o completare con i prodotti qui sotto. Se preferisci, <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> e lo componiamo insieme.</p>
+</section>
+<DettaglioMenu />
+
+<script>
+  import { leggiEvento, avvisiMenu } from '../lib/evento';
+  const sez = document.querySelector<HTMLElement>('.consigliati')!, lista = sez.querySelector('.lista')!;
+  const TIPI = JSON.parse(sez.dataset.tipi!) as Record<string, string[]>;
+  const schede = [...lista.querySelectorAll<HTMLElement>(':scope > li')];
+  const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const inizio = sez.nextElementSibling; // con un avviso su tutti i menu la sezione scende sotto le categorie
+  const cats = document.querySelector('.tutti-prodotti');
+  function disegna() {
+    const e = leggiEvento(), d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const stagione = md >= '05-01' && md <= '09-30' ? 'ap-su' : 'ap-wi';
+    const consigliati = TIPI[e.tipo] ?? [];
+    const viste: { s: HTMLElement; o: number; avviso: boolean }[] = [];
+    for (const s of schede) {
+      const k = s.dataset, id = k.id!;
+      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : (k.tipo === 'persona' || id.endsWith('-s'))) || (!!k.dal && !(md >= k.dal && md <= k.al!));
+      if (s.hidden) continue;
+      // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
+      const av = s.querySelector<HTMLElement>('.avv')!, parti = avvisiMenu(e, k.all!, k.tipo!);
+      av.hidden = !parti.length;
+      av.textContent = '';
+      if (parti.length) {
+        const b = document.createElement('strong'); b.textContent = parti.join(' ');
+        av.append(b, ' Scrivici prima di ordinare: vediamo insieme come adattarlo.');
+      }
+      const cons = consigliati.includes(k.k!) && !parti.length;
+      s.querySelector<HTMLElement>('.cons')!.hidden = !cons;
+      if (k.tipo === 'persona') s.querySelector('.per')!.textContent = e.persone ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone';
+      const i = consigliati.indexOf(k.k!);
+      viste.push({ s, avviso: !!parti.length, o: (parti.length ? 100 : 0) + (i < 0 ? 10 + schede.indexOf(s) : i) + (k.k === 'ap' && id !== stagione ? (i < 0 ? 1.5 : 0.1) : 0) });
+    }
+    viste.sort((a, b) => a.o - b.o).forEach((v) => lista.append(v.s));
+    sez.hidden = !viste.length;
+    const n = viste.length;
+    lista.classList.toggle('uno', n < 3);
+    lista.style.setProperty('--col', String(n === 4 ? 2 : 3)); // a lato c'è "Il tuo preventivo"
+    const hint = sez.querySelector<HTMLElement>('.scroller-hint')!; hint.hidden = n < 2; hint.textContent = `${n} menu: scorri per vederli tutti`;
+    const tutti = viste.length > 0 && viste.every((v) => v.avviso);
+    sez.querySelector('h2')!.textContent = !e.persone ? (tutti ? 'Menu da adattare insieme' : 'I nostri menu in promozione') : tutti ? `Menu per ${e.persone} persone, da adattare insieme` : `I nostri menu per ${e.persone} persone`;
+    sez.querySelector('.intro')!.textContent = tutti
+      ? 'Con le esigenze che ci hai indicato, questi menu vanno rivisti insieme prima di ordinare.'
+      : !e.persone ? 'I buffet sono anche per 30 e 40 persone. Se indichi in quanti sarete, ti mostriamo il formato giusto.'
+      : e.persone > 20 && e.persone < 25 ? 'Siete a metà tra due formati: Small è pensato per 20 persone, Medium per 30. Scegli quello che preferisci.'
+      : e.tipo.startsWith('Pranzo') ? 'Già composti e a prezzo speciale. Per un pranzo o una cena, qui sotto trovi anche primi e secondi piatti.' : 'Già composti e a prezzo speciale: scegli quello che ti piace e, se vuoi, aggiungi altri prodotti.';
+    sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
+    if (tutti && cats) cats.after(sez); else inizio?.before(sez);
+  }
+  addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
+</script>
+
+<style>
+  .consigliati { margin-top: 28px; }
+  .consigliati[hidden], .consigliati [hidden] { display: none; }
+  h2 { font-size: 34px; color: var(--brand-strong); }
+  .intro { margin-top: 4px; }
+  .lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--col, 3), minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1179px) { .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .lista.uno { grid-template-columns: repeat(auto-fit, minmax(250px, 400px)); }
+  .lista > li { display: flex; flex-direction: column; min-width: 0; }
+  .ph { position: relative; }
+  .ph img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--surface-tint); }
+  .cons { position: absolute; left: 12px; top: 12px; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 14px; }
+  .b { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
+  h3 { font-size: 28px; }
+  .prezzo { font-size: 24px; font-weight: 600; color: var(--brand-strong); line-height: 1.2; }
+  .prezzo small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
+  .avv { padding: 8px 12px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
+  .breve { font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .breve::first-letter { text-transform: uppercase; }
+  .dentro { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .acq { margin-top: auto; padding-top: 4px; }
+  .acq .btn { width: 100%; min-height: 44px; }
+  .oltre { margin-top: 14px; }
+  @media (max-width: 719px) {
+    h2 { font-size: 30px; }
+    .lista, .lista.uno { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 0 16px 4px; scroll-padding: 0 16px; }
+    .lista::-webkit-scrollbar { display: none; }
+    .lista > li { flex: 0 0 84%; scroll-snap-align: start; }
+    .lista > li:only-child { flex-basis: 100%; }
+  }
+</style>

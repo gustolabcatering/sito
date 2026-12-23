@@ -7,23 +7,7 @@ import css from '../generated/preventivo.css?raw';
 ---
 <Base title="Calcola preventivo" description="Calcola il preventivo per il tuo evento con GustoLab Catering Homemade: scegli prodotti e menu, poi invia la richiesta su WhatsApp o via email." current="preventivo" rapidi={false}>
   <style is:inline set:html={css}></style>
-  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } #contenuto { padding: 0; }</style>
-  <script is:inline>
-    // Pulsanti di testata come nelle altre pagine: con prodotti "Il tuo preventivo" con il numero (qui si è
-    // già nel riepilogo: riporta in cima), vuoto "Calcola preventivo" verso le Specialità.
-    addEventListener('gl-voci', (e) => {
-      const n = e.detail;
-      document.querySelectorAll('a[data-cta], a[data-lista]').forEach((a) => {
-        if (!a.dataset.vuoto) { a.dataset.vuoto = a.getAttribute('href'); a.dataset.orig = a.textContent; }
-        a.setAttribute('href', n ? '#contenuto' : a.dataset.vuoto);
-        if (a.matches('[data-lista]')) {
-          const c = a.querySelector('.cnt-l'); c.textContent = n; c.hidden = !n;
-          return;
-        }
-        a.textContent = n ? 'Il tuo preventivo ' : a.dataset.orig;
-        if (n) { const b = document.createElement('span'); b.className = 'cnt'; b.textContent = n; a.append(b); }
-      });
-    });
-  </script>
+  <!-- qui si è già nel riepilogo: niente pulsante "Calcola preventivo" in testata e nel menu, e la finestra delle domande non c'è (Base.astro) -->
+  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } #contenuto { padding: 0; } .site-header a[data-cta], .site-header a[data-lista] { display: none !important; } .site-header .burger { margin-left: auto; margin-right: 0; }</style>
   <div class="prev-app"><Fragment set:html={html} /></div>
 </Base>

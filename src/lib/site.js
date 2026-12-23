@@ -163,6 +163,17 @@ export function allFiltro(item) {
 // (anche come noci, nocciole…) filtra comunque i prodotti; le etichette sulle schede restano.
 export const ALLERGENI = ORDINE_ALL.filter((a) => a !== 'frutta a guscio');
 
+// Tipo di evento: "v" è la voce del passo "I tuoi dati" (EV in src.html del preventivo: devono restare uguali),
+// "t" l'etichetta breve. "menu" = menu consigliati, "cat" = categorie messe per prime. Non nasconde mai nulla.
+export const TIPI = [
+  { v: 'Compleanno / festa', t: 'Compleanno o festa', menu: ['cl'], cat: ['salato', 'finger-food', 'dolci'] },
+  { v: 'Aperitivo / buffet', t: 'Aperitivo o buffet', menu: ['ap', 'sa'], cat: ['finger-food', 'salato', 'dolci'] },
+  { v: 'Pranzo o cena in famiglia', t: 'Pranzo o cena', menu: [], cat: ['primi-piatti', 'secondi-piatti', 'contorni', 'dolci'] },
+  { v: 'Cerimonia (comunione, battesimo, laurea…)', t: 'Cerimonia', menu: ['cl'], cat: ['salato', 'finger-food', 'primi-piatti'] },
+  { v: 'Evento aziendale', t: 'Evento aziendale', menu: ['sa'], cat: ['finger-food', 'salato', 'dolci'] },
+  { v: 'Altro', t: 'Altro', menu: [], cat: [] },
+];
+
 export const MENU = catalogo.menu;
 
 // ---- Carrello unico (stesso formato del preventivo) -----------------------

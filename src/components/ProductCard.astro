@@ -1,15 +1,10 @@
 ---
-// Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo, descrizione breve, allergeni.
+// Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo e resa. Descrizione e allergeni si aprono con "Dettagli" (o toccando la foto).
 import { foto, prezzo, idCarrello, allFiltro, u } from '../lib/site.js';
 import { RICETTE } from '../data/ricette.js';
 import Icona from './Icona.astro';
 const { item } = Astro.props;
 const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
-function breve(t = '', n = 110) {
-  if (t.length <= n) return t;
-  const cut = t.slice(0, n);
-  return cut.slice(0, cut.lastIndexOf(' ')) + '…';
-}
 // Resa dalle grammature (campo "nota" del preventivo), mostrata sempre sulla scheda
 const resa = (item.nota ?? '').replace(/1kg/g, '1 kg').replace(/(\d) pz\b/g, '$1 pezzi').replace(/cad\./, 'l\'uno');
 const ric = RICETTE.find((r) => r.prodotto === item.n);
@@ -35,11 +30,14 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
     <h3>{item.n}</h3>
     <p class="price">{prezzo(item.p, item.u)}</p>
     {resa && <p class="resa"><Icona nome="bilancia" size={16} /><span>{resa}</span></p>}
-    {item.desc && <p class="desc">{breve(item.desc)}</p>}
-    {ric && <a class="ric" href={u(`/ricette/${ric.slug}/`)}>Storia e ricetta →</a>}
-    <div class="tags">
-      {veg && <span class="badge badge-veg">{veg}</span>}
-      {(item.all ?? []).map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}
+    <button type="button" class="det-btn" data-det aria-haspopup="dialog" aria-label={`Dettagli: ${item.n}`}>Dettagli</button>
+    {/* contenuto della finestra (DettaglioProdotto.astro): descrizione intera, allergeni, ricetta */}
+    <div class="det" hidden>
+      {veg && <p><span class="badge badge-veg">{veg}</span></p>}
+      {item.desc && <p>{item.desc}</p>}
+      <h3>Allergeni</h3>
+      {(item.all ?? []).length ? <p class="tag">{item.all.map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}</p> : <p>Senza allergeni principali</p>}
+      {ric && <p><a href={u(`/ricette/${ric.slug}/`)}>Storia e ricetta</a></p>}
     </div>
     <div class="acq" data-acq data-t="p" data-i={idCarrello(item.n)}>
       <button type="button" class="btn btn-secondary btn-sm add">
@@ -52,9 +50,11 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
 <style>
   .resa { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.35; color: var(--brand-strong); background: var(--surface-tint); border-radius: 8px; padding: 5px 8px; align-self: flex-start; }
   .resa :global(svg) { flex: none; margin-top: 1px; }
-  .ric { font-size: 14px; color: var(--brand-strong); align-self: flex-start; }
   .pcard { display: flex; flex-direction: column; }
-  .acq { margin-top: 8px; display: flex; flex-direction: column; }
+  .det-btn { align-self: flex-start; min-height: 40px; margin-top: auto; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .det[hidden] { display: none; }
+  .pcard > img, .track img { cursor: pointer; }
+  .acq { margin-top: 2px; display: flex; flex-direction: column; }
   .add { align-self: stretch; }
   @media (max-width: 719px) { .add { min-height: 40px; padding: 0 10px; font-size: 14px; } .add .lungo { display: none; } }
   .add.ok { background: var(--brand); color: var(--on-brand); }
@@ -79,14 +79,11 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
   .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   h3 { font-family: var(--font-sans); font-weight: 500; font-size: 16px; line-height: 1.3; }
   .price { font-weight: 600; color: var(--brand-strong); }
-  .desc { font-size: 14px; color: var(--ink-muted); }
-  .tags { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
   @media (max-width: 719px) {
     .pcard > img, .track img, .ph { aspect-ratio: 1 / 1; }
     .body { padding: 10px 10px 12px; gap: 4px; }
     h3, .price { font-size: 15px; }
-    .desc { display: none; }
-  }
+    }
 </style>
 
 <script>

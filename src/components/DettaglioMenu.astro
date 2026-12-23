@@ -1,0 +1,68 @@
+---
+// Finestra "Mostra menu": contenuto completo, allergeni e "Aggiungi". Una per menu, si apre da qualunque
+// pulsante con data-dentro="<id del menu>" (Specialità e Menu buffet). Va messa una volta sola nella pagina.
+import { img, euro, MENU } from '../lib/site.js';
+import { INTRO_GRUPPI, ALL_MENU_ELENCO, ALLERGENI_MENU } from '../data/menu-extra.js';
+const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno.svg' };
+const schede = MENU.flatMap((g) => g.menu.map((m) => {
+  const chiave = m.id in ALL_MENU_ELENCO ? m.id : m.id.split('-')[0];
+  return {
+    m, foto: FOTO[chiave], all: ALL_MENU_ELENCO[chiave]?.join('|') ?? '?',
+    nome: m.id === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
+    allergeni: ALLERGENI_MENU[m.id] ?? INTRO_GRUPPI[g.gruppo]?.allergeni ?? null,
+  };
+}));
+---
+{schede.map((s) => (
+  <dialog class="dett" data-all={s.all} data-tipo={s.m.tipo} data-prezzo={s.m.prezzo} data-sott={s.m.sott} id={`dett-${s.m.id}`} aria-labelledby={`dett-t-${s.m.id}`}>
+    <button type="button" class="x" data-dett-x aria-label="Chiudi">×</button>
+    <img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" />
+    <div class="corpo">
+      <h2 id={`dett-t-${s.m.id}`}>{s.nome}</h2>
+      <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
+      <p class="muted d-per"></p>
+      <p class="avv d-avv" hidden></p>
+      <h3>Il menu comprende</h3>
+      <ul class="voci">{s.m.voci.map((v) => v.startsWith('§') ? <li class="sez">{v.slice(1)}</li> : <li>{v}</li>)}</ul>
+      <p class="small muted">{s.allergeni ? `Allergeni: ${s.allergeni}.` : 'Allergeni da confermare: chiedili a noi prima di ordinare.'}</p>
+    </div>
+    <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary add">Aggiungi al preventivo</button></div>
+  </dialog>
+))}
+
+<script>
+  import { leggiEvento, avvisiMenu } from '../lib/evento';
+  const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  document.addEventListener('click', (ev) => {
+    const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-dentro]');
+    if (b) {
+      const d = document.getElementById('dett-' + b.dataset.dentro) as HTMLDialogElement, k = d.dataset, e = leggiEvento();
+      d.querySelector('.d-per')!.textContent = k.tipo !== 'persona' ? k.sott! : e.persone >= 10 ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone';
+      const a = d.querySelector<HTMLElement>('.d-avv')!, parti = avvisiMenu(e, k.all!, k.tipo!);
+      a.hidden = !parti.length; a.textContent = '';
+      if (parti.length) { const f = document.createElement('strong'); f.textContent = parti.join(' '); a.append(f, ' Scrivici prima di ordinare: vediamo insieme come adattarlo.'); }
+      d.showModal(); d.scrollTop = 0;
+    } else if (t.matches('dialog.dett') || t.closest('[data-dett-x]')) t.closest('dialog')!.close();
+  });
+</script>
+
+<style>
+  h2 { font-size: 34px; color: var(--brand-strong); }
+  .prezzo { font-size: 24px; font-weight: 600; color: var(--brand-strong); line-height: 1.2; }
+  .prezzo small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
+  .avv { padding: 8px 12px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
+  .avv[hidden] { display: none; }
+  .dett { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 0; background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-float); }
+  .dett::backdrop { background: rgba(59, 42, 32, 0.45); }
+  .dett img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; }
+  .dett .x { position: sticky; top: 10px; z-index: 1; float: right; margin: 10px 10px -54px 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-card); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-float); }
+  .corpo { padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .corpo h3 { margin-top: 12px; font: 600 18px var(--font-sans); }
+  .voci { list-style: none; margin: 0 0 10px; padding: 0; }
+  .voci li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .voci .sez { padding-top: 14px; font-weight: 600; color: var(--brand-strong); }
+  .dett .acq { position: sticky; bottom: 0; margin: 0; padding: 12px 22px 14px; background: var(--surface-card); border-top: 1px solid var(--line); }
+  .dett .acq .btn { min-height: 48px; }
+  .dett .acq .add { width: 100%; }
+  @media (max-width: 719px) { h2 { font-size: 30px; } }
+</style>

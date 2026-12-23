@@ -1,9 +1,10 @@
 // "Partiamo dal tuo evento": persone e allergeni chiesti all'inizio del preventivo (finestra e assistente).
 // Si salvano nello stesso stato del preventivo (localStorage "gl-prev"), così il passo "I tuoi dati"
 // li ritrova già compilati: nPers = numero di persone, F.int = intolleranze o allergie.
+// F.evento = tipo di evento (stesse voci del passo "I tuoi dati", vedi TIPI in site.js).
 // F.al = allergeni da evitare (filtrano i prodotti), F.altro = scritti a mano (non filtrano), F.soloVeg.
 
-export type Evento = { persone: number; al: string[]; altro: string[]; veg: boolean };
+export type Evento = { persone: number; tipo: string; al: string[]; altro: string[]; veg: boolean };
 
 /** Parole con cui i clienti indicano gli allergeni del listino. */
 const SINONIMI: Record<string, string[]> = {
@@ -24,9 +25,15 @@ function stato(): any {
   try { return JSON.parse(localStorage.getItem('gl-prev') || '{}') || {}; } catch { return {}; }
 }
 
+/** C'è già qualcosa nel preventivo? */
+export function preventivoIniziato() {
+  const s = stato();
+  return [...Object.values(s.qty || {}), ...Object.values(s.mq || {})].some((q) => +(q as number) > 0);
+}
+
 export function leggiEvento(): Evento {
   const s = stato(), F = s.F || {};
-  return { persone: +s.nPers || 0, al: F.al || [], altro: F.altro || [], veg: !!F.soloVeg };
+  return { persone: +s.nPers || 0, tipo: F.evento || '', al: F.al || [], altro: F.altro || [], veg: !!F.soloVeg };
 }
 
 /** Testo per il campo "Intolleranze o allergie" della richiesta. */
@@ -44,7 +51,7 @@ export function salvaEvento(e: Evento) {
     if (nuovi.length) F.int += ', ' + nuovi.join(', ');
   }
   s.qty ||= {}; s.mq ||= {}; s.nPers = e.persone;
-  s.F = { ...F, al: e.al, altro: e.altro, soloVeg: e.veg };
+  s.F = { ...F, evento: e.tipo, al: e.al, altro: e.altro, soloVeg: e.veg };
   try { localStorage.setItem('gl-prev', JSON.stringify(s)); sessionStorage.removeItem('gl-tutti'); } catch { /* niente */ }
   dispatchEvent(new Event('gl-evento'));
 }
@@ -67,6 +74,18 @@ export function capisci(testo: string): { al: string[]; altro: string[]; veg: bo
 }
 
 export const filtra = (e: Evento) => e.al.length > 0 || e.veg;
-export const mostraTutti = () => { try { return sessionStorage.getItem('gl-tutti') === '1'; } catch { return false; } };
 /** Il prodotto va bene? "all" sono i suoi allergeni, compresi quelli ancora da confermare. */
 export const adatto = (e: Evento, all: string[], veg: boolean) => !e.al.some((a) => all.includes(a)) && (!e.veg || veg);
+
+/** Avvisi di un menu rispetto alle scelte del cliente. "all": allergeni separati da |, "?" se non ancora confermati. */
+export function avvisiMenu(e: Evento, all: string, tipo: string): string[] {
+  const parti: string[] = [];
+  if (all === '?') { if (e.al.length || e.altro.length) parti.push('Allergeni da confermare.'); }
+  else {
+    const c = e.al.filter((a) => all.split('|').includes(a)).sort((a, b) => +(a === 'pesce') - +(b === 'pesce'));
+    if (c.length) parti.push(`Contiene ${c.map((a) => (a === 'pesce' && tipo === 'fisso' ? 'pesce in alcuni tramezzini' : a === 'frutta a guscio' ? 'frutta a guscio in alcuni bottoncini' : a)).join(', ')}.`);
+    if (e.altro.length) parti.push(`Da verificare: ${e.altro.join(', ')}.`);
+  }
+  if (e.veg) parti.push('Non è pensato solo per vegetariani.');
+  return parti;
+}
