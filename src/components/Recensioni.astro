@@ -6,7 +6,7 @@ const lista = set === 'home' ? RECENSIONI_HOME : RECENSIONI_CHI_SIAMO;
 ---
 <section class="wrap section">
   <h2 class="section-title">{titolo}<span class="rating"><span class="stars" aria-hidden="true">★★★★★</span> {RECENSIONI_GOOGLE.media} su Google · {RECENSIONI_GOOGLE.totale} recensioni</span></h2>
-  <div class="grid grid-3 scroller" role="region" aria-label="Recensioni">
+  <div class="grid grid-3 scroller" role="region" aria-label="Recensioni" tabindex="0">
     {lista.map((r) => (
       <figure class="card rev">
         <div class="stars" aria-label="5 stelle su 5">★★★★★</div>

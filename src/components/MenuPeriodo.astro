@@ -32,7 +32,8 @@ const boxes = STAGIONI.map((s) => {
     items.push({ nome: m.gruppo, img: img(ILLUSTRAZIONI[id] ?? 'hero.webp'), prezzo: `${euro(m.prezzo)} ${m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}`, all: null, t: 'm', i: id, dal: m.dal, al: m.al });
   }
   if (!items.length) return null;
-  return { ...s, items, href: u('/listino-prezzi/#feste'), cta: 'Vedi i prezzi delle feste' };
+  const extra = items.find((i) => i.t === 'm');
+  return { ...s, items, extra, href: u('/listino-prezzi/#feste'), cta: 'Vedi i prezzi delle feste' };
 }).filter(Boolean);
 ---
 <section class="wrap section periodo" aria-label="Menu del periodo" hidden>
@@ -41,7 +42,7 @@ const boxes = STAGIONI.map((s) => {
       <div class="testo">
         <span class="badge badge-brand">{b.eyebrow}</span>
         <h2>{b.titolo}</h2>
-        <p class="muted">{b.testo}</p>
+        <p class="muted">{b.testo}{b.testoMenu && b.extra && <span data-mostra-dal={b.extra.dal} data-mostra-al={b.extra.al}> {b.testoMenu}</span>}</p>
         <div class="btns">
           <a href={b.href} class="btn btn-secondary btn-sm">{b.cta}</a>
         </div>
@@ -99,7 +100,7 @@ const boxes = STAGIONI.map((s) => {
 
 <style>
   .periodo[hidden], .box[hidden] { display: none; }
-  .box { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; padding: 26px; background: var(--surface-tint); border-color: var(--surface-tint); align-items: center; }
+  .box { --ink-muted: var(--ink-muted-tint); display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; padding: 26px; background: var(--surface-tint); border-color: var(--surface-tint); align-items: center; }
   .testo { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
   h2 { font-size: 40px; line-height: 1.05; color: var(--brand-strong); }
   .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }

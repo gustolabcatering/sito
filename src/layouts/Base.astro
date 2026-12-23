@@ -104,6 +104,34 @@ const schema = {
     {rapidi && <Contatti />}
     {rapidi && <Carrello />}
     <script>
+      // Su telefono il pulsante dell'assistente si sposta quando coprirebbe un pulsante della pagina
+      // ("Aggiungi", "Avanti: i tuoi dati"…): sopra o sotto, dove serve meno spazio.
+      const fab = document.querySelector<HTMLElement>('.contatti-rapidi .fab, .prev-app .fab');
+      if (fab) {
+        const stretto = matchMedia('(max-width: 719px)');
+        const SEL = 'main .btn, main .add, main .acq, main .cta, main .fatto, main .prev-app .tot, main button[type="submit"]';
+        fab.style.transition = 'translate .15s ease, background .15s';
+        let dy = 0, t = 0;
+        const sposta = () => {
+          let nuovo = 0;
+          if (stretto.matches && fab.getAttribute('aria-expanded') !== 'true') {
+            const f = fab.getBoundingClientRect(), su = f.top - dy, giu = f.bottom - dy, M = 8;
+            const ost = [...document.querySelectorAll<HTMLElement>(SEL)].filter((e) => !e.contains(fab) && !fab.contains(e))
+              .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height && r.right > f.left && r.left < f.right);
+            const libero = (d: number) => su + d >= innerHeight / 3 && giu + d <= innerHeight - M && !ost.some((r) => r.bottom > su + d && r.top < giu + d);
+            const prove = [0, ...ost.flatMap((r) => [r.top - M - giu, r.bottom + M - su])].sort((a, b) => Math.abs(a) - Math.abs(b));
+            nuovo = prove.find(libero) ?? 0;
+          }
+          if (Math.abs(nuovo - dy) < 1) return;
+          dy = nuovo; fab.style.translate = dy ? `0 ${Math.round(dy)}px` : '';
+        };
+        const poi = () => { clearTimeout(t); t = window.setTimeout(sposta, 200); };
+        addEventListener('scroll', poi, { passive: true }); addEventListener('resize', poi); addEventListener('load', poi);
+        document.addEventListener('click', poi); addEventListener('gl-voci', poi);
+        document.addEventListener('transitionend', (e) => { if (e.target !== fab) poi(); }); // blocchi che compaiono scorrendo
+      }
+    </script>
+    <script>
       // Contenuti a tempo (es. Menu di Capodanno): visibili solo tra data-mostra-dal e data-mostra-al (MM-GG)
       {
         const oggi = new Date(); const md = (oggi.getMonth() + 1) * 100 + oggi.getDate();

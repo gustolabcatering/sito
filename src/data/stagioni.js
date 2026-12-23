@@ -10,7 +10,9 @@ export const STAGIONI = [
     dal: '12-01', al: '01-06',
     eyebrow: 'Per le feste di Natale e Capodanno',
     titolo: 'Natale e Capodanno, fatti in casa',
-    testo: 'Biscotti assortiti e pangiallo da portare in tavola o da regalare, e il Menu di Capodanno per festeggiare a casa senza pensieri.',
+    testo: 'Biscotti assortiti e pangiallo da portare in tavola o da regalare.',
+    // frase in più, visibile solo finché il Menu di Capodanno si può ordinare (stesse date del menu)
+    testoMenu: 'E il Menu di Capodanno, per festeggiare a casa senza pensieri.',
     prodotti: ['Biscotti natalizi', 'Pangiallo'],
     // menu del preventivo da mostrare insieme ai prodotti; se hanno "dal"/"al" spariscono da soli fuori periodo
     menuExtra: ['cd'],

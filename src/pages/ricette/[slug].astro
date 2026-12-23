@@ -5,7 +5,7 @@ import Slider from '../../components/Slider.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import Icona from '../../components/Icona.astro';
 import catalogo from '../../data/catalogo.json';
-import { RICETTE } from '../../data/ricette.js';
+import { RICETTE, categoriaRicetta } from '../../data/ricette.js';
 import { u, img, prezzo, euro, idCarrello } from '../../lib/site.js';
 
 export function getStaticPaths() {
@@ -16,9 +16,34 @@ const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items.map((i
 const p = tutti.find((i) => i.n === r.prodotto);
 if (!p) console.warn(`Ricetta "${r.slug}": prodotto "${r.prodotto}" non trovato nel preventivo`);
 const slides = r.foto.map((f) => ({ src: img(f.file), t: f.t, alt: f.alt }));
+// Dati strutturati per Google (schema.org/Recipe), presi dagli stessi campi della pagina
+const durata = (t = '') => {
+  const h = t.match(/(\d+)\s*or[ae]/)?.[1], m = t.match(/(\d+)\s*minut/)?.[1];
+  return h || m ? `PT${h ? h + 'H' : ''}${m ? m + 'M' : ''}` : undefined;
+};
+const pagina = new URL(Astro.url.pathname, Astro.site).href;
+const schemaRicetta = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: r.titolo,
+  description: r.sottotitolo,
+  image: r.foto.map((f) => new URL(img(f.file), Astro.site).href),
+  author: { '@type': 'Organization', name: 'GustoLab Catering Homemade', url: Astro.site?.toString() },
+  inLanguage: 'it',
+  recipeCategory: categoriaRicetta(r) || undefined,
+  recipeYield: r.dosi ?? undefined,
+  totalTime: durata(r.prontoIn),
+  cookTime: durata(r.tempo),
+  recipeIngredient: r.ingredienti.flatMap((g) => g.voci),
+  recipeInstructions: r.procedimento.map((f, i) => ({
+    '@type': 'HowToSection', name: f.fase,
+    itemListElement: f.passi.map((text) => ({ '@type': 'HowToStep', text, url: `${pagina}#fase-${i + 1}` })),
+  })),
+};
 const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
 ---
 <Base title={`${r.titolo} – ricetta e novità`} description={`${r.titolo} fatti in casa da GustoLab: ${r.sottotitolo} Ingredienti, allergeni, conservazione e prezzo.`} current="ricette">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaRicetta).replace(/</g, '\\u003c')} />
   <section class="wrap page-head">
     <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/ricette/')}>Ricette</a> › {r.titolo}</p>
   </section>

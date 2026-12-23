@@ -7,6 +7,7 @@
   --surface-tint: #f6e3d6;
   --ink: #3b2a20;
   --ink-muted: #7a6657;
+  --ink-muted-tint: #6f5b4d; /* testo secondario sul fondo rosato (contrasto AA) */
   --line: #e3d5bc;
   --brand: #b85c38;
   --brand-strong: #9a4727;
@@ -37,6 +38,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.
 p, figure, blockquote, ul { margin: 0; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* "Vai al contenuto": compare quando ci si arriva con la tastiera */
+a.sr-only:focus { position: fixed; left: 12px; top: 12px; z-index: 100; width: auto; height: auto; clip: auto; padding: 10px 18px; border-radius: var(--radius-pill); background: var(--surface-card); color: var(--brand-strong); font-weight: 600; box-shadow: var(--shadow-float); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 .section { padding-block: 48px; }
