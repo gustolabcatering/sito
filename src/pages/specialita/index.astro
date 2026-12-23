@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
 import Consigliati from '../../components/Consigliati.astro';
 import Blocchi from '../../components/Blocchi.astro';
@@ -10,7 +11,10 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 <Base title="Le nostre specialità" description="Salato, primi e secondi piatti, contorni e dolci fatti in casa da GustoLab Catering: prezzi e allergeni prodotto per prodotto." current="specialita">
   <section class="wrap page-head">
     <p class="breadcrumb"><a href={u('/')}>Home</a> › Specialità</p>
-    <p class="eyebrow" style="margin-top:22px">Specialità homemade</p>
+  </section>
+  <Catnav />
+  <section class="wrap page-head testa">
+    <p class="eyebrow">Specialità homemade</p>
     <h1>Le nostre specialità</h1>
     <p class="lead">Tutto preparato in casa, con gli allergeni indicati prodotto per prodotto. I prezzi sono quelli del listino: nel preventivo online vedi subito il totale. Per molti prodotti al kg trovi anche la resa: quanti pezzi, fette o porzioni vengono.</p>
     <a href={u('/listino-prezzi/')} class="btn btn-secondary btn-sm" style="margin-top:18px"><Icona nome="elenco" size={18} /> Vedi il listino prezzi</a>
@@ -82,7 +86,8 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 </script>
 
 <style>
-  .inizia { margin-bottom: 22px; padding: 18px 20px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 16px); }
+  .testa { padding-top: 0; }
+  .inizia { margin-bottom: 22px; padding: 18px 20px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 84px); }
   .inizia[hidden] { display: none; }
   .parti { margin-top: 16px; }
   .componi { margin-top: 36px; color: var(--ink); }

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import CarrelloPannello from '../../components/CarrelloPannello.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, foto, CONTATTI, CATEGORIE, prodotti, prezzoMinimo } from '../../lib/site.js';
@@ -19,11 +20,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   <section class="wrap page-head">
     <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/specialita/')}>Specialità</a> › {cat.nome}</p>
   </section>
-  <nav class="catnav" aria-label="Categorie">
-    <div class="wrap">
-      {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.nome}</a>)}
-    </div>
-  </nav>
+  <Catnav attuale={cat.slug} />
   <section class="wrap">
     <h1>{cat.titolo}</h1>
     <p class="lead">{cat.intro}</p>
@@ -98,9 +95,6 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 </script>
 
 <style>
-  .catnav { position: sticky; top: var(--header-h); z-index: 20; background: var(--surface-page); padding: 14px 0; border-bottom: 1px solid var(--line); margin: 16px 0 28px; }
-  .catnav .wrap { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-  .catnav .wrap::-webkit-scrollbar { display: none; }
   h1 { font-size: 60px; }
   .lead { margin-top: 14px; }
   .filtri { scroll-margin-top: calc(var(--header-h) + 90px); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
@@ -125,7 +119,6 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   .altra strong { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   @media (max-width: 1023px) { .altre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 719px) {
-    .catnav { margin: 10px 0 18px; padding: 12px 0; }
     h1 { font-size: 40px; line-height: 1; }
     .gruppo { margin-top: 26px; }
     .gruppo h2 { font-size: 28px; margin-bottom: 12px; }

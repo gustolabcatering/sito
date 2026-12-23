@@ -73,7 +73,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     $('.extra').innerHTML = senzaChip.map((x) => `<button type="button" class="chip" aria-pressed="true" data-ev-togli="${esc(x)}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('') + e.altro.map((x, i) => `<button type="button" class="chip" aria-pressed="true" data-ev-via="${i}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('');
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
     const q = e.al.length + e.altro.length + (e.veg ? 1 : 0);
-    $('.quante').textContent = q ? `${q} ${q === 1 ? 'scelta' : 'scelte'}` : 'Facoltativo';
+    $('.quante').textContent = q ? `${q} ${q === 1 ? 'scelta' : 'scelte'}` : '';
     if (e.persone) $('#ev-en').hidden = true;
     if (e.tipo) $('#ev-et').hidden = true;
     $('.azioni .btn').textContent = resta ? 'Aggiorna' : 'Vedi le nostre proposte';

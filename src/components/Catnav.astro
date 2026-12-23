@@ -1,0 +1,17 @@
+---
+// Chip delle categorie, sempre visibili sotto la testata in tutte le pagine Specialità.
+import { u, CATEGORIE } from '../lib/site.js';
+const { attuale } = Astro.props;
+---
+<nav class="catnav" aria-label="Categorie">
+  <div class="wrap">
+    {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
+  </div>
+</nav>
+
+<style>
+  .catnav { position: sticky; top: var(--header-h); z-index: 20; background: var(--surface-page); padding: 14px 0; border-bottom: 1px solid var(--line); margin: 16px 0 28px; }
+  .catnav .wrap { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .catnav .wrap::-webkit-scrollbar { display: none; }
+  @media (max-width: 719px) { .catnav { margin: 10px 0 18px; padding: 12px 0; } }
+</style>

@@ -19,7 +19,6 @@ const matita = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stro
       {ALLERGENI.map((a) => <button type="button" class="chip" data-f-al={a} aria-pressed="false">{cap(a)}</button>)}
       <button type="button" class="chip chip-veg" data-f-veg aria-pressed="false">Solo piatti vegetariani</button>
     </div>
-    <button type="button" class="lnk" data-evento>Aggiungi un'altra allergia</button>
   </div>
   <p class="sotto"><button type="button" class="lnk" data-tutti></button>{link && <a class="lnk f-menu" href={u('/specialita/')}></a>}</p>
   <p class="avviso"><strong class="f-mano"></strong>Il filtro usa gli allergeni principali di ogni ricetta. In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
@@ -120,7 +119,7 @@ const matita = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stro
 </script>
 
 <style>
-  .filtro-evento { margin-top: 22px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 16px); }
+  .filtro-evento { margin-top: 22px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 84px); }
   .filtro-evento[hidden], .filtro-evento [hidden] { display: none; }
   .riga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .attivi { display: contents; }
