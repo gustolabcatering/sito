@@ -1,15 +1,29 @@
 ---
-// Riquadro "Il tuo evento" nelle Specialità: compare solo dopo aver risposto alla finestra o all'assistente.
-import { CONTATTI } from '../lib/site.js';
+// Filtri del preventivo nelle Specialità: compaiono dopo aver risposto alla finestra o all'assistente.
+// Persone e tipo di evento riaprono la finestra; allergeni e "vegetariani" si accendono e spengono qui.
+import { u, ALLERGENI, CONTATTI, TIPI } from '../lib/site.js';
+const { link = false } = Astro.props; // link ai menu consigliati (pagine di categoria)
+const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
+const matita = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 ---
-<div class="filtro-evento" id="filtro-evento" role="status" hidden>
-  <p class="riga"><strong class="chi"></strong><span class="cosa"></span></p>
-  <p class="az">
-    <button type="button" data-evento>Modifica</button>
-    <button type="button" data-tutti></button>
-  </p>
-  <p class="avviso">Il filtro usa gli allergeni principali di ogni ricetta. In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
-</div>
+<section class="filtro-evento" id="filtro-evento" aria-label="Il tuo evento e i filtri" data-tipi={JSON.stringify(TIPI.map((t) => [t.v, t.t]))} hidden>
+  <div class="riga">
+    <button type="button" class="chip dato" data-evento><span class="f-pers"></span><Fragment set:html={matita} /></button>
+    <button type="button" class="chip dato" data-evento><span class="f-tipo"></span><Fragment set:html={matita} /></button>
+    <button type="button" class="chip apri" aria-expanded="false" aria-controls="f-all"><span class="f-quanti"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="attivi"></span>
+  </div>
+  <div class="scelte" id="f-all" hidden>
+    <p>Tocca quello che preferisci evitare: i prodotti si aggiornano subito.</p>
+    <div class="riga">
+      {ALLERGENI.map((a) => <button type="button" class="chip" data-f-al={a} aria-pressed="false">{cap(a)}</button>)}
+      <button type="button" class="chip chip-veg" data-f-veg aria-pressed="false">Solo piatti vegetariani</button>
+    </div>
+    <button type="button" class="lnk" data-evento>Aggiungi un'altra allergia</button>
+  </div>
+  <p class="sotto"><button type="button" class="lnk" data-tutti></button>{link && <a class="lnk f-menu" href={u('/specialita/')}></a>}</p>
+  <p class="avviso"><strong class="f-mano"></strong>Il filtro usa gli allergeni principali di ogni ricetta. In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
+</section>
 
 <!-- Promemoria: quando il riquadro esce dalla vista resta una pillola in basso, che apre il dettaglio dal basso -->
 <button type="button" class="pillola" aria-haspopup="dialog" hidden>
@@ -29,31 +43,60 @@ import { CONTATTI } from '../lib/site.js';
 </dialog>
 
 <script>
-  import { leggiEvento, filtra, mostraTutti } from '../lib/evento';
+  import { leggiEvento, salvaEvento, filtra, mostraTutti, esc } from '../lib/evento';
   const el = document.getElementById('filtro-evento')!;
   const bottoni = document.querySelectorAll<HTMLButtonElement>('[data-tutti]');
   const pill = document.querySelector<HTMLButtonElement>('.pillola')!, foglio = document.querySelector<HTMLDialogElement>('.foglio')!;
+  const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
+  const TIPI = JSON.parse(el.dataset.tipi!) as [string, string][];
   let passato = false; // il riquadro è già sopra lo schermo
   const disegna = () => {
     const e = leggiEvento(), f = filtra(e), tutti = mostraTutti();
-    el.hidden = !(e.persone || f || e.altro.length);
-    el.querySelector('.chi')!.textContent = e.persone ? `Il tuo evento: ${e.persone} ${e.persone === 1 ? 'persona' : 'persone'}` : 'Il tuo evento';
-    el.querySelector('.cosa')!.textContent = [
-      e.al.length ? `Da evitare: ${e.al.join(', ')}` : '',
-      e.veg ? 'Solo piatti vegetariani' : '',
-      e.altro.length ? `Da verificare con noi: ${e.altro.join(', ')}` : '',
-    ].filter(Boolean).join(' · ');
+    el.hidden = !(e.persone || e.tipo || f || e.altro.length);
+    const chi = e.persone ? `${e.persone} ${e.persone === 1 ? 'persona' : 'persone'}` : '';
+    const tipo = TIPI.find(([v]) => v === e.tipo)?.[1] ?? e.tipo;
+    $('.f-pers').textContent = chi || 'Quante persone?';
+    $('.f-tipo').textContent = tipo || 'Che evento è?';
+    const n = e.al.length + e.altro.length + (e.veg ? 1 : 0);
+    $('.f-quanti').textContent = 'Allergie e intolleranze' + (n ? ` (${n})` : '');
+    el.querySelectorAll<HTMLElement>('[data-f-al]').forEach((b) => b.setAttribute('aria-pressed', String(e.al.includes(b.dataset.fAl!))));
+    $('[data-f-veg]').setAttribute('aria-pressed', String(e.veg));
+    // filtri accesi: sempre in vista, un tocco li toglie (a elenco aperto si vedono già lì)
+    const aperto = !document.getElementById('f-all')!.hidden;
+    $('.attivi').innerHTML = [
+      ...(aperto ? [] : e.al.map((a) => ['al', a, `No ${a}`])), ...(e.veg && !aperto ? [['veg', '', 'Solo vegetariani']] : []), ...e.altro.map((a) => ['altro', a, `${a}: da verificare`]),
+    ].map(([k, v, t]) => `<button type="button" class="chip" aria-pressed="true" data-via="${k}" data-v="${esc(v)}" aria-label="Togli il filtro ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`).join('');
+    $('.f-mano').textContent = e.altro.length ? `Il filtro non riconosce "${e.altro.join(', ')}": va verificato con noi, prodotto per prodotto. ` : '';
+    const lm = el.querySelector<HTMLElement>('.f-menu');
+    if (lm) { lm.hidden = e.persone < 10; lm.textContent = `Vedi i menu per ${chi}`; }
     bottoni.forEach((b) => { b.hidden = !f; b.textContent = tutti ? 'Mostra solo gli adatti' : 'Mostra tutti i prodotti'; });
     // la pillola serve solo se c'è un filtro da ricordare (il numero di persone da solo non nasconde nulla)
     pill.hidden = !(f && passato);
     const evita = [e.al.join(', '), e.veg ? 'solo vegetariani' : ''].filter(Boolean).join(' · ');
     pill.querySelector('.p-testo')!.textContent = tutti ? 'Filtro in pausa' : e.al.length ? `Da evitare: ${evita}` : 'Solo vegetariani';
     pill.setAttribute('aria-label', `${tutti ? 'Filtro in pausa' : 'Filtro attivo'}: ${evita}. Apri i dettagli`);
-    foglio.querySelector('h2')!.textContent = el.querySelector('.chi')!.textContent;
-    foglio.querySelector('.fg-cosa')!.textContent = el.querySelector('.cosa')!.textContent;
+    foglio.querySelector('h2')!.textContent = ['Il tuo evento', chi].filter(Boolean).join(': ');
+    foglio.querySelector('.fg-cosa')!.textContent = [
+      tipo, e.al.length ? `Da evitare: ${e.al.join(', ')}` : '', e.veg ? 'Solo piatti vegetariani' : '',
+      e.altro.length ? `Da verificare con noi: ${e.altro.join(', ')}` : '',
+    ].filter(Boolean).join(' · ');
     foglio.querySelector<HTMLElement>('.fg-avviso')!.hidden = !(e.al.length || e.altro.length);
     el.querySelector<HTMLElement>('.avviso')!.hidden = !(e.al.length || e.altro.length);
   };
+  const apri = $('.apri');
+  apri.addEventListener('click', () => { const s = document.getElementById('f-all')!; s.hidden = !s.hidden; apri.setAttribute('aria-expanded', String(!s.hidden)); disegna(); });
+  el.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+    const k = b.dataset, e = leggiEvento();
+    if (k.fAl) e.al = e.al.includes(k.fAl) ? e.al.filter((x) => x !== k.fAl) : [...e.al, k.fAl];
+    else if ('fVeg' in k) e.veg = !e.veg;
+    else if (k.via === 'al') e.al = e.al.filter((x) => x !== k.v);
+    else if (k.via === 'altro') e.altro = e.altro.filter((x) => x !== k.v);
+    else if (k.via === 'veg') e.veg = false;
+    else return;
+    salvaEvento(e);
+    if (k.via) apri.focus({ preventScroll: true }); // la chip toccata non c'è più
+  });
   new IntersectionObserver(([v]) => { passato = !v.isIntersecting && !el.hidden && v.boundingClientRect.top < innerHeight / 2; disegna(); },
     { rootMargin: '-80px 0px 0px 0px' }).observe(el);
   pill.addEventListener('click', () => {
@@ -72,15 +115,24 @@ import { CONTATTI } from '../lib/site.js';
     if (b.closest('.foglio')) (document.querySelector('.filtri') ?? document.querySelector('.cats'))?.scrollIntoView({ block: 'start' });
   }));
   addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
+  // dalla finestra si arriva direttamente qui: il riquadro era nascosto, quindi il browser non ci va da solo
+  if (location.hash === '#filtro-evento') addEventListener('load', () => el.scrollIntoView({ block: 'start' }));
 </script>
 
 <style>
-  .filtro-evento { margin-top: 22px; padding: 14px 18px; border-radius: var(--radius-md); background: var(--surface-tint); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; scroll-margin-top: calc(var(--header-h) + 80px); }
+  .filtro-evento { margin-top: 22px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 16px); }
   .filtro-evento[hidden], .filtro-evento [hidden] { display: none; }
-  .riga { display: flex; flex-wrap: wrap; gap: 0 12px; }
-  .az { display: flex; flex-wrap: wrap; gap: 0 14px; }
-  .az button { min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--brand-strong); font: 600 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .avviso { grid-column: 1 / -1; font-size: 14px; color: var(--ink-muted-tint); }
+  .riga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .attivi { display: contents; }
+  .filtro-evento :global(.chip) { min-height: 44px; gap: 8px; }
+  .dato, .apri { font-weight: 600; color: var(--brand-strong); }
+  .apri svg { transition: transform 0.15s; }
+  .apri[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .scelte { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .scelte p { margin-bottom: 10px; font-size: 15px; }
+  .lnk { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 600 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sotto { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .avviso { font-size: 14px; color: var(--ink-muted-tint); }
   .pillola { position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 25; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; max-width: min(320px, calc(100vw - 104px)); padding: 0 18px 0 14px; border: 1px solid var(--brand); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--brand-strong); font: 600 15px var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; animation: pill 0.2s ease; }
   .pillola:hover { background: var(--surface-tint); }
   .pillola svg { flex: none; }
@@ -98,7 +150,6 @@ import { CONTATTI } from '../lib/site.js';
   .fg-az .btn { padding: 0 10px; }
   .fg-avviso { margin-top: 14px; font-size: 14px; color: var(--ink-muted); }
   .foglio .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
-  @media (max-width: 719px) { .pillola { left: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); } .fg-az { grid-template-columns: 1fr; } }
+  @media (max-width: 719px) { .filtro-evento { padding: 12px; } .filtro-evento :global(.chip) { padding-inline: 12px; gap: 6px; } .pillola { left: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); } .fg-az { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .pillola, .foglio[open] { animation: none; } }
-  @media (max-width: 719px) { .filtro-evento { grid-template-columns: 1fr; } .riga { flex-direction: column; } }
 </style>

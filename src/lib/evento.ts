@@ -1,9 +1,10 @@
 // "Partiamo dal tuo evento": persone e allergeni chiesti all'inizio del preventivo (finestra e assistente).
 // Si salvano nello stesso stato del preventivo (localStorage "gl-prev"), così il passo "I tuoi dati"
 // li ritrova già compilati: nPers = numero di persone, F.int = intolleranze o allergie.
+// F.evento = tipo di evento (stesse voci del passo "I tuoi dati", vedi TIPI in site.js).
 // F.al = allergeni da evitare (filtrano i prodotti), F.altro = scritti a mano (non filtrano), F.soloVeg.
 
-export type Evento = { persone: number; al: string[]; altro: string[]; veg: boolean };
+export type Evento = { persone: number; tipo: string; al: string[]; altro: string[]; veg: boolean };
 
 /** Parole con cui i clienti indicano gli allergeni del listino. */
 const SINONIMI: Record<string, string[]> = {
@@ -26,7 +27,7 @@ function stato(): any {
 
 export function leggiEvento(): Evento {
   const s = stato(), F = s.F || {};
-  return { persone: +s.nPers || 0, al: F.al || [], altro: F.altro || [], veg: !!F.soloVeg };
+  return { persone: +s.nPers || 0, tipo: F.evento || '', al: F.al || [], altro: F.altro || [], veg: !!F.soloVeg };
 }
 
 /** Testo per il campo "Intolleranze o allergie" della richiesta. */
@@ -44,7 +45,7 @@ export function salvaEvento(e: Evento) {
     if (nuovi.length) F.int += ', ' + nuovi.join(', ');
   }
   s.qty ||= {}; s.mq ||= {}; s.nPers = e.persone;
-  s.F = { ...F, al: e.al, altro: e.altro, soloVeg: e.veg };
+  s.F = { ...F, evento: e.tipo, al: e.al, altro: e.altro, soloVeg: e.veg };
   try { localStorage.setItem('gl-prev', JSON.stringify(s)); sessionStorage.removeItem('gl-tutti'); } catch { /* niente */ }
   dispatchEvent(new Event('gl-evento'));
 }

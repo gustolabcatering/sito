@@ -10,6 +10,16 @@ export const ALLERGENI_MENU = {
   'ap-wi': 'glutine, latte, uova, sesamo, sedano, soia; frutta a guscio nei bottoncini Genovese e Nobile',
 };
 
+// Gli stessi allergeni in elenco, per gli avvisi sui menu consigliati (chiave = inizio dell'id; ap-su e ap-wi interi).
+// null = non ancora confermati: il sito invita a chiederli. Se cambi i testi qui sopra, aggiorna anche questi.
+export const ALL_MENU_ELENCO = {
+  cl: ['glutine', 'latte', 'uova', 'pesce'],
+  sa: ['glutine', 'latte', 'uova', 'pesce'],
+  'ap-su': ['glutine', 'latte', 'uova', 'sesamo', 'senape', 'soia', 'frutta a guscio'],
+  'ap-wi': ['glutine', 'latte', 'uova', 'sesamo', 'sedano', 'soia', 'frutta a guscio'],
+  cd: null,
+};
+
 // Menu delle feste. Si mostra e si nasconde da solo in base alla data (mese-giorno, nel browser):
 // dal 1° dicembre al 28 dicembre, cioè fino a 3 giorni prima di Capodanno (preavviso minimo).
 // Per un altro anno basta lasciarlo così; per toglierlo del tutto: attivo: false.

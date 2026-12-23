@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
+import Consigliati from '../../components/Consigliati.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import Icona from '../../components/Icona.astro';
-import { u, foto, CATEGORIE, prodotti, prezzoMinimo, allFiltro } from '../../lib/site.js';
+import { u, foto, CATEGORIE, prodotti, prezzoMinimo, allFiltro, TIPI } from '../../lib/site.js';
 const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ---
 <Base title="Le nostre specialità" description="Salato, primi e secondi piatti, contorni e dolci fatti in casa da GustoLab Catering: prezzi e allergeni prodotto per prodotto." current="specialita">
@@ -27,9 +28,11 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
       <a href="#inizia" class="btn btn-primary btn-sm parti">Parti dal tuo evento</a>
     </div>
     <FiltroEvento />
-    <div class="grid grid-3 cats">
-      {CATEGORIE.map((c) => (
-        <a href={u(`/specialita/${c.slug}/`)} class="card cat" data-prod={JSON.stringify(prodotti(c).map((i) => [allFiltro(i), !!i.veg]))}>
+    <Consigliati />
+    <h2 class="componi" hidden>Preferisci comporlo tu?</h2>
+    <div class="grid grid-3 cats" data-ordine={JSON.stringify(Object.fromEntries(TIPI.map((t) => [t.v, t.cat])))}>
+      {CATEGORIE.map((c, n) => (
+        <a href={u(`/specialita/${c.slug}/`)} class="card cat" data-slug={c.slug} data-n={n} data-prod={JSON.stringify(prodotti(c).map((i) => [allFiltro(i), !!i.veg]))}>
           <img src={foto(c.cover)} alt={c.nome} loading="lazy" width="400" height="300" />
           <span class="b">
             <h2>{c.nome}</h2>
@@ -66,6 +69,13 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
       c.querySelector('.quanti')!.textContent = !attivo ? `${p.length} prodotti` : n ? `${n} ${n === 1 ? 'adatto' : 'adatti'} su ${p.length}` : 'Nessuno già adatto';
       c.classList.toggle('zero', attivo && !n);
     });
+    // le categorie più adatte al tipo di evento vanno per prime, senza nascondere le altre
+    const griglia = document.querySelector<HTMLElement>('.cats')!;
+    const prime = (JSON.parse(griglia.dataset.ordine!) as Record<string, string[]>)[e.tipo] ?? [];
+    const pos = (c: HTMLElement) => { const i = prime.indexOf(c.dataset.slug!); return i < 0 ? 50 + +c.dataset.n! : i; };
+    const feste = griglia.querySelector('.feste');
+    [...griglia.querySelectorAll<HTMLElement>('[data-slug]')].sort((a, b) => pos(a) - pos(b)).forEach((c) => griglia.insertBefore(c, feste));
+    document.querySelector<HTMLElement>('.componi')!.hidden = document.querySelector<HTMLElement>('.consigliati')!.hidden;
     document.querySelector<HTMLElement>('.inizia')!.hidden = !document.getElementById('filtro-evento')!.hidden;
   }
   addEventListener('gl-evento', applica); addEventListener('pageshow', applica); applica();
@@ -75,6 +85,8 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   .inizia { margin-bottom: 22px; padding: 18px 20px; border-radius: var(--radius-md); background: var(--surface-tint); scroll-margin-top: calc(var(--header-h) + 16px); }
   .inizia[hidden] { display: none; }
   .parti { margin-top: 16px; }
+  .componi { margin-top: 36px; color: var(--ink); }
+  .componi[hidden] { display: none; }
   .cats { margin-top: 22px; }
   .zero img, .zero .b > :not(.foot) { opacity: 0.5; }
   .inizia h2 { font-size: 30px; }

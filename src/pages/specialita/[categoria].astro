@@ -27,7 +27,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   <section class="wrap">
     <h1>{cat.titolo}</h1>
     <p class="lead">{cat.intro}</p>
-    <FiltroEvento />
+    <FiltroEvento link />
     <div class="filtri" role="group" aria-label="Filtra i prodotti">
       <button type="button" class="chip" data-f="tutti" aria-pressed="true">Tutti ({tutti.length})</button>
       {nVeg > 0 && <button type="button" class="chip chip-veg" data-f="veg" aria-pressed="false">Vegetariani ({nVeg})</button>}
