@@ -78,14 +78,14 @@ const tr = CARRELLO.tramezzini;
     ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).map(([id, q]) => { const [n, p, un, , nota] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q, st: stima(un, nota, q), un: un === 'porz' ? 'porz.' : un }; }),
   ];
 
-  // passo: prodotti col loro step (0,5 kg, 1 pz…); menu a pacchetto 1; menu a persona: si parte da 10, poi 1 alla volta
+  // passo: prodotti col loro step (0,5 kg, 1 pz…); menu a pacchetto 1; menu a persona: si parte dalle persone dell'evento (almeno 10), poi 1 alla volta
   function cambia(tipo: string, id: string, verso: 1 | -1) {
     const s = leggi();
     let primo = false;
     if (tipo === 'm') {
       const m = MENU[id]; if (!m) return;
       const q = s.mq[id] || 0;
-      const nq = verso > 0 ? (q ? q + 1 : m.tipo === 'persona' ? 10 : 1) : Math.max(0, q - 1);
+      const nq = verso > 0 ? (q ? q + 1 : m.tipo === 'persona' ? Math.max(10, s.nPers) : 1) : Math.max(0, q - 1);
       primo = !q && nq > 0;
       if (nq) s.mq[id] = nq; else delete s.mq[id];
     } else {

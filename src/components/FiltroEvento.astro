@@ -1,0 +1,46 @@
+---
+// Riquadro "Il tuo evento" nelle Specialità: compare solo dopo aver risposto alla finestra o all'assistente.
+import { CONTATTI } from '../lib/site.js';
+---
+<div class="filtro-evento" id="filtro-evento" role="status" hidden>
+  <p class="riga"><strong class="chi"></strong><span class="cosa"></span></p>
+  <p class="az">
+    <button type="button" data-evento>Modifica</button>
+    <button type="button" data-tutti></button>
+  </p>
+  <p class="avviso">Il filtro usa gli allergeni principali di ogni ricetta. In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
+</div>
+
+<script>
+  import { leggiEvento, filtra, mostraTutti } from '../lib/evento';
+  const el = document.getElementById('filtro-evento')!;
+  const b = el.querySelector<HTMLButtonElement>('[data-tutti]')!;
+  const disegna = () => {
+    const e = leggiEvento(), f = filtra(e), tutti = mostraTutti();
+    el.hidden = !(e.persone || f || e.altro.length);
+    el.querySelector('.chi')!.textContent = e.persone ? `Il tuo evento: ${e.persone} ${e.persone === 1 ? 'persona' : 'persone'}` : 'Il tuo evento';
+    el.querySelector('.cosa')!.textContent = [
+      e.al.length ? `Da evitare: ${e.al.join(', ')}` : '',
+      e.veg ? 'Solo piatti vegetariani' : '',
+      e.altro.length ? `Da verificare con noi: ${e.altro.join(', ')}` : '',
+    ].filter(Boolean).join(' · ');
+    b.hidden = !f;
+    b.textContent = tutti ? 'Mostra solo gli adatti' : 'Mostra tutti i prodotti';
+    el.querySelector<HTMLElement>('.avviso')!.hidden = !(e.al.length || e.altro.length);
+  };
+  b.addEventListener('click', () => {
+    try { mostraTutti() ? sessionStorage.removeItem('gl-tutti') : sessionStorage.setItem('gl-tutti', '1'); } catch { /* niente */ }
+    dispatchEvent(new Event('gl-evento'));
+  });
+  addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
+</script>
+
+<style>
+  .filtro-evento { margin-top: 22px; padding: 14px 18px; border-radius: var(--radius-md); background: var(--surface-tint); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; scroll-margin-top: calc(var(--header-h) + 80px); }
+  .filtro-evento[hidden], .filtro-evento [hidden] { display: none; }
+  .riga { display: flex; flex-wrap: wrap; gap: 0 12px; }
+  .az { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .az button { min-height: 40px; padding: 4px 0; border: 0; background: none; color: var(--brand-strong); font: 600 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .avviso { grid-column: 1 / -1; font-size: 14px; color: var(--ink-muted-tint); }
+  @media (max-width: 719px) { .filtro-evento { grid-template-columns: 1fr; } .riga { flex-direction: column; } }
+</style>

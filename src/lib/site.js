@@ -145,6 +145,25 @@ export function prezzoMinimo(cat) {
   return `da ${prezzo(i.p, i.u)}`;
 }
 
+// ---- Allergeni per il filtro "Partiamo dal tuo evento" ----
+// Allergeni possibili ma non ancora confermati da Simone: finché non lo sono, il filtro li considera presenti
+// (il prodotto non viene proposto a chi li evita). Le etichette sulle schede restano quelle del listino.
+const DA_CONFERMARE = {
+  Tramezzini: ['senape'], 'Tramezzini mignon': ['senape'],
+  Muffin: ['soia'], 'Mini muffin': ['soia'], 'Tartellette di frolla ripiene': ['soia'],
+  'Piselli e pancetta': ['sedano'],
+};
+const ORDINE_ALL = ['glutine', 'latte', 'uova', 'frutta a guscio', 'pesce', 'crostacei', 'sedano', 'soia', 'sesamo', 'senape', 'solfiti'];
+/** Allergeni di un prodotto per il filtro ("pesce in alcuni gusti" vale come pesce). */
+export function allFiltro(item) {
+  return [...new Set([...(item.all ?? []).map((a) => {
+    const x = ORDINE_ALL.find((o) => a === o || a.startsWith(o + ' in '));
+    if (!x) throw new Error(`Allergene "${a}" (${item.n}) sconosciuto: aggiungilo in ORDINE_ALL (site.js) e in SINONIMI (evento.ts)`);
+    return x;
+  }), ...(DA_CONFERMARE[item.n] ?? [])])];
+}
+export const ALLERGENI = ORDINE_ALL;
+
 export const MENU = catalogo.menu;
 
 // ---- Carrello unico (stesso formato del preventivo) -----------------------

@@ -1,6 +1,6 @@
 ---
 // Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo, descrizione breve, allergeni.
-import { foto, prezzo, idCarrello, u } from '../lib/site.js';
+import { foto, prezzo, idCarrello, allFiltro, u } from '../lib/site.js';
 import { RICETTE } from '../data/ricette.js';
 import Icona from './Icona.astro';
 const { item } = Astro.props;
@@ -15,7 +15,7 @@ const resa = (item.nota ?? '').replace(/1kg/g, '1 kg').replace(/(\d) pz\b/g, '$1
 const ric = RICETTE.find((r) => r.prodotto === item.n);
 const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche vegetariano' : null;
 ---
-<article class="pcard card" data-veg={item.veg ? 'si' : 'no'}>
+<article class="pcard card" data-veg={item.veg ? 'si' : 'no'} data-all={allFiltro(item).join('|')}>
   {foto_.length === 0 && (
     <div class="ph" aria-hidden="true"><span>{item.n[0]}</span><small>Foto in arrivo</small></div>
   )}

@@ -16,6 +16,8 @@ export const BENVENUTO = 'Ciao! Sono l’assistente di GustoLab. Scegli un argom
 export const NON_CAPITO = 'Su questo non ho una risposta pronta, ma ti rispondiamo noi volentieri. Scrivici su WhatsApp: la tua domanda è già nel messaggio.';
 
 export const ARGOMENTI = [
+  // guida: true = l'assistente fa le due domande del preventivo (Contatti.astro) invece di dare una risposta
+  { id: 'guidato', t: 'Calcola preventivo', guida: true, k: ['calcola', 'calcolare', 'fare un preventivo', 'vorrei un preventivo', 'preventivo per'], r: '', a: [] },
   {
     id: 'menu', t: 'Menu buffet',
     k: ['menu', 'buffet', 'pacchetto', 'pacchetti', 'small', 'medium', 'large', 'apericena', 'aperitivo', 'formato', 'persone'],
@@ -49,7 +51,7 @@ export const ARGOMENTI = [
   {
     id: 'allergeni', t: 'Allergeni e intolleranze',
     k: ['allergeni', 'allergia', 'allergie', 'intolleranza', 'intolleranze', 'glutine', 'celiaco', 'celiachia', 'lattosio', 'latte', 'uova', 'frutta a guscio', 'noci', 'vegetariano', 'vegetariani', 'vegano', 'vegani'],
-    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Possiamo adattare i menu a intolleranze e allergie, anche senza lattosio: indicale nella richiesta e ti diciamo cosa possiamo preparare. Per i menu personalizzati potrebbe essere applicato un piccolo sovrapprezzo.',
+    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Da <strong>Calcola preventivo</strong> puoi indicare gli allergeni da evitare e vedere solo i prodotti adatti. Possiamo adattare i menu a intolleranze e allergie, anche senza lattosio: indicale nella richiesta e ti diciamo cosa possiamo preparare. Per i menu personalizzati potrebbe essere applicato un piccolo sovrapprezzo.',
     a: [['Scopri le specialità', u('/specialita/')], ['Chiedici su WhatsApp', CONTATTI.whatsapp]],
   },
   {
