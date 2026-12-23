@@ -93,8 +93,6 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
       return;
     }
     if (t.closest('[data-evento]')) apri(true);
-    // "Azzera preventivo" nel riepilogo (due tocchi): si riparte subito dalle domande
-    if (t.id === 'azz') setTimeout(() => { if (!preventivoIniziato()) apri(false); });
   });
   d.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;

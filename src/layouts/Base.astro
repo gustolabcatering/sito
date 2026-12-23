@@ -105,7 +105,7 @@ const schema = {
     </main>
     <Footer />
     <Consenso />
-    <Evento />
+    {current !== 'preventivo' && <Evento />}
     <script>
       // Comparsa morbida dei blocchi quando entrano nello schermo (titoli di sezione e card).
       // Quelli già visibili all'apertura restano fermi; niente animazioni con "riduci animazioni".
