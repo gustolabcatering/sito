@@ -146,12 +146,12 @@ export function prezzoMinimo(cat) {
 }
 
 // ---- Allergeni per il filtro "Partiamo dal tuo evento" ----
-// Allergeni in tracce o non ancora confermati da Simone: il filtro li considera presenti
+// Allergeni possibili ma non ancora confermati da Simone: il filtro li considera presenti
 // (il prodotto non viene proposto a chi li evita). Le etichette sulle schede restano quelle del listino.
 const DA_CONFERMARE = {
   Muffin: ['soia'], 'Mini muffin': ['soia'],
-  // gusci Metro: possibili tracce di arachidi, nocciole, mandorle e lupini (etichetta, 23/12/2026); soia: manca l'etichetta del cioccolato del ripieno
-  'Tartellette di frolla ripiene': ['frutta a guscio', 'soia'],
+  // soia: manca l'etichetta del cioccolato del ripieno
+  'Tartellette di frolla ripiene': ['soia'],
 };
 const ORDINE_ALL = ['glutine', 'latte', 'uova', 'frutta a guscio', 'pesce', 'crostacei', 'sedano', 'soia', 'sesamo', 'senape', 'solfiti'];
 /** Allergeni di un prodotto per il filtro ("pesce in alcuni gusti" vale come pesce). */
