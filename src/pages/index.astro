@@ -61,6 +61,7 @@ const insta = [
         <a href={CONTATTI.inizia} class="btn btn-primary">Calcola il tuo preventivo</a>
         <a href={CONTATTI.whatsapp} class="btn btn-secondary">Contattaci su WhatsApp</a>
       </div>
+      <p class="richiesta">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a></p>
       <p class="small muted">Listino e prezzi online · Consegna gratuita entro 5 km · Ritiro in sede</p>
     </div>
     <div class="slider" aria-roledescription="carosello" aria-label="Le nostre specialità in foto">
@@ -211,6 +212,8 @@ const insta = [
   .dots button[aria-current='true']::before { width: 26px; background: #fff; }
   @media (prefers-reduced-motion: reduce) { .slide, .slide img { transition: none; } .slide.on img { transform: none; } }
   .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .richiesta { margin: 0; }
+  .richiesta a { display: inline-block; padding: 4px 0; font-weight: 500; }
   .punti { background: var(--surface-card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
   .punti h2 { font-size: 26px; color: var(--brand-strong); }
   .punti-g { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
