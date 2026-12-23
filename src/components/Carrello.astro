@@ -6,18 +6,35 @@
 // - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
 // - pulsanti "Calcola preventivo": numerino; barra mobile: totale
 import { u, CARRELLO } from '../lib/site.js';
-const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]) });
+const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti });
+const tr = CARRELLO.tramezzini;
 ---
 <script type="application/json" id="gl-carrello" data-prev={u('/preventivo/')} set:html={dati} />
 <div class="toast" role="status" aria-live="polite" hidden>
   <span class="testo"><strong class="tit">Aggiunto al preventivo</strong><span class="msg"></span></span>
   <a href={u('/preventivo/')}>Vedi preventivo</a>
 </div>
+{tr && (
+  <dialog class="gusti" aria-labelledby="gusti-t">
+    <form method="dialog">
+      <h2 id="gusti-t">Scegli i gusti</h2>
+      <p class="per"></p>
+      <ul>
+        {tr.gusti.map((g) => (
+          <li><label><input type="checkbox" value={g.n} /><span>{g.n}</span>{g.extra.map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}</label></li>
+        ))}
+      </ul>
+      <p class="info">{tr.nota} Contengono {tr.base.slice(0, -1).join(', ')} e {tr.base.at(-1)}.</p>
+      <p class="info">Non sai quali scegliere? Ci pensiamo noi, con un assortimento misto.</p>
+      <button class="btn btn-primary">Fatto</button>
+    </form>
+  </dialog>
+)}
 
 <script>
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
-    p: [string, number, string, number, string][]; m: [string, string, number, string][];
+    p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[];
   };
   const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
   const PREV = document.getElementById('gl-carrello')!.dataset.prev!;
@@ -102,6 +119,26 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
     stp.querySelector('.q span')!.textContent = r.un;
   }
 
+  // ---- gusti dei tramezzini: salvati con i dati della richiesta (F.gusti), li legge anche /preventivo/ ----
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.gusti');
+  const gustiDi = (s: Stato, k: string) => ((s.F.gusti as Record<string, string[]>) || {})[k] || [];
+  let chiave = '';
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-gusti]');
+    if (b && dlg) {
+      chiave = b.dataset.gusti!;
+      const scelti = gustiDi(leggi(), chiave);
+      dlg.querySelectorAll('input').forEach((i) => (i.checked = scelti.includes(i.value)));
+      dlg.querySelector('.per')!.textContent = 'Per: ' + C.p[+chiave.slice(1)][0];
+      dlg.showModal();
+    } else if (e.target === dlg) dlg?.close(); // tocco fuori dal riquadro
+  });
+  dlg?.addEventListener('change', () => {
+    const s = leggi();
+    s.F.gusti = { ...(s.F.gusti as object), [chiave]: [...dlg.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value) };
+    scrivi(s); aggiorna();
+  });
+
   function aggiorna(attivo?: Element) {
     const s = leggi();
     const rr = righe(s);
@@ -124,6 +161,15 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
         stp?.remove();
         el.querySelector('.stima')?.remove();
       }
+    });
+    // tramezzini: pulsante dei gusti sulle schede dei prodotti singoli
+    document.querySelectorAll<HTMLElement>('[data-acq]').forEach((el) => {
+      const k = el.dataset.t! + el.dataset.i!;
+      if (!C.g.includes(k)) return;
+      let b = el.querySelector<HTMLButtonElement>('.gusti-btn');
+      if (!b) { el.insertAdjacentHTML('beforeend', `<button type="button" class="gusti-btn" data-gusti="${k}"></button>`); b = el.querySelector('.gusti-btn')!; }
+      const n = gustiDi(s, k).length;
+      b.textContent = n ? `${n} ${n === 1 ? 'gusto scelto' : 'gusti scelti'} · Modifica` : 'Scegli i gusti';
     });
     // pannelli "Il tuo preventivo"
     document.querySelectorAll<HTMLElement>('[data-carrello]').forEach((el) => {
@@ -222,6 +268,20 @@ const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x
 </script>
 
 <style>
+  .gusti { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 0; color: var(--ink); background: var(--surface-card); box-shadow: var(--shadow-float); }
+  .gusti::backdrop { background: rgba(59, 42, 32, 0.45); }
+  .gusti form { padding: 22px 20px 20px; }
+  .gusti h2 { font-size: 32px; }
+  .gusti .per { margin-top: 4px; color: var(--ink-muted); }
+  .gusti ul { list-style: none; padding: 0; margin: 12px 0; }
+  .gusti li { border-top: 1px solid var(--line); }
+  .gusti li:last-child { border-bottom: 1px solid var(--line); }
+  .gusti label { display: flex; align-items: center; gap: 12px; min-height: 46px; cursor: pointer; }
+  .gusti input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--brand); }
+  .gusti .badge { margin-left: auto; }
+  .gusti .info { font-size: 14px; color: var(--ink-muted); margin-top: 6px; }
+  .gusti .btn { width: 100%; margin-top: 16px; }
+  :global(.gusti-btn) { order: 1; align-self: center; min-height: 36px; margin-top: 4px; padding: 4px 6px; border: 0; background: none; color: var(--brand-strong); font: 500 14px/1.3 var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 12px 16px; border-radius: var(--radius-md); background: var(--ink); color: #fff; box-shadow: var(--shadow-float); font-size: 15px; animation: entra 0.2s ease; }
   .toast[hidden] { display: none; }
   .toast.esci { opacity: 0; transition: opacity 0.25s; }

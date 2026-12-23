@@ -164,7 +164,10 @@ export const CARRELLO = (() => {
   const m = catalogo.menu.flatMap((g) => g.menu.map((x) => ({
     id: x.id, n: g.menu.length > 1 ? `${g.gruppo} ${x.nome}` : g.gruppo, p: x.prezzo, tipo: x.tipo,
   })));
-  return { p: p.map((x, id) => ({ id, ...x })), m };
+  // Tramezzini a scelta: prodotti singoli (chiavi "p"+id, come nel preventivo) su cui si scelgono i gusti; nei menu no
+  const tr = catalogo.tramezzini;
+  const conGusti = tr ? p.flatMap((x, id) => (/^tramezzini/i.test(x.n) ? [`p${id}`] : [])) : [];
+  return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null };
 })();
 const ID_PER_NOME = Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id]));
 /** Posizione del prodotto nel carrello del preventivo, dal nome (o chiave per i bottoncini). */
