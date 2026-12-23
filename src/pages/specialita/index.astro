@@ -32,8 +32,8 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
         <p>Possiamo però adattare molte ricette alle tue esigenze: raccontaci cosa ti serve, oppure guarda le altre specialità.</p>
         <a href={CONTATTI.whatsapp} target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Scrivici su WhatsApp</a>
       </div>
-      {CATEGORIE.map((c, n) => (
-        <section class="reparto" data-slug={c.slug} data-n={n} data-incrociata={c.incrociata ? 'si' : undefined} hidden={c.incrociata} aria-label={c.nome}>
+      {CATEGORIE.filter((c) => !c.incrociata).map((c, n) => (
+        <section class="reparto" data-slug={c.slug} data-n={n} aria-label={c.nome}>
           <h2>{c.nome} <span></span></h2>
           {c.gruppi.map((g) => (
             <div class="gruppo">
@@ -62,7 +62,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   const reparti = [...box.querySelectorAll<HTMLElement>('.reparto')], feste = box.querySelector<HTMLElement>('.feste')!;
   const $ = (s: string) => box.querySelector<HTMLElement>(s)!;
   const nomi = (n: number) => `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
-  // "Tutti": menu e tutte le categorie, senza Finger food (sono prodotti già presenti in Salato). Altrimenti solo la scelta.
+  // "Tutti": menu e tutte le categorie. Altrimenti solo la scelta.
   function applica() {
     const cat = neg.dataset.vista!, e = leggiEvento(), attivo = filtra(e), prime = ORDINE[e.tipo] ?? [];
     let vis = 0, tot = 0;
@@ -70,7 +70,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
       const schede = [...r.querySelectorAll<HTMLElement>('.pcard')];
       schede.forEach((c) => { c.hidden = attivo && !adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si'); });
       r.querySelectorAll<HTMLElement>('.gruppo').forEach((g) => { g.hidden = !g.querySelector('.pcard:not([hidden])'); });
-      const n = schede.filter((c) => !c.hidden).length, mostra = cat === 'tutti' ? !r.dataset.incrociata : cat === r.dataset.slug;
+      const n = schede.filter((c) => !c.hidden).length, mostra = cat === 'tutti' || cat === r.dataset.slug;
       r.querySelector('h2 span')!.textContent = attivo ? `${n} ${n === 1 ? 'adatto' : 'adatti'} su ${schede.length}` : nomi(n);
       r.hidden = !mostra || !n;
       if (mostra) { vis += n; tot += schede.length; }

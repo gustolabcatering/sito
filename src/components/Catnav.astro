@@ -14,7 +14,8 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     <div class="cat-riga">
       <a href={u('/specialita/')} class="chip" data-cat="tutti" aria-current={attuale ? undefined : 'page'}>Tutti</a>
       <a href={u('/specialita/#menu')} class="chip" data-cat="menu">Menu</a>
-      {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" data-cat={c.slug} aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
+      {/* Finger food non ha la chip: i suoi prodotti sono già in Salato e Secondi piatti (resta la sua pagina) */}
+      {CATEGORIE.filter((c) => !c.incrociata).map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" data-cat={c.slug} aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
     </div>
   </div>
 </nav>
