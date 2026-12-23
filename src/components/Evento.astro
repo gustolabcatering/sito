@@ -2,7 +2,7 @@
 // Finestra "Partiamo dal tuo evento": si apre da "Calcola preventivo" quando il carrello è vuoto
 // (tutti i link a /specialita/#inizia) e da "Modifica" nel riquadro dei filtri ([data-evento]).
 // Senza JavaScript i link portano come prima alle Specialità.
-import { u, ALLERGENI } from '../lib/site.js';
+import { u, ALLERGENI, CONTATTI } from '../lib/site.js';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
 ---
 <dialog class="evento" aria-labelledby="ev-t" data-vai={u('/specialita/')}>
@@ -42,6 +42,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     <div class="azioni">
       <button class="btn btn-primary">Mostrami i prodotti adatti</button>
       <a class="salta" href={u('/specialita/')} data-ev-salta>Preferisco scegliere per conto mio</a>
+      <p class="modulo">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a></p>
     </div>
   </form>
 </dialog>
@@ -75,7 +76,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   }
   function apri(modifica: boolean) {
     resta = modifica; e = leggiEvento(); altro.value = ''; disegna();
-    $('[data-ev-salta]').hidden = modifica;
+    $('[data-ev-salta]').hidden = modifica; $('.modulo').hidden = modifica;
     d.showModal(); d.scrollTop = 0;
   }
 
@@ -144,7 +145,9 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   .azioni { position: sticky; bottom: 0; margin: 20px -26px 0; padding: 14px 26px 16px; background: var(--surface-card); border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .azioni .btn { width: 100%; }
   .salta { padding: 10px; font-size: 15px; font-weight: 500; }
-  .salta[hidden], .nota-altro[hidden] { display: none; }
+  .modulo { margin: 0; padding: 8px 0 4px; font-size: 14px; color: var(--ink-muted); text-align: center; }
+  .modulo a { display: inline-block; padding: 4px 0; font-weight: 500; }
+  .modulo[hidden], .salta[hidden], .nota-altro[hidden] { display: none; }
   @media (max-width: 719px) {
     form { padding: 20px 18px 0; } .azioni { margin: 16px -18px 0; padding: 12px 18px 10px; }
     h2 { font-size: 30px; } .pers { gap: 6px; } .pers .stp { gap: 2px; margin-right: 0; } .pers .stp input { width: 3ch; } .pers .chip { min-width: 40px; padding: 7px 8px; }
