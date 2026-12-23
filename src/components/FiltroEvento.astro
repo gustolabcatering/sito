@@ -51,7 +51,7 @@ const matita = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stro
   let passato = false; // il riquadro è già sopra lo schermo
   const disegna = () => {
     const e = leggiEvento(), f = filtra(e), tutti = mostraTutti();
-    el.hidden = !(e.persone || e.tipo || f || e.altro.length);
+    el.hidden = !(e.visto || e.persone || e.tipo || f || e.altro.length);
     const chi = e.persone ? `${e.persone} ${e.persone === 1 ? 'persona' : 'persone'}` : '';
     const tipo = TIPI.find(([v]) => v === e.tipo)?.[1] ?? e.tipo;
     $('.f-pers').textContent = chi || 'Quante persone?';
@@ -67,7 +67,7 @@ const matita = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stro
     ].map(([k, v, t]) => `<button type="button" class="chip" aria-pressed="true" data-via="${k}" data-v="${esc(v)}" aria-label="Togli il filtro ${esc(t)}">${esc(t)}<span aria-hidden="true">×</span></button>`).join('');
     $('.f-mano').textContent = e.altro.length ? `Il filtro non riconosce "${e.altro.join(', ')}": va verificato con noi, prodotto per prodotto. ` : '';
     const lm = el.querySelector<HTMLElement>('.f-menu');
-    if (lm) { lm.hidden = e.persone < 10; lm.textContent = `Vedi i menu per ${chi}`; }
+    if (lm) { lm.hidden = e.persone > 0 && e.persone < 10; lm.textContent = chi ? `Vedi i menu per ${chi}` : 'Vedi i menu in promozione'; }
     bottoni.forEach((b) => { b.hidden = !f; b.textContent = tutti ? 'Mostra solo gli adatti' : 'Mostra tutti i prodotti'; });
     // la pillola serve solo se c'è un filtro da ricordare (il numero di persone da solo non nasconde nulla)
     pill.hidden = !(f && passato);

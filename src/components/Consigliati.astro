@@ -1,6 +1,6 @@
 ---
 // Menu in promozione proposti in base al numero di persone e al tipo di evento (pagina Specialità).
-// Meno di 10 persone: nessun menu. 10-14: Apericena. 15-24 Small, 25-34 Medium, da 35 Large.
+// Persone non indicate: tutti i menu, con i buffet nel formato Small. Meno di 10 persone: nessun menu. 10-14: Apericena. 15-24 Small, 25-34 Medium, da 35 Large.
 // Apericena (quella di stagione) e Menu di Capodanno, nel suo periodo, sempre da 10 persone in su.
 import { u, img, euro, CONTATTI, MENU, TIPI } from '../lib/site.js';
 import { INTRO_GRUPPI, MENU_FESTE_PAGINA, ALL_MENU_ELENCO } from '../data/menu-extra.js';
@@ -55,7 +55,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     const viste: { s: HTMLElement; o: number; avviso: boolean }[] = [];
     for (const s of schede) {
       const k = s.dataset, id = k.id!;
-      s.hidden = !(e.persone >= +k.da! && e.persone <= +k.a!) || (k.k === 'ap' && id !== stagione) || (!!k.dal && !(md >= k.dal && md <= k.al!));
+      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : e.visto && (k.tipo === 'persona' || id.endsWith('-s'))) || (k.k === 'ap' && id !== stagione) || (!!k.dal && !(md >= k.dal && md <= k.al!));
       if (s.hidden) continue;
       // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
       const av = s.querySelector<HTMLElement>('.avv')!, parti: string[] = [];
@@ -75,7 +75,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
       }
       const cons = consigliati.includes(k.k!) && !parti.length;
       s.querySelector<HTMLElement>('.cons')!.hidden = !cons;
-      if (k.tipo === 'persona') s.querySelector('.per')!.textContent = `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone`;
+      if (k.tipo === 'persona') s.querySelector('.per')!.textContent = e.persone ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone';
       const i = consigliati.indexOf(k.k!);
       viste.push({ s, avviso: !!parti.length, o: (parti.length ? 100 : 0) + (i < 0 ? 10 + schede.indexOf(s) : i) });
     }
@@ -83,9 +83,10 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     sez.hidden = !viste.length;
     lista.classList.toggle('uno', viste.length < 3);
     const tutti = viste.length > 0 && viste.every((v) => v.avviso);
-    sez.querySelector('h2')!.textContent = tutti ? `Menu per ${e.persone} persone, da adattare insieme` : `I nostri menu per ${e.persone} persone`;
+    sez.querySelector('h2')!.textContent = !e.persone ? (tutti ? 'Menu da adattare insieme' : 'I nostri menu in promozione') : tutti ? `Menu per ${e.persone} persone, da adattare insieme` : `I nostri menu per ${e.persone} persone`;
     sez.querySelector('.intro')!.textContent = tutti
       ? 'Con le esigenze che ci hai indicato, questi menu vanno rivisti insieme prima di ordinare.'
+      : !e.persone ? 'I buffet sono anche per 30 e 40 persone. Se indichi in quanti sarete, ti mostriamo il formato giusto.'
       : e.tipo.startsWith('Pranzo') ? 'Già composti e a prezzo speciale. Per un pranzo o una cena, qui sotto trovi anche primi e secondi piatti.' : 'Già composti e a prezzo speciale: scegli quello che ti piace e, se vuoi, aggiungi altri prodotti.';
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
     const comp = document.querySelector('.componi'); if (comp) comp.textContent = tutti ? 'Componi il tuo preventivo' : 'Preferisci comporlo tu?';

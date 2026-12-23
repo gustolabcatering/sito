@@ -21,7 +21,6 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
         </div>
         {[10, 20, 30, 40].map((n) => <button type="button" class="chip" data-ev-n={n} aria-pressed="false" aria-label={`${n} persone`}>{n}</button>)}
       </div>
-      <p class="err" id="ev-en" role="alert" hidden>Dicci in quanti sarete, anche più o meno: ci serve per proporti il menu giusto.</p>
     </fieldset>
 
     <fieldset>
@@ -29,7 +28,6 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
       <div class="scelte tipi">
         {TIPI.map((t) => <button type="button" class="chip" data-ev-tipo={t.v} aria-pressed="false">{t.t}</button>)}
       </div>
-      <p class="err" id="ev-et" role="alert" hidden>Scegli l'occasione che si avvicina di più: ci aiuta a consigliarti meglio.</p>
     </fieldset>
 
     <details class="allergie">
@@ -69,13 +67,10 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
     const q = e.al.length + e.altro.length + (e.veg ? 1 : 0);
     $('.quante').textContent = q ? `${q} ${q === 1 ? 'scelta' : 'scelte'}` : '';
-    if (e.persone) $('#ev-en').hidden = true;
-    if (e.tipo) $('#ev-et').hidden = true;
     $('.azioni .btn').textContent = resta ? 'Aggiorna' : 'Vedi le nostre proposte';
   }
   function apri(modifica: boolean) {
     resta = modifica; e = leggiEvento(); disegna();
-    $('#ev-en').hidden = $('#ev-et').hidden = true;
     $<HTMLDetailsElement>('.allergie').open = e.al.length + e.altro.length > 0 || e.veg;
     $('.modulo').hidden = modifica;
     d.showModal(); d.scrollTop = 0;
@@ -91,9 +86,8 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     const link = t.closest<HTMLAnchorElement>('a[href$="#inizia"]');
     if (link && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
       ev.preventDefault();
-      const x = leggiEvento();
-      // chi ha già risposto non rivede la finestra: si cambia tutto dai filtri
-      if (x.persone && x.tipo) vaiSpecialita(); else apri(false);
+      // chi l'ha già vista (anche senza rispondere) non rivede la finestra: si cambia tutto dai filtri
+      if (leggiEvento().visto) vaiSpecialita(); else apri(false);
       return;
     }
     if (t.closest('[data-evento]')) apri(true);
@@ -122,10 +116,7 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   });
   $('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
-    $('#ev-en').hidden = !!e.persone; $('#ev-et').hidden = !!e.tipo;
-    if (!e.persone) { num.focus(); return; }
-    if (!e.tipo) { $('[data-ev-tipo]').focus(); $('#ev-et').scrollIntoView({ block: 'center' }); return; }
-    salvaEvento(e); d.close();
+    salvaEvento(e); // nessuna risposta è obbligatoria: si può andare avanti anche senza scegliere nulla d.close();
     // niente allergeni nelle statistiche: sono dati sulla salute
     if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine: 'finestra' });
     if (!resta) vaiSpecialita();
@@ -145,8 +136,6 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   .pers, .scelte, .extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .pers { margin-top: 10px; }
   .tipi { margin-top: 10px; }
-  .err { margin: 8px 0 0; font-size: 15px; color: #b3261e; }
-  .err[hidden] { display: none; }
   .allergie { margin-top: 22px; border-top: 1px solid var(--line); }
   summary { display: flex; align-items: center; gap: 10px; min-height: 56px; font-weight: 600; font-size: 18px; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
