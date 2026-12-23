@@ -37,7 +37,7 @@ const una = ricette.length === 1;
               <span class="muted">{r.sottotitolo}</span>
               <span class="dati">
                 {r.prontoIn && <span><Icona nome="tempo" size={18} /> {r.prontoIn}</span>}
-                {r.facilita && <span><Icona nome="livello" size={18} /> {r.facilita}</span>}
+                {r.facilita && <span><Icona nome="livello" size={18} /> Difficoltà {r.facilita.toLowerCase()}</span>}
               </span>
               <span class="vai">Vai alla ricetta →</span>
             </span>

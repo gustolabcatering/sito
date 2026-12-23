@@ -29,7 +29,7 @@ export const RICETTE = [
     dosi: 'Circa 30 porzioni', // teglia 22×32, circa 1,4 kg, Simone 23/12
     personePerKg: 20, // 30 quadrotti da circa 1,4 kg (arrotondato), Simone 23/12
     prontoIn: '1 ora e 5 minuti',
-    facilita: 'Facile',
+    facilita: 'Media',
     stagione: 'Tutte le stagioni',
     forno: 'Ventilato a 170\u00a0°C',
     tempo: '40 minuti',

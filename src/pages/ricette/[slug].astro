@@ -90,7 +90,7 @@ const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
     <h2 class="section-title">La ricetta</h2>
     <ul class="meta">
       {r.prontoIn && <li><span class="ic"><Icona nome="tempo" size={24} /></span><div><span class="et">Pronto in</span><span class="v">{r.prontoIn}</span></div></li>}
-      {r.facilita && <li><span class="ic"><Icona nome="livello" size={24} /></span><div><span class="et">Facilità</span><span class="v">{r.facilita}</span></div></li>}
+      {r.facilita && <li><span class="ic"><Icona nome="livello" size={24} /></span><div><span class="et">Difficoltà</span><span class="v">{r.facilita}</span></div></li>}
       <li><span class="ic"><Icona nome="lista" size={24} /></span><div><span class="et">Ingredienti</span><span class="v">{r.ingredienti.reduce((n, g) => n + g.voci.length, 0)}</span></div></li>
       {r.stagione && <li><span class="ic"><Icona nome="sole" size={24} /></span><div><span class="et">Stagione</span><span class="v">{r.stagione}</span></div></li>}
       {(r.dosi || r.persone) && <li class="largo"><span class="ic"><Icona nome="persone" size={24} /></span><div><span class="et">Dosi</span><span class="v">{r.dosi ?? `Per circa ${r.persone} persone`}</span></div></li>}
