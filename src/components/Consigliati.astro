@@ -51,7 +51,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   const schede = [...lista.querySelectorAll<HTMLElement>(':scope > li')];
   const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const inizio = sez.nextElementSibling; // con un avviso su tutti i menu la sezione scende sotto le categorie
-  const cats = document.querySelector('.cats');
+  const cats = document.querySelector('.tutti-prodotti');
   function disegna() {
     const e = leggiEvento(), d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const stagione = md >= '05-01' && md <= '09-30' ? 'ap-su' : 'ap-wi';

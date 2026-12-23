@@ -12,16 +12,44 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     </button>
     <button type="button" class="chip chip-veg" data-veg-rapido aria-pressed="false" aria-label="Solo vegetariani">Veg<span class="lungo">etariani</span></button>
     <div class="cat-riga">
-      <a href={u('/specialita/')} class="chip" aria-current={attuale ? undefined : 'page'}>Menu</a>
-      {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
+      <a href={u('/specialita/')} class="chip" data-cat="tutti" aria-current={attuale ? undefined : 'page'}>Tutti</a>
+      <a href={u('/specialita/#menu')} class="chip" data-cat="menu">Menu</a>
+      {CATEGORIE.map((c) => <a href={u(`/specialita/${c.slug}/`)} class="chip" data-cat={c.slug} aria-current={c.slug === attuale ? 'page' : undefined}>{c.nome}</a>)}
     </div>
   </div>
 </nav>
 
 <script>
-  // su telefono la categoria aperta è sempre in vista nella riga che scorre
-  const riga = document.querySelector<HTMLElement>('.cat-riga')!, qui = riga.querySelector<HTMLElement>('[aria-current]');
-  if (qui && qui.offsetLeft + qui.offsetWidth > riga.offsetLeft + riga.clientWidth) riga.scrollLeft = qui.offsetLeft - riga.offsetLeft - 12;
+  // Le chip filtrano i prodotti nella pagina Specialità, senza ricaricare. Da una pagina di categoria (quelle
+  // per Google) portano alle Specialità già filtrate. Senza JavaScript restano normali link.
+  const riga = document.querySelector<HTMLElement>('.cat-riga')!;
+  const chips = [...riga.querySelectorAll<HTMLAnchorElement>('[data-cat]')];
+  const qui = document.querySelector<HTMLElement>('[data-vista]'); // solo nella pagina Specialità
+  const inVista = (c?: HTMLElement) => { if (c) riga.scrollTo({ left: c.offsetLeft - riga.offsetLeft - 60 }); };
+  function segna(cat: string) {
+    chips.forEach((c) => (c.dataset.cat === cat ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    inVista(chips.find((c) => c.dataset.cat === cat));
+    qui!.dataset.vista = cat;
+    dispatchEvent(new Event('gl-categoria'));
+  }
+  const daIndirizzo = () => { const h = location.hash.slice(1); return chips.some((c) => c.dataset.cat === h) ? h : 'tutti'; };
+  riga.addEventListener('click', (ev) => {
+    const c = (ev.target as HTMLElement).closest<HTMLAnchorElement>('[data-cat]');
+    if (!c || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    const cat = c.dataset.cat!;
+    ev.preventDefault();
+    if (!qui) { location.href = chips[0].href.split('#')[0] + (cat === 'tutti' ? '' : '#' + cat); return; }
+    history.replaceState(null, '', cat === 'tutti' ? location.pathname : '#' + cat);
+    segna(cat);
+    // chi è già sceso nell'elenco riparte dall'inizio dei prodotti
+    const inizio = document.getElementById('filtro-evento')!;
+    if (inizio.getBoundingClientRect().top < 0) inizio.scrollIntoView({ block: 'start' });
+  });
+  if (qui) {
+    segna(daIndirizzo());
+    addEventListener('hashchange', () => segna(daIndirizzo()));
+    if (daIndirizzo() !== 'tutti') addEventListener('load', () => document.getElementById('filtro-evento')!.scrollIntoView({ block: 'start' }));
+  } else inVista(riga.querySelector<HTMLElement>('[aria-current]') ?? undefined);
 </script>
 
 <style>
