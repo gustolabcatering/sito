@@ -1,22 +1,38 @@
 ---
 // Filtri accesi nelle Specialità: chip semplici sotto il titolo, un tocco le toglie. Si cambiano da "Filtri" (Catnav.astro).
-import { CONTATTI, TIPI } from '../lib/site.js';
+import { CONTATTI, TIPI, CATEGORIE } from '../lib/site.js';
 ---
-<div class="filtro-evento" id="filtro-evento" data-tipi={JSON.stringify(TIPI.map((t) => [t.v, t.t]))}>
+<div class="filtro-evento" id="filtro-evento" data-tipi={JSON.stringify(TIPI.map((t) => [t.v, t.t]))} data-cat={JSON.stringify(Object.fromEntries([['menu', 'Menu'], ...CATEGORIE.map((c) => [c.slug, c.nome])]))}>
   <div class="attivi" role="group" aria-label="Filtri accesi" hidden></div>
   <p class="avviso" hidden><span class="f-mano"></span>Il filtro usa gli allergeni principali di ogni ricetta. In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare: verifichiamo insieme ogni prodotto.</p>
 </div>
 
 <script>
   import { leggiEvento, salvaEvento, esc } from '../lib/evento';
+  import { vista, scelte, mostra } from '../lib/scelte';
   const el = document.getElementById('filtro-evento')!;
   const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
   const TIPI = JSON.parse(el.dataset.tipi!) as [string, string][];
   const nf = document.querySelector<HTMLElement>('.nf'), btn = document.querySelector<HTMLElement>('.filtri-btn');
   const veg = document.querySelector<HTMLElement>('[data-veg-rapido]');
+  const CAT = JSON.parse(el.dataset.cat!) as Record<string, string>;
+  const telefono = matchMedia('(max-width: 719px)');
+  // caselle spuntate in "Filtri": una chip per categoria intera o per sottocategoria
+  function sceltePerCategoria(): [string, string, string][] {
+    const s = scelte(), out: [string, string, string][] = [];
+    for (const c of new Set(s.map((f) => f.split('/')[0]))) {
+      const mie = s.filter((f) => f.startsWith(c + '/'));
+      const voci = [...document.querySelectorAll<HTMLInputElement>(`[data-ramo="${c}"] [data-foglia]`)].filter((i) => !i.closest('[hidden][data-mostra-dal]'));
+      if (mie.length >= voci.length) out.push(['foglie', mie.join('|'), CAT[c]]);
+      else mie.forEach((f) => out.push(['foglie', f, voci.find((i) => i.dataset.foglia === f)?.dataset.nome ?? f]));
+    }
+    return out;
+  }
   const disegna = () => {
     const e = leggiEvento();
     const v: [string, string, string][] = [
+      ...sceltePerCategoria(),
+      ...(e.veg && telefono.matches && vista() ? [['veg', '', 'Vegetariani']] : []), // su telefono non c'è la chip nella barra
       ...(e.persone ? [['pers', '', `${e.persone} ${e.persone === 1 ? 'persona' : 'persone'}`]] : []),
       ...(e.tipo ? [['tipo', '', TIPI.find(([x]) => x === e.tipo)?.[1] ?? e.tipo]] : []),
       ...e.al.map((a) => ['al', a, `No ${a}`]),
@@ -36,6 +52,11 @@ import { CONTATTI, TIPI } from '../lib/site.js';
   el.addEventListener('click', (ev) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-via]'); if (!b) return;
     const k = b.dataset.via, x = b.dataset.v, e = leggiEvento(), via = k === 'tutti';
+    if (k === 'foglie' || (via && vista() === 'scelte')) {
+      const r = via ? [] : scelte().filter((f) => !x!.split('|').includes(f));
+      mostra(r.length ? 'scelte' : 'tutti', r);
+    }
+    if (k === 'veg' || (via && telefono.matches && vista())) e.veg = false;
     if (via || k === 'pers') e.persone = 0;
     if (via || k === 'tipo') e.tipo = '';
     if (via || k === 'al') e.al = via ? [] : e.al.filter((a) => a !== x);
@@ -43,7 +64,8 @@ import { CONTATTI, TIPI } from '../lib/site.js';
     salvaEvento(e);
     btn?.focus({ preventScroll: true }); // la chip toccata non c'è più
   });
-  addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
+  telefono.addEventListener('change', disegna);
+  addEventListener('gl-categoria', disegna); addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
   // dalla finestra si arriva direttamente ai menu, con i filtri scelti in vista
   if (location.hash === '#filtro-evento') addEventListener('load', () => el.scrollIntoView({ block: 'start' }));
 </script>

@@ -2,14 +2,48 @@
 // Finestra "Partiamo dal tuo evento": si apre da "Calcola preventivo" quando il carrello è vuoto
 // (tutti i link a /specialita/#inizia) e da "Modifica" nel riquadro dei filtri ([data-evento]).
 // Senza JavaScript i link portano come prima alle Specialità.
-import { u, ALLERGENI, CONTATTI, TIPI } from '../lib/site.js';
+import { u, ALLERGENI, CONTATTI, TIPI, CATEGORIE, MENU } from '../lib/site.js';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
+// caselle di "Filtri": categorie con le loro sottocategorie (le stesse foglie di src/lib/scelte.ts)
+const RAMI = [
+  { slug: 'menu', nome: 'Menu in promozione', foglie: MENU.map((g) => {
+    const k = g.menu[0].id.split('-')[0];
+    return { f: `menu/${k}`, t: g.gruppo.replace('Menu di ', '').replace('Menu ', ''), dal: g.menu[0].dal, al: g.menu[0].al };
+  }) },
+  ...CATEGORIE.filter((c) => !c.incrociata).map((c) => ({ slug: c.slug, nome: c.nome, foglie: c.gruppi.map((g) => ({ f: `${c.slug}/${g.t ?? ''}`, t: g.t })) })),
+];
 ---
 <dialog class="evento" aria-labelledby="ev-t" data-vai={u('/specialita/')} data-prev={u('/preventivo/')}>
   <form novalidate>
     <button type="button" class="x" data-ev-chiudi aria-label="Chiudi">×</button>
     <h2 id="ev-t">Partiamo dal tuo evento</h2>
     <p class="sotto">Per consigliarti al meglio, ci piacerebbe sapere quante persone saranno al tuo evento e di che occasione si tratta. Ti accompagniamo noi nella scelta dei piatti.</p>
+
+    <fieldset class="cosa" hidden>
+      <legend>Cosa vuoi vedere?</legend>
+      <p class="aiuto">Puoi sceglierne più di una. Se non spunti nulla, vedi tutto.</p>
+      {RAMI.map((r) => (
+        <div class="ramo" data-ramo={r.slug}>
+          <div class="rigo">
+            {r.foglie.length > 1
+              ? <label class="chk"><input type="checkbox" data-tutto /><span>{r.nome}</span></label>
+              : <label class="chk"><input type="checkbox" data-foglia={r.foglie[0].f} data-nome={r.nome} /><span>{r.nome}</span></label>}
+            {r.foglie.length > 1 && (
+              <button type="button" class="espandi" aria-expanded="false" aria-controls={`ramo-${r.slug}`} aria-label={`Sottocategorie: ${r.nome}`}>
+                <span class="qf"></span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            )}
+          </div>
+          {r.foglie.length > 1 && (
+            <div class="foglie" id={`ramo-${r.slug}`} hidden>
+              {r.foglie.map((x) => <label class="chk" data-mostra-dal={x.dal} data-mostra-al={x.al}><input type="checkbox" data-foglia={x.f} data-nome={x.t} /><span>{x.t}</span></label>)}
+            </div>
+          )}
+        </div>
+      ))}
+    </fieldset>
+    <label class="chk veg" hidden><span>Solo vegetariani</span><input type="checkbox" role="switch" data-ev-veg /></label>
 
     <fieldset>
       <legend>Per quante persone?</legend>
@@ -32,45 +66,84 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
 
     <details class="allergie">
       <summary><span>Ci sono allergie o intolleranze?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <p class="aiuto">Tocca quello che preferisci evitare. Se non c'è nulla, vai pure avanti.</p>
-      <div class="scelte">
-        {ALLERGENI.map((a) => <button type="button" class="chip" data-ev-al={a} aria-pressed="false">{cap(a)}</button>)}
-        <span class="extra"></span>
+      <p class="aiuto">Spunta quello che preferisci evitare. Se non c'è nulla, vai pure avanti.</p>
+      <div class="griglia">
+        {ALLERGENI.map((a) => <label class="chk"><input type="checkbox" data-ev-al={a} /><span>{cap(a)}</span></label>)}
       </div>
+      <div class="scelte"><span class="extra"></span></div>
       <p class="aiuto altre">Per altre allergie <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare.</p>
     </details>
 
     <div class="azioni">
       <button class="btn btn-primary">Vedi le nostre proposte</button>
+      <button type="button" class="azzera" data-ev-azzera hidden>Azzera filtri</button>
       <p class="modulo">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a></p>
     </div>
   </form>
 </dialog>
 
 <script>
-  import { preventivoIniziato, leggiEvento, salvaEvento, esc, type Evento } from '../lib/evento';
+  import { preventivoIniziato, leggiEvento, salvaEvento, esc, adatto, filtra, type Evento } from '../lib/evento';
+  import { vista, siVede, scelte, mostra } from '../lib/scelte';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
   const $ = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
   const num = $<HTMLInputElement>('#ev-n');
   let e: Evento = leggiEvento();
   let resta = false; // aperta da "Modifica": si rimane sulla pagina
 
+  // ---- caselle "Cosa vuoi vedere?" (solo nella pagina Specialità) ----
+  const rami = [...d.querySelectorAll<HTMLElement>('.ramo')];
+  const foglieDi = (r: HTMLElement) => [...r.querySelectorAll<HTMLInputElement>('[data-foglia]')].filter((i) => !i.closest('[hidden][data-mostra-dal]')); // Capodanno fuori periodo non conta
+  const spuntate = () => rami.flatMap(foglieDi).filter((i) => i.checked).map((i) => i.dataset.foglia!);
+  function disegnaRami() {
+    for (const r of rami) {
+      const f = foglieDi(r), n = f.filter((i) => i.checked).length, tutto = r.querySelector<HTMLInputElement>('[data-tutto]');
+      if (!tutto) continue;
+      tutto.checked = n === f.length; tutto.indeterminate = n > 0 && n < f.length;
+      r.querySelector('.qf')!.textContent = n && n < f.length ? `${n} di ${f.length}` : '';
+    }
+  }
+  function espandi(r: HTMLElement, si: boolean) {
+    const b = r.querySelector<HTMLElement>('.espandi'); if (!b) return;
+    b.setAttribute('aria-expanded', String(si)); r.querySelector<HTMLElement>('.foglie')!.hidden = !si;
+  }
+  // quanti prodotti si vedranno: scritto sul pulsante
+  function risultati() {
+    if (!vista()) return 'Mostra i risultati';
+    const s = spuntate(), v = s.length ? 'scelte' : 'tutti';
+    const n = [...document.querySelectorAll<HTMLElement>('.reparto .gruppo')].filter((g) => siVede(g.dataset.foglia!, v, s))
+      .flatMap((g) => [...g.querySelectorAll<HTMLElement>('.pcard')]).filter((c) => !filtra(e) || adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si')).length;
+    const menu = (!s.length || s.some((f) => f.startsWith('menu/'))) && (!e.persone || e.persone >= 10);
+    const p = `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
+    return n ? `Mostra ${menu ? 'menu e ' : ''}${p}` : menu ? 'Mostra i menu' : 'Nessun prodotto adatto';
+  }
+
   function disegna(scrivi = true) {
+    disegnaRami();
+    $<HTMLInputElement>('[data-ev-veg]').checked = e.veg;
     if (scrivi) num.value = e.persone ? String(e.persone) : '';
     d.querySelectorAll<HTMLElement>('[data-ev-n]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.evN! === e.persone)));
-    d.querySelectorAll<HTMLElement>('[data-ev-al]').forEach((b) => b.setAttribute('aria-pressed', String(e.al.includes(b.dataset.evAl!))));
+    d.querySelectorAll<HTMLInputElement>('[data-ev-al]').forEach((b) => { b.checked = e.al.includes(b.dataset.evAl!); });
     // allergeni riconosciuti ma senza scelta rapida: si vedono qui e si possono togliere
     const senzaChip = e.al.filter((a) => !d.querySelector(`[data-ev-al="${a}"]`));
     $('.extra').innerHTML = senzaChip.map((x) => `<button type="button" class="chip" aria-pressed="true" data-ev-togli="${esc(x)}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('') + e.altro.map((x, i) => `<button type="button" class="chip" aria-pressed="true" data-ev-via="${i}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('');
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
     const q = e.al.length + e.altro.length;
     $('.quante').textContent = q ? `${q} ${q === 1 ? 'scelta' : 'scelte'}` : '';
-    $('.azioni .btn').textContent = resta ? 'Mostra i risultati' : 'Vedi le nostre proposte';
+    $('.azioni .btn').textContent = resta ? risultati() : 'Vedi le nostre proposte';
   }
   function apri(modifica: boolean) {
-    resta = modifica; e = leggiEvento(); disegna();
-    $<HTMLDetailsElement>('.allergie').open = modifica || e.al.length + e.altro.length > 0;
-    // da "Filtri" è la stessa finestra, senza presentazione e con le allergie già aperte
+    resta = modifica; e = leggiEvento();
+    const v = vista(), s = scelte();
+    for (const r of rami) {
+      foglieDi(r).forEach((i) => { i.checked = v !== 'tutti' && v !== '' && siVede(i.dataset.foglia!, v, s); });
+      espandi(r, foglieDi(r).some((i) => i.checked));
+    }
+    $('.cosa').hidden = !modifica || !v; $('.veg').hidden = $('.azzera').hidden = !modifica;
+    d.classList.toggle('filtri', modifica);
+    disegna();
+    $<HTMLDetailsElement>('.allergie').open = e.al.length + e.altro.length > 0;
+    // da "Filtri" è la stessa finestra, senza presentazione e con le caselle di categorie e vegetariani
     $('h2').textContent = modifica ? 'Filtri' : 'Partiamo dal tuo evento';
     $('.sotto').hidden = $('.modulo').hidden = modifica;
     d.showModal(); d.scrollTop = 0;
@@ -100,10 +173,19 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     if (k.evP) e.persone = Math.min(999, Math.max(0, e.persone + +k.evP));
     else if (k.evN) e.persone = e.persone === +k.evN ? 0 : +k.evN;
     else if (k.evTipo) e.tipo = e.tipo === k.evTipo ? '' : k.evTipo;
-    else if (k.evAl) e.al = e.al.includes(k.evAl) ? e.al.filter((x) => x !== k.evAl) : [...e.al, k.evAl];
+    else if ('evAzzera' in k) { e = { persone: 0, tipo: '', al: [], altro: [], veg: false }; rami.flatMap(foglieDi).forEach((i) => { i.checked = false; }); }
+    else if (b.classList.contains('espandi')) { espandi(b.closest('.ramo')!, b.getAttribute('aria-expanded') !== 'true'); return; }
     else if (k.evTogli) e.al = e.al.filter((x) => x !== k.evTogli);
     else if (k.evVia) e.altro = e.altro.filter((_, i) => i !== +k.evVia!);
     else return;
+    disegna();
+  });
+  d.addEventListener('change', (ev) => {
+    const i = ev.target as HTMLInputElement; if (i.type !== 'checkbox') return;
+    const r = i.closest<HTMLElement>('.ramo');
+    if ('tutto' in i.dataset) { foglieDi(r!).forEach((x) => { x.checked = i.checked; }); if (i.checked) espandi(r!, true); }
+    else if ('evVeg' in i.dataset) e.veg = i.checked;
+    else if (i.dataset.evAl) e.al = i.checked ? [...e.al, i.dataset.evAl] : e.al.filter((x) => x !== i.dataset.evAl);
     disegna();
   });
   num.addEventListener('input', () => { e.persone = parseInt(num.value.replace(/\D/g, ''), 10) || 0; disegna(false); });
@@ -117,6 +199,14 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   $('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     salvaEvento(e); d.close();
+    if (resta && vista()) {
+      // tutto o niente = pagina intera; una sola categoria completa = come toccare la sua chip
+      const s = spuntate(), piene = rami.filter((r) => foglieDi(r).every((i) => i.checked));
+      const una = piene.length === 1 && s.length === foglieDi(piene[0]).length;
+      if (!s.length || piene.length === rami.length) mostra('tutti'); else if (una) mostra(piene[0].dataset.ramo!); else mostra('scelte', s);
+      const inizio = document.getElementById('filtro-evento');
+      if (inizio && inizio.getBoundingClientRect().top < 0) inizio.scrollIntoView({ block: 'start' });
+    }
     // niente allergeni nelle statistiche: sono dati sulla salute
     if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine: 'finestra' });
     if (!resta) vaiSpecialita();
@@ -154,8 +244,29 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
   .azioni .btn { width: 100%; }
   .modulo { margin: 0; padding: 8px 0 4px; font-size: 14px; color: var(--ink-muted); text-align: center; }
   .modulo a { display: inline-block; padding: 4px 0; font-weight: 500; }
-  .sotto[hidden], .modulo[hidden] { display: none; }
+  .evento [hidden] { display: none; }
+  .chk { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 16px; line-height: 1.25; }
+  .chk input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+  .cosa .aiuto { margin-bottom: 4px; }
+  .ramo { border-bottom: 1px solid var(--line); }
+  .rigo { display: flex; align-items: center; }
+  .rigo .chk { flex: 1; min-height: 50px; font-size: 17px; font-weight: 500; }
+  .espandi { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 72px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 400 14px var(--font-sans); cursor: pointer; }
+  .espandi svg { transition: transform 0.15s; }
+  .espandi[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .foglie { padding: 0 0 10px 34px; }
+  .veg { justify-content: space-between; min-height: 56px; margin-top: 10px; font-size: 18px; font-weight: 600; }
+  .veg input { appearance: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: #8d7a6c; transition: background 0.15s; }
+  .veg input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+  .veg input:checked { background: var(--veg-ink); }
+  .veg input:checked::after { transform: translateX(20px); }
+  .veg input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .azzera { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   @media (max-width: 719px) {
+    /* i filtri su telefono occupano tutto lo schermo */
+    .evento.filtri { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+    .filtri form { min-height: 100%; display: flex; flex-direction: column; } .filtri .azioni { margin-top: auto; } .filtri .allergie { margin-bottom: 16px; }
     form { padding: 20px 18px 0; } .azioni { margin: 16px -18px 0; padding: 12px 18px 10px; }
     h2 { font-size: 30px; } .pers { gap: 6px; } .pers .stp { gap: 2px; margin-right: 0; } .pers .stp input { width: 3ch; } .pers .chip { min-width: 40px; padding: 7px 8px; }
   }

@@ -37,7 +37,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
         <section class="reparto" data-slug={c.slug} data-n={n} aria-label={c.nome}>
           <h2>{c.nome} <span></span></h2>
           {c.gruppi.map((g) => (
-            <div class="gruppo" data-sotto={g.t}>
+            <div class="gruppo" data-sotto={g.t} data-foglia={`${c.slug}/${g.t ?? ''}`}>
               {g.t && <h3 class="gt">{g.t}</h3>}
               <div class="grid grid-4">{g.items.map((item) => <ProductCard item={item} />)}</div>
             </div>
@@ -61,6 +61,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 
 <script>
   import { leggiEvento, adatto, filtra } from '../../lib/evento';
+  import { vista, scelte, siVede } from '../../lib/scelte';
   const neg = document.querySelector<HTMLElement>('.negozio')!, box = document.querySelector<HTMLElement>('.tutti-prodotti')!;
   const ORDINE = JSON.parse(neg.dataset.ordine!) as Record<string, string[]>;
   const reparti = [...box.querySelectorAll<HTMLElement>('.reparto')], feste = box.querySelector<HTMLElement>('.feste')!;
@@ -68,13 +69,14 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   const nomi = (n: number) => `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
   // "Tutti": menu e tutte le categorie. Altrimenti solo la scelta.
   function applica() {
-    const cat = neg.dataset.vista!, e = leggiEvento(), attivo = filtra(e), prime = ORDINE[e.tipo] ?? [];
+    const cat = vista(), scelto = scelte(), e = leggiEvento(), attivo = filtra(e), prime = ORDINE[e.tipo] ?? [];
     let vis = 0, tot = 0;
     for (const r of reparti) {
-      const schede = [...r.querySelectorAll<HTMLElement>('.pcard')];
+      const gruppi = [...r.querySelectorAll<HTMLElement>('.gruppo')], dentro = gruppi.filter((g) => siVede(g.dataset.foglia!, cat, scelto));
+      const schede = dentro.flatMap((g) => [...g.querySelectorAll<HTMLElement>('.pcard')]);
       schede.forEach((c) => { c.hidden = attivo && !adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si'); });
-      r.querySelectorAll<HTMLElement>('.gruppo').forEach((g) => { g.hidden = !g.querySelector('.pcard:not([hidden])'); });
-      const n = schede.filter((c) => !c.hidden).length, mostra = cat === 'tutti' || cat === r.dataset.slug;
+      gruppi.forEach((g) => { g.hidden = !dentro.includes(g) || !g.querySelector('.pcard:not([hidden])'); });
+      const n = schede.filter((c) => !c.hidden).length, mostra = dentro.length > 0;
       r.querySelector('h2 span')!.textContent = attivo ? `${n} ${n === 1 ? 'adatto' : 'adatti'} su ${schede.length}` : nomi(n);
       r.hidden = !mostra || !n;
       if (mostra) { vis += n; tot += schede.length; }
@@ -82,14 +84,17 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     // le categorie più adatte al tipo di evento vanno per prime, senza nascondere le altre
     const pos = (r: HTMLElement) => { const i = prime.indexOf(r.dataset.slug!); return i < 0 ? 50 + +r.dataset.n! : i; };
     [...reparti].sort((a, b) => pos(a) - pos(b)).forEach((r) => box.insertBefore(r, $('.dolci-veg')));
-    const senzaMenu = cat === 'menu' && document.querySelector<HTMLElement>('.consigliati')!.hidden;
-    box.hidden = cat === 'menu' && !senzaMenu;
+    const soloMenu = cat === 'menu' || (cat === 'scelte' && scelto.every((f) => f.startsWith('menu/')));
+    const conMenu = soloMenu || cat === 'tutti' || scelto.some((f) => f.startsWith('menu/'));
+    neg.classList.toggle('senza-menu', !conMenu);
+    const senzaMenu = soloMenu && document.querySelector<HTMLElement>('.consigliati')!.hidden;
+    box.hidden = soloMenu && !senzaMenu;
     $('.testa-p').hidden = cat !== 'tutti' || !vis;
     $('.n-tot').textContent = attivo ? `${vis} ${vis === 1 ? 'adatto' : 'adatti'} su ${tot}` : nomi(tot);
     feste.hidden = cat !== 'tutti';
     $('.dolci-veg').hidden = !e.veg || cat !== 'tutti' || !!box.querySelector('[data-slug="dolci"] .pcard[data-veg="si"]');
-    $('.nessuno').hidden = cat === 'menu' ? !senzaMenu : vis > 0;
-    $('.ness-t').textContent = cat === 'menu' ? 'I menu in promozione partono da 10 persone' : "Qui non c'è un prodotto già adatto";
+    $('.nessuno').hidden = soloMenu ? !senzaMenu : vis > 0;
+    $('.ness-t').textContent = soloMenu ? 'I menu in promozione partono da 10 persone' : "Qui non c'è un prodotto già adatto";
   }
   addEventListener('gl-categoria', applica); // la categoria scelta la scrive Catnav in data-vista
   addEventListener('gl-evento', applica); addEventListener('pageshow', applica); applica();
@@ -101,7 +106,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   .negozio > :global(.pannello) { margin-top: 28px; }
   @media (max-width: 1179px) { .negozio { grid-template-columns: minmax(0, 1fr); } .negozio > :global(.pannello) { display: none; } }
   /* con una categoria scelta i menu si nascondono */
-  .negozio:not([data-vista='tutti']):not([data-vista='menu']) :global(.consigliati) { display: none; }
+  .negozio.senza-menu :global(.consigliati) { display: none; }
   .tutti-prodotti { margin-top: 36px; }
   .tutti-prodotti[hidden], .tutti-prodotti [hidden] { display: none; }
   .negozio:not([data-vista='tutti']) .tutti-prodotti { margin-top: 28px; }

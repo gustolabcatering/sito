@@ -4,7 +4,7 @@
 import { u, CATEGORIE } from '../lib/site.js';
 const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Specialità (menu in promozione)
 ---
-<nav class="catnav" aria-label="Filtri e categorie">
+<nav class:list={["catnav", { unica: !attuale }]} aria-label="Filtri e categorie">
   <div class="wrap">
     <button type="button" class="chip filtri-btn" data-evento aria-haspopup="dialog">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
@@ -23,17 +23,19 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
 </nav>
 
 <script>
+  import { vista, scelte, mostra } from '../lib/scelte';
   // Le chip filtrano i prodotti nella pagina Specialità, senza ricaricare. Da una pagina di categoria (quelle
   // per Google) portano alle Specialità già filtrate. Senza JavaScript restano normali link.
   const riga = document.querySelector<HTMLElement>('.cat-riga')!;
   const chips = [...riga.querySelectorAll<HTMLAnchorElement>('[data-cat]')];
   const qui = document.querySelector<HTMLElement>('[data-vista]'); // solo nella pagina Specialità
   const inVista = (c?: HTMLElement) => { if (c) riga.scrollTo({ left: c.offsetLeft - riga.offsetLeft - 60 }); };
-  function segna(cat: string) {
-    chips.forEach((c) => (c.dataset.cat === cat ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
-    inVista(chips.find((c) => c.dataset.cat === cat));
-    qui!.dataset.vista = cat;
-    dispatchEvent(new Event('gl-categoria'));
+  // accese: la categoria scelta, o tutte quelle toccate dalle caselle di "Filtri"
+  function segna() {
+    const cat = vista(), s = scelte();
+    const accesa = (c: HTMLElement) => (cat === 'scelte' ? s.some((f) => f.startsWith(c.dataset.cat! + '/')) : c.dataset.cat === cat);
+    chips.forEach((c) => (accesa(c) ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    inVista(chips.find(accesa));
   }
   const daIndirizzo = () => { const h = location.hash.slice(1); return chips.some((c) => c.dataset.cat === h) ? h : 'tutti'; };
   riga.addEventListener('click', (ev) => {
@@ -42,15 +44,16 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
     const cat = c.dataset.cat!;
     ev.preventDefault();
     if (!qui) { location.href = chips[0].href.split('#')[0] + (cat === 'tutti' ? '' : '#' + cat); return; }
-    history.replaceState(null, '', cat === 'tutti' ? location.pathname : '#' + cat);
-    segna(cat);
+    mostra(cat);
     // chi è già sceso nell'elenco riparte dall'inizio dei prodotti
     const inizio = document.getElementById('filtro-evento')!;
     if (inizio.getBoundingClientRect().top < 0) inizio.scrollIntoView({ block: 'start' });
   });
   if (qui) {
-    segna(daIndirizzo());
-    addEventListener('hashchange', () => segna(daIndirizzo()));
+    addEventListener('gl-categoria', segna);
+    const parti = () => { const c = daIndirizzo(); if (c !== 'tutti') mostra(c); else segna(); };
+    parti();
+    addEventListener('hashchange', parti);
     if (daIndirizzo() !== 'tutti') addEventListener('load', () => document.getElementById('filtro-evento')!.scrollIntoView({ block: 'start' }));
   } else inVista(riga.querySelector<HTMLElement>('[aria-current]') ?? undefined);
 
@@ -106,6 +109,7 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
 </script>
 
 <style>
+  /* su telefono, nella pagina Specialità, vegetariani e sottocategorie stanno in "Filtri" */
   .catnav { position: sticky; top: var(--header-h); z-index: 20; background: var(--surface-page); padding: 12px 0; border-bottom: 1px solid var(--line); margin: 16px 0 28px; }
   .wrap { display: flex; align-items: center; gap: 12px; }
   .chip { min-height: 40px; }
@@ -124,5 +128,5 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
   .nf[hidden] { display: none; }
   .cat-riga { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-left: 12px; border-left: 1px solid var(--line); }
   .cat-riga::-webkit-scrollbar { display: none; }
-  @media (max-width: 719px) { .lungo { display: none; } .chip-veg { padding-inline: 12px; } .catnav { margin: 10px 0 18px; padding: 10px 0; } .wrap { gap: 10px; padding-right: 0; } .cat-riga { padding: 0 16px 0 10px; } .sotto { margin-bottom: -10px; } .sotto .wrap { gap: 20px; padding-right: 16px; } }
+  @media (max-width: 719px) { .lungo { display: none; } .chip-veg { padding-inline: 12px; } .catnav { margin: 10px 0 18px; padding: 10px 0; } .wrap { gap: 10px; padding-right: 0; } .cat-riga { padding: 0 16px 0 10px; } .sotto { margin-bottom: -10px; } .sotto .wrap { gap: 20px; padding-right: 16px; } .catnav.unica .chip-veg, .catnav.unica .sotto { display: none; } }
 </style>

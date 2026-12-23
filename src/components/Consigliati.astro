@@ -64,6 +64,7 @@ const gruppi = MENU.map((g) => {
 
 <script>
   import { leggiEvento, avvisiMenu } from '../lib/evento';
+  import { vista, siVede } from '../lib/scelte';
   const sez = document.querySelector<HTMLElement>('.consigliati')!, lista = sez.querySelector<HTMLElement>(':scope > .lista')!, box = sez.querySelector<HTMLElement>('.gruppi')!;
   const gruppi = [...box.querySelectorAll<HTMLElement>('.gm')];
   const TIPI = JSON.parse(sez.dataset.tipi!) as Record<string, string[]>;
@@ -79,6 +80,7 @@ const gruppi = MENU.map((g) => {
     for (const s of schede) {
       const k = s.dataset, id = k.id!;
       s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : true) || (!!k.dal && !(md >= k.dal && md <= k.al!));
+      if (vista() === 'scelte' && !siVede(`menu/${k.k}`)) s.hidden = true; // tolto dalle caselle di "Filtri"
       if (s.hidden) continue;
       // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
       const av = s.querySelector<HTMLElement>('.avv')!, parti = avvisiMenu(e, k.all!, k.tipo!);
@@ -126,7 +128,7 @@ const gruppi = MENU.map((g) => {
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
     if (tutti && cats) cats.after(sez); else inizio?.before(sez);
   }
-  addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
+  addEventListener('gl-categoria', disegna); addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
 </script>
 
 <style>
