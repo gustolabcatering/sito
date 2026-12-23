@@ -114,9 +114,10 @@ const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCas
     if (ev.key !== 'Enter') return;
     if (ev.target === num) { ev.preventDefault(); num.blur(); }
   });
+  // nessuna risposta è obbligatoria: si può andare avanti anche senza scegliere nulla
   $('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
-    salvaEvento(e); // nessuna risposta è obbligatoria: si può andare avanti anche senza scegliere nulla d.close();
+    salvaEvento(e); d.close();
     // niente allergeni nelle statistiche: sono dati sulla salute
     if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine: 'finestra' });
     if (!resta) vaiSpecialita();
