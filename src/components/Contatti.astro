@@ -75,7 +75,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   panel?.querySelector('[data-chiudi-ass]')?.addEventListener('click', () => set(false));
 
   // ---- assistente guidato ----
-  type Arg = { id: string; t: string; k: string[]; r: string; a: [string, string][]; guida?: boolean };
+  type Arg = { id: string; t: string; k: string[]; r: string; a: [string, string][]; guida?: boolean; peso?: number };
   const D = JSON.parse(document.getElementById('ass-dati')!.textContent!) as { ARGOMENTI: Arg[]; NON_CAPITO: string; wa: string; ALLERGENI: string[]; NO_CEL: string; spec: string };
   const msgs = panel?.querySelector<HTMLElement>('.msgs');
   const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
@@ -151,7 +151,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     let best: Arg | null = null, punti = 0;
     for (const a of D.ARGOMENTI) {
       if (!visibile(a.id)) continue;
-      const p = a.k.reduce((s, k) => s + (n.includes(` ${k}`) ? (k.includes(' ') ? 2 : 1) : 0), 0);
+      const p = a.k.reduce((s, k) => s + (n.includes(` ${k}`) ? (k.includes(' ') ? 2 : 1) : 0), 0) * (a.peso ?? 1);
       if (p > punti) { punti = p; best = a; }
     }
     const quanti = best?.guida ? parseInt(q.match(/(\d+)\s*(person|ospit|invitat)/i)?.[1] ?? '', 10) : 0;
