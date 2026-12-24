@@ -34,7 +34,7 @@ export function preventivoIniziato() {
 
 export function leggiEvento(): Evento {
   const s = stato(), F = s.F || {};
-  return { persone: +s.nPers || 0, tipo: F.evento || '', al: F.al || [], altro: F.altro || [], quanti: +F.alN || 0, veg: !!F.soloVeg };
+  return { persone: +s.nPers || 0, tipo: F.evento || '', al: (F.al || []).filter((a: string) => a !== 'glutine'), altro: F.altro || [], quanti: +F.alN || 0, veg: !!F.soloVeg };
 }
 
 /** Testo per il campo "Intolleranze o allergie" della richiesta. */

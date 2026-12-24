@@ -66,7 +66,7 @@ const RAMI = [
       <summary><span>Qualcuno ha intolleranze?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <p class="aiuto">Segnalale qui: per chi le ha prepariamo un menu a parte, da definire insieme.</p>
       <div class="griglia">
-        {ALLERGENI.map((a) => <label class="chk"><input type="checkbox" data-ev-al={a} /><span>{cap(a)}</span></label>)}
+        {ALLERGENI.filter((a) => a !== 'glutine').map((a) => <label class="chk"><input type="checkbox" data-ev-al={a} /><span>{cap(a)}</span></label>)}
       </div>
       <div class="scelte"><span class="extra"></span></div>
       <div class="per-chi" hidden>

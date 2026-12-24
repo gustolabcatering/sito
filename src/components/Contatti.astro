@@ -1,11 +1,11 @@
 ---
 // Assistente guidato: pulsante in basso a destra (desktop) e barra in basso (mobile).
 // Argomenti e risposte in src/data/assistente.js; in fondo restano i contatti rapidi.
-import { CONTATTI, ALLERGENI, u } from '../lib/site.js';
+import { CONTATTI, ALLERGENI, NO_CELIACHIA, u } from '../lib/site.js';
 import { ARGOMENTI, BENVENUTO, NON_CAPITO } from '../data/assistente.js';
 // icona dell'assistente: cerchio con cucchiaio e forchetta del logo, con il fumetto della chat al posto della casetta
 import emblema from './icona-assistente.svg?raw';
-const datiAss = JSON.stringify({ ARGOMENTI, NON_CAPITO, wa: CONTATTI.whatsapp, ALLERGENI, spec: u('/specialita/') });
+const datiAss = JSON.stringify({ ARGOMENTI, NON_CAPITO, wa: CONTATTI.whatsapp, ALLERGENI, NO_CEL: NO_CELIACHIA, spec: u('/specialita/') });
 const ic = {
   wa: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
   tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
@@ -76,7 +76,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
 
   // ---- assistente guidato ----
   type Arg = { id: string; t: string; k: string[]; r: string; a: [string, string][]; guida?: boolean };
-  const D = JSON.parse(document.getElementById('ass-dati')!.textContent!) as { ARGOMENTI: Arg[]; NON_CAPITO: string; wa: string; ALLERGENI: string[]; spec: string };
+  const D = JSON.parse(document.getElementById('ass-dati')!.textContent!) as { ARGOMENTI: Arg[]; NON_CAPITO: string; wa: string; ALLERGENI: string[]; NO_CEL: string; spec: string };
   const msgs = panel?.querySelector<HTMLElement>('.msgs');
   const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
   const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -98,7 +98,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   }
   function persone(n: number) {
     ev.persone = Math.min(999, n); passo = 'allergeni'; chiudiScelte();
-    setTimeout(() => scrivi(`<p>Perfetto. Qualcuno ha <strong>intolleranze</strong>? Tocca quelle da segnalare, oppure scrivile: per loro prepariamo un menu a parte. Non abbiamo una cucina separata, quindi non possiamo cucinare per chi è celiaco.</p><div class="scelte-ass">${D.ALLERGENI.map((a) => chip(`data-g-al="${a}" aria-pressed="${ev.al.includes(a)}"`, cap(a))).join('')}<button type="button" class="chip chip-veg" data-g-veg aria-pressed="${ev.veg}">Solo vegetariano</button><button type="button" class="btn btn-primary btn-sm" data-g-ok></button></div>`, 'bot'), 250);
+    setTimeout(() => scrivi(`<p>Perfetto. Qualcuno ha <strong>intolleranze</strong>? Tocca quelle da segnalare, oppure scrivile: per loro prepariamo un menu a parte. Non facciamo cucina gluten free, quindi non possiamo cucinare per chi è celiaco.</p><div class="scelte-ass">${D.ALLERGENI.filter((a) => a !== 'glutine').map((a) => chip(`data-g-al="${a}" aria-pressed="${ev.al.includes(a)}"`, cap(a))).join('')}<button type="button" class="chip chip-veg" data-g-veg aria-pressed="${ev.veg}">Solo vegetariano</button><button type="button" class="btn btn-primary btn-sm" data-g-ok></button></div>`, 'bot'), 250);
     setTimeout(etichettaOk, 260);
   }
   const scelti = () => [...ev.al, ...ev.altro, ...(ev.veg ? ['solo piatti vegetariani'] : [])];
@@ -107,7 +107,8 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     passo = ''; chiudiScelte(); panel!.classList.remove('guida'); salvaEvento(ev);
     (window as any).glTrack?.('preventivo_guidato', { origine: 'assistente' });
     const all = ev.al.length + ev.altro.length ? ' Abbiamo segnato le intolleranze: il menu a parte lo definiamo insieme.' : '';
-    setTimeout(() => scrivi(`<p>Tutto pronto${ev.persone ? ` per ${ev.persone} ${ev.persone === 1 ? 'persona' : 'persone'}` : ''}.${ev.veg ? ' Ti mostro i piatti vegetariani.' : ''}${all} Scegli con calma quello che ti piace: data e consegna le vediamo alla fine.</p>${azioni([['Vai alle specialità', D.spec]])}`, 'bot'), 250);
+    const glu = senzaGlutine ? ` <strong>${D.NO_CEL}</strong>` : ''; senzaGlutine = false;
+    setTimeout(() => scrivi(`<p>Tutto pronto${ev.persone ? ` per ${ev.persone} ${ev.persone === 1 ? 'persona' : 'persone'}` : ''}.${ev.veg ? ' Ti mostro i piatti vegetariani.' : ''}${glu}${all} Scegli con calma quello che ti piace: data e consegna le vediamo alla fine.</p>${azioni([['Vai alle specialità', D.spec]])}`, 'bot'), 250);
   }
   msgs?.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
@@ -118,6 +119,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     else if ('gOk' in k) { scrivi(`<p>${esc(scelti().join(', ') || 'Nessuno')}</p>`, 'tu'); fineGuida(); }
   });
   /** Risposta scritta durante la guida; false = non è una risposta, si torna alle domande normali. */
+  let senzaGlutine = false; // chiesto a mano: si risponde subito che non lo facciamo
   function rispostaGuida(q: string) {
     if (q.includes('?')) return false;
     if (passo === 'persone') {
@@ -127,7 +129,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
       persone(n); return true;
     }
     if (nessuno(q)) { ev.al = []; ev.altro = []; ev.veg = false; }
-    else { const c = capisci(q); ev.al = [...new Set([...ev.al, ...c.al])]; ev.altro = [...new Set([...ev.altro, ...c.altro])]; ev.veg ||= c.veg; }
+    else { const c = capisci(q); if (c.al.includes('glutine')) { c.al = c.al.filter((a) => a !== 'glutine'); senzaGlutine = true; } ev.al = [...new Set([...ev.al, ...c.al])]; ev.altro = [...new Set([...ev.altro, ...c.altro])]; ev.veg ||= c.veg; }
     fineGuida(); return true;
   }
 

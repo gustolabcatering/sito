@@ -51,7 +51,7 @@ export const ARGOMENTI = [
   {
     id: 'allergeni', t: 'Allergeni e intolleranze',
     k: ['allergeni', 'allergia', 'allergie', 'intolleranza', 'intolleranze', 'glutine', 'celiaco', 'celiachia', 'lattosio', 'latte', 'uova', 'frutta a guscio', 'noci', 'vegetariano', 'vegetariani', 'vegano', 'vegani'],
-    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Per chi ha intolleranze, anche al lattosio, prepariamo un <strong>menu a parte</strong>: indicale nella richiesta e lo definiamo insieme. Potrebbe essere applicato un piccolo sovrapprezzo. Non abbiamo una cucina separata, quindi non possiamo cucinare per chi è celiaco.',
+    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Per chi ha intolleranze, anche al lattosio, prepariamo un <strong>menu a parte</strong>: indicale nella richiesta e lo definiamo insieme. Potrebbe essere applicato un piccolo sovrapprezzo. Non facciamo cucina gluten free, quindi non possiamo cucinare per chi è celiaco.',
     a: [['Scopri le specialità', u('/specialita/')], ['Chiedici su WhatsApp', CONTATTI.whatsapp]],
   },
   {
