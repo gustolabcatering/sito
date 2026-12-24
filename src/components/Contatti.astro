@@ -32,7 +32,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
       <div class="msg bot"><p>{BENVENUTO}</p></div>
     </div>
     <div class="chips-ass">
-      {ARGOMENTI.map((a) => (
+      {ARGOMENTI.filter((a) => !a.nascosto).map((a) => (
         <button type="button" class="chip" data-arg={a.id} data-mostra-dal={a.dal} data-mostra-al={a.al}>{a.t}</button>
       ))}
     </div>

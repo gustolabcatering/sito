@@ -205,5 +205,5 @@ export function idCarrello(nome) {
   return ID_PER_NOME[nome];
 }
 
-/** Scelta di Simone (24/12/2026): niente cucina gluten free, quindi niente ordini per celiaci e "glutine" non è tra le scelte. Da dire subito, non a fine richiesta. */
+/** Scelta di Simone (24/12/2026): niente piatti senza glutine ("gluten free" non si scrive sul sito), quindi niente ordini per celiaci e "glutine" non è tra le scelte. Da dire subito, non a fine richiesta. */
 export const NO_CELIACHIA = 'Le nostre preparazioni non sono adatte in caso di celiachia.';

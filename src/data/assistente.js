@@ -49,8 +49,15 @@ export const ARGOMENTI = [
     a: [['Le zone che serviamo', u('/catering-guidonia-montecelio/')], ['Servizi', u('/servizi/')]],
   },
   {
+    // solo per chi lo scrive: nessun pulsante tra gli argomenti (nascosto)
+    id: 'celiachia', t: 'Celiachia', nascosto: true,
+    k: ['glutin', 'gluten', 'celiac', 'celiachi', 'senza glutine', 'gluten free'],
+    r: 'Le nostre preparazioni non sono adatte in caso di celiachia. Per altre intolleranze, per esempio al lattosio, prepariamo un <strong>menu a parte</strong>: indicale nella richiesta e lo definiamo insieme.',
+    a: [],
+  },
+  {
     id: 'allergeni', t: 'Allergeni e intolleranze',
-    k: ['allergeni', 'allergia', 'allergie', 'intolleranza', 'intolleranze', 'glutine', 'celiaco', 'celiachia', 'lattosio', 'latte', 'uova', 'frutta a guscio', 'noci', 'vegetariano', 'vegetariani', 'vegano', 'vegani'],
+    k: ['allergeni', 'allergia', 'allergie', 'intolleranza', 'intolleranze', 'lattosio', 'latte', 'uova', 'frutta a guscio', 'noci', 'vegetariano', 'vegetariani', 'vegano', 'vegani'],
     r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Per chi ha intolleranze, anche al lattosio, prepariamo un <strong>menu a parte</strong>: indicale nella richiesta e lo definiamo insieme. Potrebbe essere applicato un piccolo sovrapprezzo. Le nostre preparazioni non sono adatte in caso di celiachia.',
     a: [['Scopri le specialità', u('/specialita/')], ['Chiedici su WhatsApp', CONTATTI.whatsapp]],
   },
