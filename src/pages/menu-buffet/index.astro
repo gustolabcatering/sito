@@ -4,7 +4,7 @@ import MenuCard from '../../components/MenuCard.astro';
 import DettaglioMenu from '../../components/DettaglioMenu.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, img, euro, MENU, CONTATTI } from '../../lib/site.js';
-import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA } from '../../data/menu-extra.js';
+import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA, ILLU_FESTE } from '../../data/menu-extra.js';
 // i menu stagionali (con dal/al, es. Capodanno) hanno la loro sezione "Menu delle feste"
 const gruppi = MENU.filter((g) => INTRO_GRUPPI[g.gruppo]).map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
 const feste = MENU.find((g) => g.menu.some((m) => m.id === MENU_FESTE.id))?.menu ?? []; // Capodanno e Capodanno di pesce
@@ -44,7 +44,7 @@ const diverso = (m) => { const i = m.voci.indexOf('§Secondi'); const v = m.voci
       <div class="grid grid-3">
         {(feste.length ? feste : [null]).map((m) => (
         <article class="card feste">
-          <div class="illu-btn"><img src={img('capodanno.svg')} alt="" width="360" height="240" /></div>
+          <div class="illu-btn"><img src={img(ILLU_FESTE[m?.id] ?? 'capodanno.svg')} alt="" width="360" height="240" /></div>
           <div class="corpo">
             <span class="badge">Solo nel periodo delle feste</span>
             <h3>{m?.lungo ?? MENU_FESTE.nome}</h3>

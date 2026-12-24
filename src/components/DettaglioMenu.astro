@@ -3,11 +3,11 @@
 // pulsante con data-dentro="<id del menu>" (Specialità e Menu buffet). Va messa una volta sola nella pagina.
 import { img, euro, MENU } from '../lib/site.js';
 import { INTRO_GRUPPI, ALL_MENU_ELENCO, ALLERGENI_MENU } from '../data/menu-extra.js';
-const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno.svg' };
+const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno-scaloppine.svg', 'cd-pe': 'capodanno-pesce.svg' };
 const schede = MENU.flatMap((g) => g.menu.map((m) => {
   const chiave = m.id in ALL_MENU_ELENCO ? m.id : m.id.split('-')[0];
   return {
-    m, foto: FOTO[chiave], all: ALL_MENU_ELENCO[chiave]?.join('|') ?? '?',
+    m, foto: FOTO[m.id] ?? FOTO[chiave], all: ALL_MENU_ELENCO[chiave]?.join('|') ?? '?',
     nome: m.lungo ? m.lungo : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     allergeni: ALLERGENI_MENU[m.id] ?? INTRO_GRUPPI[g.gruppo]?.allergeni ?? null,
   };

@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import MenuCard from '../../components/MenuCard.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, img, euro, MENU } from '../../lib/site.js';
-import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA } from '../../data/menu-extra.js';
+import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA, ILLU_FESTE } from '../../data/menu-extra.js';
 
 export function getStaticPaths() {
   const pagine = MENU.filter((g) => INTRO_GRUPPI[g.gruppo]).map((g) => ({ params: { menu: INTRO_GRUPPI[g.gruppo].slug }, props: { g: { ...g, ...INTRO_GRUPPI[g.gruppo] } } }));
@@ -58,6 +58,7 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
           <div class="menu-cd">
             {g.menu.map((x) => (
               <article class="card uno-cd">
+                <img src={img(ILLU_FESTE[x.id] ?? 'capodanno.svg')} alt="" width="600" height="300" loading="lazy" />
                 <h3>{x.lungo ?? g.gruppo}</h3>
                 <p class="prezzo-cd">{euro(x.prezzo)} <span>a persona</span></p>
                 {portate(x.voci).map((s) => (
@@ -137,7 +138,8 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
   .hero-cd .scegli { margin-top: 18px; }
   #scegli { scroll-margin-top: calc(var(--header-h) + 16px); }
   .menu-cd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
-  .uno-cd { padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .uno-cd { overflow: hidden; padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .uno-cd > img { display: block; width: calc(100% + 56px); max-width: none; height: auto; margin: -26px -28px 6px; aspect-ratio: 2 / 1; object-fit: cover; }
   .uno-cd h3 { font-size: 34px; text-wrap: balance; line-height: 1.05; color: var(--brand-strong); }
   .prezzo-cd { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
   .prezzo-cd span { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
@@ -148,7 +150,7 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
   .uno-cd .acq { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; align-items: flex-start; }
   .uno-cd .acq[hidden] { display: none; }
   .uno-cd .acq :global(.stp) { min-width: 240px; }
-  @media (max-width: 719px) { .menu-cd { grid-template-columns: 1fr; } .uno-cd { padding: 20px; } }
+  @media (max-width: 719px) { .menu-cd { grid-template-columns: 1fr; } .uno-cd { padding: 20px; } .uno-cd > img { width: calc(100% + 40px); margin: -20px -20px 4px; } }
   @media (max-width: 859px) { .hero-cd { grid-template-columns: 1fr; gap: 24px; } .hero-cd .illu { order: -1; } }
   .altri { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 719px) { .formati { grid-template-columns: 1fr; } }

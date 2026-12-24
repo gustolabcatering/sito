@@ -5,7 +5,7 @@
 import DettaglioMenu from './DettaglioMenu.astro';
 import { img, euro, CONTATTI, MENU, TIPI } from '../lib/site.js';
 import { INTRO_GRUPPI, ALL_MENU_ELENCO, MENU_FESTE } from '../data/menu-extra.js';
-const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno.svg' };
+const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno-scaloppine.svg', 'cd-pe': 'capodanno-pesce.svg' };
 const SOGLIE = { s: [15, 24], m: [21, 34], p: [35, 999] }; // finale dell'id del menu: cl-s, cl-m, cl-p…
 const schede = MENU.flatMap((g) => g.menu.map((m) => {
   const [k, f] = m.id.split('-');
@@ -13,7 +13,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   const chiave = m.id in ALL_MENU_ELENCO ? m.id : k;
   if (!(chiave in ALL_MENU_ELENCO)) throw new Error(`Menu "${m.id}": aggiungi gli allergeni in ALL_MENU_ELENCO (menu-extra.js)`);
   return {
-    m, k, da, a, all: ALL_MENU_ELENCO[chiave], foto: FOTO[chiave],
+    m, k, da, a, all: ALL_MENU_ELENCO[chiave], foto: FOTO[m.id] ?? FOTO[chiave],
     gruppo: g.gruppo.replace('Menu ', '').replace('Buffet ', ''), // etichetta sul mosaico, come in MenuCard.astro
     nome: m.lungo ? m.lungo : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     // anteprima sulla card: solo i nomi, senza quantità e parentesi

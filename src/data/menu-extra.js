@@ -27,6 +27,9 @@ export const ALL_MENU_ELENCO = {
 // fuori periodo dice che è disponibile solo a dicembre e non si può aggiungere)
 export const MENU_FESTE_PAGINA = { slug: 'capodanno', titolo: 'Menu di Capodanno', descrizione: 'Menu di Capodanno GustoLab a 35 € a persona: antipasti, lasagna al salmone, scaloppine o, nel menu di pesce, orata al cartoccio, lenticchie e cotechino, contorni. Fatto in casa, ordini entro il 28 dicembre.' };
 
+// illustrazione di ogni menu delle feste (quella generale, capodanno.svg, resta in Home e in testa alla pagina)
+export const ILLU_FESTE = { cd: 'capodanno-scaloppine.svg', 'cd-pe': 'capodanno-pesce.svg' };
+
 export const MENU_FESTE = {
   attivo: true,
   id: 'cd', // id nel preventivo: così si aggiunge al carrello
