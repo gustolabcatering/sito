@@ -205,8 +205,6 @@ const tr = CARRELLO.tramezzini;
       a.setAttribute('aria-label', rr.length ? `Il tuo preventivo: ${rr.length} ${rr.length === 1 ? 'prodotto' : 'prodotti'}, ${eur(totale)}` : 'Il tuo preventivo');
       const c = a.querySelector<HTMLElement>('.cnt-l');
       if (c) { c.textContent = String(rr.length); c.hidden = !rr.length; }
-      const tl = a.querySelector<HTMLElement>('.tot-l');
-      if (tl) { tl.textContent = eur(totale).replace(',00', ''); tl.hidden = !rr.length; }
     });
   }
 

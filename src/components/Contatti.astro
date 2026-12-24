@@ -98,7 +98,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   }
   function persone(n: number) {
     ev.persone = Math.min(999, n); passo = 'allergeni'; chiudiScelte();
-    setTimeout(() => scrivi(`<p>Perfetto. Qualcuno ha <strong>intolleranze</strong>? Tocca quelle da segnalare, oppure scrivile: per loro prepariamo un menu a parte. Non facciamo cucina gluten free, quindi non possiamo cucinare per chi è celiaco.</p><div class="scelte-ass">${D.ALLERGENI.filter((a) => a !== 'glutine').map((a) => chip(`data-g-al="${a}" aria-pressed="${ev.al.includes(a)}"`, cap(a))).join('')}<button type="button" class="chip chip-veg" data-g-veg aria-pressed="${ev.veg}">Solo vegetariano</button><button type="button" class="btn btn-primary btn-sm" data-g-ok></button></div>`, 'bot'), 250);
+    setTimeout(() => scrivi(`<p>Perfetto. Qualcuno ha <strong>intolleranze</strong>? Tocca quelle da segnalare, oppure scrivile: per loro prepariamo un menu a parte. Le nostre preparazioni non sono adatte in caso di celiachia.</p><div class="scelte-ass">${D.ALLERGENI.filter((a) => a !== 'glutine').map((a) => chip(`data-g-al="${a}" aria-pressed="${ev.al.includes(a)}"`, cap(a))).join('')}<button type="button" class="chip chip-veg" data-g-veg aria-pressed="${ev.veg}">Solo vegetariano</button><button type="button" class="btn btn-primary btn-sm" data-g-ok></button></div>`, 'bot'), 250);
     setTimeout(etichettaOk, 260);
   }
   const scelti = () => [...ev.al, ...ev.altro, ...(ev.veg ? ['solo piatti vegetariani'] : [])];
