@@ -75,8 +75,8 @@ export const ARGOMENTI = [
   },
   ...(MENU_FESTE.attivo ? [{
     id: 'capodanno', t: MENU_FESTE.nome, dal: MENU_FESTE.dal, al: MENU_FESTE.al,
-    k: ['capodanno', 'fine anno', 'cenone', '31 dicembre', 'san silvestro', 'cotechino', 'lenticchie'],
-    r: `Il <strong>${MENU_FESTE.nome}</strong> costa ${euro(MENU_FESTE.prezzo)} a persona: antipasti, primo, secondi e contorni, pane incluso. Si può ordinare fino al 28 dicembre.`,
+    k: ['capodanno', 'fine anno', 'cenone', '31 dicembre', 'san silvestro', 'cotechino', 'lenticchie', 'orata', 'scaloppine'],
+    r: `Il <strong>${MENU_FESTE.nome}</strong> costa ${euro(MENU_FESTE.prezzo)} a persona: antipasti, primo, secondi e contorni, pane incluso. Tra i secondi ci sono le scaloppine funghi e formaggio oppure, nel <strong>menu di pesce</strong>, l'orata al cartoccio. Si può ordinare fino al 28 dicembre.`,
     a: [['Vedi il menu', u('/menu-buffet/capodanno/')]],
   }] : []),
   {

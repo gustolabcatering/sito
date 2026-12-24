@@ -15,7 +15,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   return {
     m, k, da, a, all: ALL_MENU_ELENCO[chiave], foto: FOTO[chiave],
     gruppo: g.gruppo.replace('Menu ', '').replace('Buffet ', ''), // etichetta sul mosaico, come in MenuCard.astro
-    nome: k === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
+    nome: m.lungo ? m.lungo : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     // anteprima sulla card: solo i nomi, senza quantità e parentesi
     // i buffet hanno gli stessi prodotti in ogni formato: qui servono le quantità ("1 kg di Pizzette (≈ 50 pz)" → "≈ 50 pizzette")
     quanto: m.tipo === 'fisso' && m.voci.map((v) => {
@@ -23,7 +23,8 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
       const q = pz ? `≈ ${pz[1]}` : v.match(/^[\d½,.]+( kg)?/)?.[0];
       return `${q ? q + ' ' : ''}${nome[0].toLowerCase()}${nome.slice(1)}`;
     }).join(', '),
-    breve: m.voci.filter((v) => !v.startsWith('§')).map((v) => v.replace(/\s*[(:].*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim()).join(', '),
+    // Capodanno: tra i due menu cambia solo il secondo, quindi si mostra quello
+    breve: k === 'cd' && m.voci.includes('§Secondi') ? `Secondi: ${m.voci.slice(m.voci.indexOf('§Secondi') + 1, m.voci.indexOf('§Contorni')).map((v) => v[0].toLowerCase() + v.slice(1)).join('; ')}` : m.voci.filter((v) => !v.startsWith('§')).map((v) => v.replace(/\s*[(:].*$/, '').replace(/^[\d½,. ]+(kg )?(di )?/i, '').trim()).join(', '),
   };
 }));
 // vista senza numero di persone: un blocco per menu
@@ -118,7 +119,7 @@ const gruppi = MENU.map((g) => {
         sue.forEach((v) => ul.append(v.s));
         g.hidden = !sue.length;
         g.querySelector<HTMLElement>('.gcons')!.hidden = !consigliati.includes(k) || sue.some((v) => v.avviso);
-        h.hidden = sue.length < 2; h.textContent = `${sue.length} ${k === 'ap' ? 'versioni' : 'formati'}: scorri per vederli tutti`.replace('versioni: scorri per vederli tutti', 'versioni: scorri per vederle tutte');
+        h.hidden = sue.length < 2; h.textContent = `${sue.length} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' : 'formati'}: scorri per vederli tutti`.replace('versioni: scorri per vederli tutti', 'versioni: scorri per vederle tutte');
       }
     } else viste.forEach((v) => lista.append(v.s));
     sez.hidden = !viste.length;
@@ -173,7 +174,6 @@ const gruppi = MENU.map((g) => {
   .gm-ap .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gm-cd { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
   .gm-cd .lista { grid-template-columns: minmax(0, 1fr); }
-  .gm-cd .card h3 { display: none; } /* c'è già il titolo del blocco */
   @media (min-width: 720px) {
     .gm-cd .lista > li { flex-direction: row; }
     .gm-cd .ph { flex: 0 0 42%; }

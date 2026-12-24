@@ -191,7 +191,7 @@ export const CARRELLO = (() => {
     for (const g of c.groups) for (const i of g.items) p.push({ n: i.n, p: i.p, u: i.u, step: i.step ?? 1, nota: i.nota || '' });
   }
   const m = catalogo.menu.flatMap((g) => g.menu.map((x) => ({
-    id: x.id, n: g.menu.length > 1 ? `${g.gruppo} ${x.nome}` : g.gruppo, p: x.prezzo, tipo: x.tipo,
+    id: x.id, n: x.lungo ? x.lungo : g.menu.length > 1 ? `${g.gruppo} ${x.nome}` : g.gruppo, p: x.prezzo, tipo: x.tipo,
   })));
   // Tramezzini a scelta: prodotti singoli (chiavi "p"+id, come nel preventivo) su cui si scelgono i gusti; nei menu no
   const tr = catalogo.tramezzini;

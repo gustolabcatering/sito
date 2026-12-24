@@ -25,7 +25,7 @@ export const ALL_MENU_ELENCO = {
 // Per un altro anno basta lasciarlo così; per toglierlo del tutto: attivo: false.
 // Pagina dedicata del Menu di Capodanno: /menu-buffet/capodanno/ (resta online tutto l'anno per Google;
 // fuori periodo dice che è disponibile solo a dicembre e non si può aggiungere)
-export const MENU_FESTE_PAGINA = { slug: 'capodanno', titolo: 'Menu di Capodanno', descrizione: 'Menu di Capodanno GustoLab a 35 € a persona: antipasti, lasagna al salmone, scaloppine, lenticchie e cotechino, contorni. Fatto in casa, ordini entro il 28 dicembre.' };
+export const MENU_FESTE_PAGINA = { slug: 'capodanno', titolo: 'Menu di Capodanno', descrizione: 'Menu di Capodanno GustoLab a 35 € a persona: antipasti, lasagna al salmone, scaloppine o, nel menu di pesce, orata al cartoccio, lenticchie e cotechino, contorni. Fatto in casa, ordini entro il 28 dicembre.' };
 
 export const MENU_FESTE = {
   attivo: true,
@@ -35,7 +35,7 @@ export const MENU_FESTE = {
   allergeni: null, // da avere da Simone: finché è null il sito invita a chiederli
   nome: 'Menu di Capodanno',
   prezzo: 35,
-  testo: 'Antipasti, primo, secondi e contorni per festeggiare a casa, senza pensieri.',
+  testo: 'Antipasti, primo, secondi e contorni per festeggiare a casa, senza pensieri. Anche in versione di pesce, con l\'orata al cartoccio.',
   voci: [
     'Bottoncini gourmet Nobile (gorgonzola, miele, pere e noci)', 'Vol-au-vent misti', 'Crostini hummus e pomodorino confit',
     'Polpetta provola e melanzane', 'Lasagna al salmone e zucchine', 'Scaloppine funghi e formaggio', 'Lenticchie e cotechino',

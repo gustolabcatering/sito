@@ -21,11 +21,16 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
 <Base title={g.titolo} description={g.descrizione} current="menu-buffet">
   {g.stagionale ? (() => {
     const m = g.menu.find((x) => x.id === MENU_FESTE.id) ?? g.menu[0];
-    const sezioni = [];
-    for (const v of m.voci) {
-      if (v.startsWith('§')) sezioni.push({ t: v.slice(1), voci: [] });
-      else { if (!sezioni.length) sezioni.push({ t: null, voci: [] }); sezioni.at(-1).voci.push(v); }
-    }
+    const portate = (voci) => {
+      const sezioni = [];
+      for (const v of voci) {
+        if (v.startsWith('§')) sezioni.push({ t: v.slice(1), voci: [] });
+        else { if (!sezioni.length) sezioni.push({ t: null, voci: [] }); sezioni.at(-1).voci.push(v); }
+      }
+      return sezioni;
+    };
+    // la portata che c'è solo in questo menu (es. orata al cartoccio) si evidenzia
+    const soloQui = (x, v) => g.menu.length > 1 && !g.menu.every((y) => y.voci.includes(v)) && x.voci.includes(v);
     return (
       <>
         <section class="wrap page-head">
@@ -39,9 +44,7 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
             <p class="prezzo">{euro(m.prezzo)} <span>a persona</span></p>
             <p class="muted">{m.sott || 'Ordine per almeno 10 persone'}</p>
             <div data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al}>
-              <div class="acq" data-acq data-t="m" data-i={m.id}>
-                <button type="button" class="btn btn-primary add">Aggiungi al preventivo</button>
-              </div>
+              <a href="#scegli" class="btn btn-primary scegli">Scegli il menu</a>
               <p class="small muted quando">Si ordina dal 1° al 28 dicembre, con almeno 3 giorni di anticipo.</p>
             </div>
             <p class="fuori card" data-mostra-dal={MENU_FESTE.al === '12-28' ? '12-29' : MENU_FESTE.al} data-mostra-al="11-30" hidden>
@@ -50,14 +53,23 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
           </div>
           <img class="illu" src={img('capodanno.svg')} alt="Fuochi d'artificio e calici che brindano a Capodanno" width="600" height="400" />
         </section>
-        <section class="wrap section">
-          <h2 class="section-title">Cosa c'è nel menu</h2>
-          <div class="portate">
-            {sezioni.map((x) => (
-              <div class="card portata">
-                {x.t && <h3>{x.t}</h3>}
-                <ul>{x.voci.map((v) => <li>{v}</li>)}</ul>
-              </div>
+        <section class="wrap section" id="scegli">
+          <h2 class="section-title">Cosa c'è nei menu</h2>
+          <div class="menu-cd">
+            {g.menu.map((x) => (
+              <article class="card uno-cd">
+                <h3>{x.lungo ?? g.gruppo}</h3>
+                <p class="prezzo-cd">{euro(x.prezzo)} <span>a persona</span></p>
+                {portate(x.voci).map((s) => (
+                  <div class="portata">
+                    {s.t && <h4>{s.t}</h4>}
+                    <ul>{s.voci.map((v) => <li class:list={{ solo: soloQui(x, v) }}>{v}</li>)}</ul>
+                  </div>
+                ))}
+                <div class="acq" data-acq data-t="m" data-i={x.id} data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al}>
+                  <button type="button" class="btn btn-primary add">Aggiungi al preventivo</button>
+                </div>
+              </article>
             ))}
           </div>
           {nota && <p class="small muted" style="margin-top:18px">{nota}</p>}
@@ -119,15 +131,24 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
   .hero-cd .lead { max-width: 520px; }
   .hero-cd .prezzo { font-family: var(--font-display); font-size: 40px; color: var(--brand-strong); margin: 26px 0 6px; line-height: 1; }
   .hero-cd .prezzo span { font-family: var(--font-sans); font-size: 16px; color: var(--ink-muted); }
-  .hero-cd .acq { margin-top: 18px; display: flex; flex-direction: column; align-items: flex-start; }
-  .hero-cd .acq :global(.stp) { min-width: 240px; }
   .hero-cd .quando { margin-top: 10px; }
   .hero-cd .illu { max-width: none; margin: 0; border-radius: var(--radius-lg, 20px); }
   .hero-cd .fuori { margin-top: 18px; }
-  .portate { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
-  .portata { padding: 20px; }
-  .portata h3 { font-size: 26px; color: var(--brand-strong); margin-bottom: 10px; }
-  .portata ul { padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
+  .hero-cd .scegli { margin-top: 18px; }
+  #scegli { scroll-margin-top: calc(var(--header-h) + 16px); }
+  .menu-cd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+  .uno-cd { padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .uno-cd h3 { font-size: 34px; text-wrap: balance; line-height: 1.05; color: var(--brand-strong); }
+  .prezzo-cd { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
+  .prezzo-cd span { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
+  .portata { border-top: 1px solid var(--line); padding-top: 12px; }
+  .portata h4 { font: 600 24px var(--font-display); color: var(--brand-strong); margin: 0 0 6px; }
+  .portata ul { list-style: none; padding: 0; display: grid; gap: 5px; line-height: 1.45; }
+  .portata .solo { font-weight: 600; color: var(--brand-strong); }
+  .uno-cd .acq { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; align-items: flex-start; }
+  .uno-cd .acq[hidden] { display: none; }
+  .uno-cd .acq :global(.stp) { min-width: 240px; }
+  @media (max-width: 719px) { .menu-cd { grid-template-columns: 1fr; } .uno-cd { padding: 20px; } }
   @media (max-width: 859px) { .hero-cd { grid-template-columns: 1fr; gap: 24px; } .hero-cd .illu { order: -1; } }
   .altri { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 719px) { .formati { grid-template-columns: 1fr; } }

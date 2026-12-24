@@ -8,7 +8,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
   const chiave = m.id in ALL_MENU_ELENCO ? m.id : m.id.split('-')[0];
   return {
     m, foto: FOTO[chiave], all: ALL_MENU_ELENCO[chiave]?.join('|') ?? '?',
-    nome: m.id === 'cd' ? 'Menu di Capodanno' : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
+    nome: m.lungo ? m.lungo : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
     allergeni: ALLERGENI_MENU[m.id] ?? INTRO_GRUPPI[g.gruppo]?.allergeni ?? null,
   };
 }));

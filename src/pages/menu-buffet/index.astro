@@ -7,7 +7,9 @@ import { u, img, euro, MENU, CONTATTI } from '../../lib/site.js';
 import { INTRO_GRUPPI, ALLERGENI_MENU, MENU_FESTE, MENU_FESTE_PAGINA } from '../../data/menu-extra.js';
 // i menu stagionali (con dal/al, es. Capodanno) hanno la loro sezione "Menu delle feste"
 const gruppi = MENU.filter((g) => INTRO_GRUPPI[g.gruppo]).map((g) => ({ ...g, ...INTRO_GRUPPI[g.gruppo] }));
-const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?.id;
+const feste = MENU.find((g) => g.menu.some((m) => m.id === MENU_FESTE.id))?.menu ?? []; // Capodanno e Capodanno di pesce
+// i secondi di ogni menu: è la portata che cambia tra i due
+const diverso = (m) => { const i = m.voci.indexOf('§Secondi'); const v = m.voci.slice(i + 1); const f = v.findIndex((x) => x.startsWith('§')); return i < 0 ? '' : `Secondi: ${v.slice(0, f < 0 ? undefined : f).map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}.`; };
 ---
 <Base title="Menu buffet" description="Menu buffet GustoLab a prezzo speciale: Buffet Classico e Buffet Salato per 20, 30 o 40 persone, Apericena Summer e Winter a persona." current="menu-buffet">
   <section class="wrap page-head">
@@ -38,23 +40,26 @@ const festeId = MENU.flatMap((g) => g.menu).find((m) => m.id === MENU_FESTE.id)?
   {MENU_FESTE.attivo && (
     <section class="wrap section" id="feste" data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al} hidden>
       <h2 class="section-title">Menu delle feste</h2>
+      <p class="muted intro">{MENU_FESTE.testo}</p>
       <div class="grid grid-3">
+        {(feste.length ? feste : [null]).map((m) => (
         <article class="card feste">
           <div class="illu-btn"><img src={img('capodanno.svg')} alt="" width="360" height="240" /></div>
           <div class="corpo">
             <span class="badge">Solo nel periodo delle feste</span>
-            <h3>{MENU_FESTE.nome}</h3>
-            <p class="price">{euro(MENU_FESTE.prezzo)} <span>a persona</span></p>
-            <p class="small muted">{MENU_FESTE.testo}</p>
-            {festeId ? <button type="button" class="vedi" data-dentro={festeId} aria-haspopup="dialog" aria-label={`Mostra menu: ${MENU_FESTE.nome}`}>Mostra menu</button> : <a class="vedi" href={u(`/menu-buffet/${MENU_FESTE_PAGINA.slug}/`)}>Mostra menu</a>}
+            <h3>{m?.lungo ?? MENU_FESTE.nome}</h3>
+            <p class="price">{euro(m?.prezzo ?? MENU_FESTE.prezzo)} <span>a persona</span></p>
+            {m && <p class="small muted">{diverso(m)}</p>}
+            {m ? <button type="button" class="vedi" data-dentro={m.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${m.lungo ?? MENU_FESTE.nome}`}>Mostra menu</button> : <a class="vedi" href={u(`/menu-buffet/${MENU_FESTE_PAGINA.slug}/`)}>Mostra menu</a>}
             <p class="small muted">{MENU_FESTE.allergeni ? `Contiene: ${MENU_FESTE.allergeni}` : 'Per gli allergeni di questo menu scrivici: te li indichiamo piatto per piatto.'} Ordini entro il 28 dicembre.</p>
-            {festeId ? (
-              <div class="acq" data-acq data-t="m" data-i={festeId}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
+            {m ? (
+              <div class="acq" data-acq data-t="m" data-i={m.id}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
             ) : (
               <a href={`${CONTATTI.whatsapp}?text=${encodeURIComponent(`Ciao GustoLab Catering! Vorrei prenotare il ${MENU_FESTE.nome}.`)}`} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Prenota su WhatsApp</a>
             )}
           </div>
         </article>
+        ))}
       </div>
     </section>
   )}
