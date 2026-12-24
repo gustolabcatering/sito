@@ -204,3 +204,6 @@ export function idCarrello(nome) {
   if (!(nome in ID_PER_NOME)) throw new Error(`Carrello: prodotto "${nome}" non trovato`);
   return ID_PER_NOME[nome];
 }
+
+/** Scelta di Simone (24/12/2026): niente cucina separata, quindi niente ordini per celiaci. Da dire subito, non a fine richiesta. */
+export const NO_CELIACHIA = 'Non abbiamo una cucina separata, quindi non possiamo cucinare per chi è celiaco.';

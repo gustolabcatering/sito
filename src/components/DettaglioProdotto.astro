@@ -1,6 +1,6 @@
 ---
 // Finestra dei dettagli di un prodotto: una sola per pagina, si riempie dalla scheda toccata (ProductCard.astro).
-import { CONTATTI } from '../lib/site.js';
+import { NO_CELIACHIA } from '../lib/site.js';
 ---
 <dialog class="dprod" aria-labelledby="dp-t">
   <button type="button" class="x" data-dp-x aria-label="Chiudi">×</button>
@@ -10,7 +10,7 @@ import { CONTATTI } from '../lib/site.js';
     <p class="prezzo"></p>
     <p class="resa"></p>
     <div class="testo"></div>
-    <p class="small muted">In caso di allergia o celiachia <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare.</p>
+    <p class="small muted">Qualcuno ha intolleranze? Indicalo nella richiesta: prepariamo un menu a parte, da definire insieme. {NO_CELIACHIA}</p>
   </div>
   <div class="acq" data-acq data-t="p" data-i=""></div>
 </dialog>

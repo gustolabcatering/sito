@@ -80,7 +80,7 @@
     const q = campo.value.trim();
     if (piatto(q).length < 2) { chiudi(); return; }
     const e = leggiEvento(), attivo = filtra(e);
-    const va = (el: HTMLElement) => !attivo || adatto(e, el.dataset.all!.split('|'), el.dataset.veg === 'si');
+    const va = (el: HTMLElement) => !attivo || adatto(e, el.dataset.veg === 'si');
     const trovati = prodotti.filter((p) => trova(p.testo, q));
     const buoni = ordina(trovati.filter((p) => va(p.el)), q);
     const esclusi = trovati.length - buoni.length;

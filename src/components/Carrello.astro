@@ -205,6 +205,8 @@ const tr = CARRELLO.tramezzini;
       a.setAttribute('aria-label', rr.length ? `Il tuo preventivo: ${rr.length} ${rr.length === 1 ? 'prodotto' : 'prodotti'}, ${eur(totale)}` : 'Il tuo preventivo');
       const c = a.querySelector<HTMLElement>('.cnt-l');
       if (c) { c.textContent = String(rr.length); c.hidden = !rr.length; }
+      const tl = a.querySelector<HTMLElement>('.tot-l');
+      if (tl) { tl.textContent = eur(totale).replace(',00', ''); tl.hidden = !rr.length; }
     });
   }
 
@@ -248,7 +250,7 @@ const tr = CARRELLO.tramezzini;
     toast.hidden = false;
     toast.classList.remove('esci');
     clearTimeout(timer);
-    timer = window.setTimeout(() => { toast.classList.add('esci'); setTimeout(() => (toast.hidden = true), 250); }, 3500);
+    timer = window.setTimeout(() => { toast.classList.add('esci'); setTimeout(() => (toast.hidden = true), 250); }, 6000);
   }
 
   // vecchie aggiunte salvate con la versione precedente del sito: passano nel carrello

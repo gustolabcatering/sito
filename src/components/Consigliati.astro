@@ -91,7 +91,7 @@ const gruppi = MENU.map((g) => {
       if (!cercato() && vista() === 'scelte' && !siVede(`menu/${k.k}`)) s.hidden = true; // tolto dalle caselle di "Filtri"
       if (s.hidden) continue;
       // avvisi: il menu resta visibile, ma non si consiglia ciò che contiene un allergene da evitare
-      const av = s.querySelector<HTMLElement>('.avv')!, parti = avvisiMenu(e, k.all!, k.tipo!);
+      const av = s.querySelector<HTMLElement>('.avv')!, parti = avvisiMenu(e);
       av.hidden = !parti.length;
       av.textContent = '';
       if (parti.length) {

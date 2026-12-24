@@ -2,7 +2,7 @@
 // Finestra "Partiamo dal tuo evento": si apre da "Calcola preventivo" quando il carrello è vuoto
 // (tutti i link a /specialita/#inizia) e da "Modifica" nel riquadro dei filtri ([data-evento]).
 // Senza JavaScript i link portano come prima alle Specialità.
-import { u, ALLERGENI, CONTATTI, TIPI, CATEGORIE, MENU } from '../lib/site.js';
+import { u, ALLERGENI, CONTATTI, TIPI, CATEGORIE, MENU, NO_CELIACHIA } from '../lib/site.js';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
 // caselle di "Filtri": categorie con le loro sottocategorie (le stesse foglie di src/lib/scelte.ts)
 const RAMI = [
@@ -63,13 +63,22 @@ const RAMI = [
     </fieldset>
 
     <details class="allergie">
-      <summary><span>Ci sono allergie o intolleranze?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <p class="aiuto">Spunta quello che preferisci evitare. Se non c'è nulla, vai pure avanti.</p>
+      <summary><span>Qualcuno ha intolleranze?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="aiuto">Segnalale qui: per chi le ha prepariamo un menu a parte, da definire insieme.</p>
       <div class="griglia">
         {ALLERGENI.map((a) => <label class="chk"><input type="checkbox" data-ev-al={a} /><span>{cap(a)}</span></label>)}
       </div>
       <div class="scelte"><span class="extra"></span></div>
-      <p class="aiuto altre">Per altre allergie <a href={CONTATTI.whatsapp} target="_blank" rel="noopener">scrivici</a> prima di ordinare.</p>
+      <div class="per-chi" hidden>
+        <span id="ev-pc">Quante persone hanno intolleranze?</span>
+        <div class="stp" role="group" aria-labelledby="ev-pc">
+          <button type="button" data-ev-i="-1" aria-label="Meno persone con intolleranze">−</button>
+          <input id="ev-i" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-labelledby="ev-pc" />
+          <button type="button" data-ev-i="1" aria-label="Più persone con intolleranze">+</button>
+        </div>
+      </div>
+      <p class="aiuto altre">Altre intolleranze o allergie le puoi scrivere alla fine, insieme ai tuoi dati.</p>
+      <p class="celiachia">{NO_CELIACHIA}</p>
     </details>
 
     <div class="azioni">
@@ -85,7 +94,7 @@ const RAMI = [
   import { vista, siVede, scelte, mostra } from '../lib/scelte';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
   const $ = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
-  const num = $<HTMLInputElement>('#ev-n');
+  const num = $<HTMLInputElement>('#ev-n'), numI = $<HTMLInputElement>('#ev-i');
   let e: Evento = leggiEvento();
   let resta = false; // aperta da "Modifica": si rimane sulla pagina
 
@@ -110,7 +119,7 @@ const RAMI = [
     if (!vista()) return 'Mostra i risultati';
     const s = spuntate(), v = s.length ? 'scelte' : 'tutti';
     const n = [...document.querySelectorAll<HTMLElement>('.reparto .gruppo')].filter((g) => siVede(g.dataset.foglia!, v, s))
-      .flatMap((g) => [...g.querySelectorAll<HTMLElement>('.pcard')]).filter((c) => !filtra(e) || adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si')).length;
+      .flatMap((g) => [...g.querySelectorAll<HTMLElement>('.pcard')]).filter((c) => !filtra(e) || adatto(e, c.dataset.veg === 'si')).length;
     const menu = (!s.length || s.some((f) => f.startsWith('menu/'))) && (!e.persone || e.persone >= 10);
     const p = `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
     return n ? `Mostra ${menu ? 'menu e ' : ''}${p}` : menu ? 'Mostra i menu' : 'Nessun prodotto adatto';
@@ -119,7 +128,7 @@ const RAMI = [
   function disegna(scrivi = true) {
     disegnaRami();
     $<HTMLInputElement>('[data-ev-veg]').checked = e.veg;
-    if (scrivi) num.value = e.persone ? String(e.persone) : '';
+    if (scrivi) { num.value = e.persone ? String(e.persone) : ''; numI.value = e.quanti ? String(e.quanti) : ''; }
     d.querySelectorAll<HTMLElement>('[data-ev-n]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.evN! === e.persone)));
     d.querySelectorAll<HTMLInputElement>('[data-ev-al]').forEach((b) => { b.checked = e.al.includes(b.dataset.evAl!); });
     // allergeni riconosciuti ma senza scelta rapida: si vedono qui e si possono togliere
@@ -127,10 +136,11 @@ const RAMI = [
     $('.extra').innerHTML = senzaChip.map((x) => `<button type="button" class="chip" aria-pressed="true" data-ev-togli="${esc(x)}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('') + e.altro.map((x, i) => `<button type="button" class="chip" aria-pressed="true" data-ev-via="${i}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('');
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
     const q = e.al.length + e.altro.length;
-    $('.quante').textContent = q ? `${q} ${q === 1 ? 'scelta' : 'scelte'}` : '';
+    $('.quante').textContent = q ? `${q} ${q === 1 ? 'segnalata' : 'segnalate'}` : '';
+    $('.per-chi').hidden = !q;
     $('.azioni .btn').textContent = resta ? risultati() : 'Vedi le nostre proposte';
   }
-  function apri(modifica: boolean) {
+  function apri(modifica: boolean, intolleranze = false) {
     resta = modifica; e = leggiEvento();
     const v = vista(), s = scelte();
     for (const r of rami) {
@@ -140,11 +150,13 @@ const RAMI = [
     $('.cosa').hidden = !modifica || !v; $('.veg').hidden = $('.azzera').hidden = !modifica;
     d.classList.toggle('filtri', modifica);
     disegna();
-    $<HTMLDetailsElement>('.allergie').open = e.al.length + e.altro.length > 0;
+    // le intolleranze non sono un filtro: si chiedono solo in "Partiamo dal tuo evento"
+    const all = $<HTMLDetailsElement>('.allergie'); all.hidden = modifica; all.open = intolleranze || e.al.length + e.altro.length > 0;
     // da "Filtri" è la stessa finestra, senza presentazione e con le caselle di categorie e vegetariani
     $('h2').textContent = modifica ? 'Filtri' : 'Partiamo dal tuo evento';
     $('.sotto').hidden = $('.modulo').hidden = modifica;
     d.showModal(); d.scrollTop = 0;
+    if (intolleranze) all.scrollIntoView({ block: 'start' });
   }
 
   function vaiSpecialita() {
@@ -162,6 +174,7 @@ const RAMI = [
       return;
     }
     if (t.closest('[data-evento]')) apri(true);
+    else if (t.closest('[data-intolleranze]')) apri(false, true);
   });
   d.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
@@ -169,9 +182,10 @@ const RAMI = [
     const b = t.closest<HTMLElement>('button'); if (!b) return;
     const k = b.dataset;
     if (k.evP) e.persone = Math.min(999, Math.max(0, e.persone + +k.evP));
+    else if (k.evI) e.quanti = Math.min(e.persone || 999, Math.max(0, e.quanti + +k.evI));
     else if (k.evN) e.persone = e.persone === +k.evN ? 0 : +k.evN;
     else if (k.evTipo) e.tipo = e.tipo === k.evTipo ? '' : k.evTipo;
-    else if ('evAzzera' in k) { e = { persone: 0, tipo: '', al: [], altro: [], veg: false }; rami.flatMap(foglieDi).forEach((i) => { i.checked = false; }); }
+    else if ('evAzzera' in k) { e = { ...e, persone: 0, tipo: '', veg: false }; rami.flatMap(foglieDi).forEach((i) => { i.checked = false; }); }
     else if (b.classList.contains('espandi')) { espandi(b.closest('.ramo')!, b.getAttribute('aria-expanded') !== 'true'); return; }
     else if (k.evTogli) e.al = e.al.filter((x) => x !== k.evTogli);
     else if (k.evVia) e.altro = e.altro.filter((_, i) => i !== +k.evVia!);
@@ -187,11 +201,13 @@ const RAMI = [
     disegna();
   });
   num.addEventListener('input', () => { e.persone = parseInt(num.value.replace(/\D/g, ''), 10) || 0; disegna(false); });
-  num.addEventListener('focus', () => num.select());
+  numI.addEventListener('input', () => { e.quanti = parseInt(numI.value.replace(/\D/g, ''), 10) || 0; });
+  numI.addEventListener('change', () => { if (e.persone) e.quanti = Math.min(e.quanti, e.persone); disegna(); });
+  [num, numI].forEach((n) => n.addEventListener('focus', () => n.select()));
   // Invio nel numero chiude la tastiera; non manda avanti per sbaglio
   d.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Enter') return;
-    if (ev.target === num) { ev.preventDefault(); num.blur(); }
+    if (ev.target === num || ev.target === numI) { ev.preventDefault(); (ev.target as HTMLElement).blur(); }
   });
   // nessuna risposta è obbligatoria: si può andare avanti anche senza scegliere nulla
   $('form').addEventListener('submit', (ev) => {
@@ -235,9 +251,11 @@ const RAMI = [
   .evento :global(.chip) { min-height: 40px; }
   .pers .chip { min-width: 48px; justify-content: center; }
   .pers .stp { margin-right: 4px; }
-  .pers .stp input { width: 4ch; box-sizing: content-box; height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-card); color: inherit; font: 600 18px var(--font-sans); text-align: center; }
+  .pers .stp input, .per-chi input { width: 4ch; box-sizing: content-box; height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-card); color: inherit; font: 600 18px var(--font-sans); text-align: center; }
   .aiuto { margin: 4px 0 10px; font-size: 15px; color: var(--ink-muted); }
-  .altre { margin: 12px 0 14px; }
+  .altre { margin: 12px 0 8px; }
+  .per-chi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
+  .celiachia { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
   .azioni { position: sticky; bottom: 0; margin: 12px -26px 0; padding: 14px 26px 16px; background: var(--surface-card); border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .azioni .btn { width: 100%; }
   .modulo { margin: 0; padding: 8px 0 4px; font-size: 14px; color: var(--ink-muted); text-align: center; }
@@ -264,7 +282,7 @@ const RAMI = [
   @media (max-width: 719px) {
     /* i filtri su telefono occupano tutto lo schermo */
     .evento.filtri { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
-    .filtri form { min-height: 100%; display: flex; flex-direction: column; } .filtri .azioni { margin-top: auto; } .filtri .allergie { margin-bottom: 16px; }
+    .filtri form { min-height: 100%; display: flex; flex-direction: column; } .filtri .azioni { margin-top: auto; }
     form { padding: 20px 18px 0; } .azioni { margin: 16px -18px 0; padding: 12px 18px 10px; }
     h2 { font-size: 30px; } .pers { gap: 6px; } .pers .stp { gap: 2px; margin-right: 0; } .pers .stp input { width: 3ch; } .pers .chip { min-width: 40px; padding: 7px 8px; }
   }

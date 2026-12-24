@@ -69,7 +69,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   const schede = [...document.querySelectorAll<HTMLElement>('.prodotti .pcard')];
   function applica() {
     const e = leggiEvento(), attivo = filtra(e);
-    schede.forEach((c) => { c.hidden = attivo && !adatto(e, c.dataset.all!.split('|'), c.dataset.veg === 'si'); });
+    schede.forEach((c) => { c.hidden = attivo && !adatto(e, c.dataset.veg === 'si'); });
     document.querySelectorAll<HTMLElement>('.prodotti .gruppo').forEach((g) => {
       const n = g.querySelectorAll('.pcard:not([hidden])').length;
       g.hidden = !n;
