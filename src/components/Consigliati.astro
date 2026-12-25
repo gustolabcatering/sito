@@ -119,9 +119,9 @@ const gruppi = MENU.map((g) => {
       // l'invito: solo sui menu più vicini, che si possono ordinare anche in meno
       const inv = s.querySelector<HTMLElement>('.invito')!, manca = 10 - e.persone;
       const testo = !dopo ? '' : k.tipo === 'persona'
-        ? (manca === 1 ? 'Vi manca solo 1 persona: ' : manca <= 3 ? `Vi mancano solo ${manca} persone: ` : '') + (manca <= 3 ? 'potete ordinarlo lo stesso.' : 'potete ordinarlo anche voi.')
-        : id.endsWith('-s') ? 'Il prezzo è a pacchetto: potete ordinarlo anche voi.' : '';
-      inv.hidden = !testo; inv.textContent = testo && testo[0].toUpperCase() + testo.slice(1);
+        ? (manca === 1 ? 'Vi manca solo 1 persona per arrivare a 10.' : manca <= 3 ? `Vi mancano solo ${manca} persone per arrivare a 10.` : 'Perfetto anche per una festa tra pochi.')
+        : id.endsWith('-s') ? 'Il prezzo è a pacchetto, qualunque sia il numero di ospiti.' : '';
+      inv.hidden = !testo; inv.textContent = testo;
       const i = consigliati.indexOf(k.k!);
       viste.push({ s, dopo, avviso: !!parti.length, o: (parti.length ? 100 : 0) + (i < 0 ? 10 + schede.indexOf(s) : i) + (k.k === 'ap' && id !== stagione ? (i < 0 ? 1.5 : 0.1) : 0) });
     }
@@ -168,7 +168,7 @@ const gruppi = MENU.map((g) => {
     const intro = sez.querySelector<HTMLElement>('.intro')!; intro.hidden = divisi && !tutti;
     intro.textContent = tutti
       ? 'Con le esigenze che ci hai indicato, questi menu vanno rivisti insieme prima di ordinare.'
-      : pochi ? 'Sono pensati per gruppi un po’ più grandi, a un prezzo speciale: potete ordinarli anche voi.'
+      : pochi ? 'Pensati per gruppi un po’ più grandi, a un prezzo speciale. Perfetti anche per una festa tra pochi.'
       : e.persone > 20 && e.persone < 25 ? 'Siete a metà tra due formati: Small è pensato per 20 persone, Medium per 30. Scegli quello che preferisci.'
       : e.tipo.startsWith('Pranzo') ? 'Già composti e a prezzo speciale. Per un pranzo o una cena, qui sotto trovi anche primi e secondi piatti.' : 'Già composti e a prezzo speciale: scegli quello che ti piace e, se vuoi, aggiungi altri prodotti.';
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
