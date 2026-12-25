@@ -13,13 +13,14 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
   <div class="gm">
     <section class="corsa" aria-label="I gusti uno per uno" style={`--n:${N}`}>
       <div class="scena" style={`background:rgb(${GOURMET[0].c})`}>
+        <div class="tinta" aria-hidden="true"></div>
         <div class="semi" aria-hidden="true"></div>
         <h1>Bottoncini gourmet</h1>
         {GOURMET.map((g, k) => (
           <article class:list={['gusto', { scuro: g.scuro, nascosto: k > 0 }]} id={g.slug} data-c={g.c.join()} data-base={u(`/gourmet/${g.slug}-`)} style={`--fondo:rgb(${g.c})`}>
             <h2>{g.n}</h2>
             <div class="ombra"></div>
-            <div class="pane"><img class="su" data-p={g.pane} src={im(g, g.pane, 1200)} srcset={`${im(g, g.pane, 700)} 700w, ${im(g, g.pane, 1200)} 1200w`} sizes="(max-width: 820px) 80vw, 45vw" alt={g.item.n} width="1200" height="1200" loading={k ? 'lazy' : 'eager'} fetchpriority={k ? undefined : 'high'} draggable="false" /></div>
+            <div class="pane"><img class="su" data-p={g.pane} src={im(g, g.pane, 1200)} srcset={`${im(g, g.pane, 700)} 700w, ${im(g, g.pane, 1200)} 1200w`} decoding="async" sizes="(max-width: 820px) 55vw, 45vw" alt={g.item.n} width="1200" height="1200" loading={k ? 'lazy' : 'eager'} fetchpriority={k ? undefined : 'high'} draggable="false" /></div>
             <div class="testo cosa">
               {g.item.veg && <span class="veg">Vegetariano</span>}
               <ul>{g.item.ingredienti.map((x, i) => <li>{i ? x[0].toLowerCase() + x.slice(1) : x}</li>)}</ul>
@@ -58,6 +59,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
   .gm h1, .gm h2 { margin: 0; }
   .gm .corsa { position: relative; height: calc(100svh + (var(--n) - .7) * 112svh); }
   .gm .scena { position: sticky; top: var(--head); height: calc(100svh - var(--head)); min-height: 500px; overflow: hidden; overflow: clip; color: #fff; font-size: 17px; --b: min(45vw, 66svh); }
+  .gm .tinta { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
   .gm h1 { position: absolute; z-index: 3; top: clamp(12px, 2.6svh, 28px); left: 0; right: 0; text-align: center; font: 500 clamp(17px, 1.5vw, 21px)/1.2 var(--font-sans); }
   .gm .gusto { position: absolute; inset: 0; }
   .gm .gusto h2 { position: absolute; top: clamp(34px, 5svh, 60px); left: 0; right: 0; text-align: center; white-space: nowrap; font: 700 min(21vw, 42svh)/.9 var(--serif); letter-spacing: -.02em; will-change: transform, opacity; }
@@ -91,8 +93,8 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
   .gm .stp { min-height: 52px; background: #fff; }
   .gm .stp button { width: 48px; height: 46px; }
   .gm .scena :focus-visible { outline-color: currentColor; outline-offset: 3px; }
-  .gm .seme { position: absolute; top: 0; width: var(--s); height: calc(var(--s) * 1.65); border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%; background: linear-gradient(110deg, #fff3d6, #e3c186 75%); will-change: transform; transition: filter .5s; }
-  .gm .semi-neri .seme:nth-child(odd) { filter: brightness(.16); }
+  .gm .seme { position: absolute; top: 0; width: var(--s); height: calc(var(--s) * 1.65); border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%; background: linear-gradient(110deg, #fff3d6, #e3c186 75%); will-change: transform, opacity; }
+  .gm .semi-neri .seme:nth-child(odd) { background: #2b2320; }
   .gm .punti { position: absolute; z-index: 4; right: 10px; top: 50%; translate: 0 -50%; display: grid; }
   .gm .punti button { width: 44px; height: 30px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
   .gm .punti button::before { content: ''; width: 10px; height: 10px; border-radius: 9px; border: 2px solid; transition: height .3s, background .3s; }
@@ -110,7 +112,9 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
   .gm .fine { font-size: 16px; }
   .gm .fine + .fine { margin-top: 10px; }
 
-  /* in questa pagina i pulsanti stanno in basso: l'avviso su telefono va in alto e l'assistente resta un tondo */
+  /* in questa pagina i pulsanti stanno in basso: l'avviso su telefono va in alto e l'assistente compare solo da "Tutti i gusti" in poi */
+  body:has(.gm) .contatti-rapidi { transition: opacity .25s, visibility .25s; }
+  body:has(.gm):not(.oltre) .contatti-rapidi { opacity: 0; visibility: hidden; }
   body:has(.gm) .fab .fab-t { display: none; }
   body:has(.gm) .fab { width: auto; aspect-ratio: 1; flex: none; padding: 0; justify-content: center; border-radius: 50%; }
 
@@ -157,7 +161,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
     .gm .scena { position: static; overflow: visible; background: none !important; }
     .gm h1 { position: static; padding: 22px; color: var(--ink); }
     .gm .gusto { position: relative; height: calc(100svh - var(--head)); min-height: 600px; overflow: hidden; background: var(--fondo); visibility: visible; scroll-margin-top: var(--head); }
-    .gm .semi, .gm .punti { display: none; }
+    .gm .tinta, .gm .semi, .gm .punti { display: none; }
     .gm .pane img, .gm .mini img { transition: none; }
   }
 </style>
@@ -177,7 +181,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
     if (!i) {
       const primo = box.querySelector('img')!, b = art.dataset.base + p;
       i = new Image(1200, 1200);
-      i.dataset.p = p; i.alt = primo.alt; i.sizes = primo.sizes; i.draggable = false;
+      i.dataset.p = p; i.alt = primo.alt; i.sizes = primo.sizes; i.draggable = false; i.decoding = 'async';
       i.srcset = `${b}-700.webp 700w, ${b}-1200.webp 1200w`; i.src = `${b}-1200.webp`;
       box.append(i);
     }
@@ -202,45 +206,50 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
   });
 
   paneScelto(scena);
+  new IntersectionObserver(([e]) => document.body.classList.toggle('oltre', e.isIntersecting || e.boundingClientRect.top < 0 || !!document.querySelector('.fab[aria-expanded="true"]')), { rootMargin: '0px 0px -25% 0px' }).observe($('.gm .tutti'));
 
   /* ---- scena: i bottoncini rotolano con lo scorrimento ---- */
   if (!fermo) {
-    const semi = $('.semi', scena), N = gusti.length, PIANO = 0.2, CODA = 0.3;
-    const S = Array.from({ length: 22 }, (_, i) => {
+    const semi = $('.semi', scena), N = gusti.length, PIANO = 0.12, CODA = 0.3;
+    const S = Array.from({ length: innerWidth <= 820 ? 10 : 22 }, (_, i) => {
       const r = (k: number) => { const v = Math.sin((i + 1) * k) * 1e4; return v - Math.floor(v); };
       const e = document.createElement('span'), f = 0.3 + r(3.7);
       e.className = 'seme'; e.style.left = `${r(12.9) * 100}%`; e.style.setProperty('--s', `${(7 + f * 11).toFixed(1)}px`);
       semi.append(e);
       return { e, x: r(12.9), o: 0.5 + f * 0.4, y: r(7.3), f, a: r(5.1) * 360 };
     });
-    const G = gusti.map((a) => ({ a, c: a.dataset.c!.split(',').map(Number), scuro: a.classList.contains('scuro'), h: $('h2', a), p: $('.pane', a), o: $('.ombra', a), t: [...a.querySelectorAll<HTMLElement>('.testo')] }));
-    const punti = [...scena.querySelectorAll<HTMLElement>('.punti button')], titolo = $('h1', scena), nav = $('.punti', scena);
+    const G = gusti.map((a) => ({ a, c: a.dataset.c!.split(',').map(Number), scuro: a.classList.contains('scuro'), h: $('h2', a), p: $('.pane', a), o: $('.ombra', a), t: [...a.querySelectorAll<HTMLElement>('.testo')], via: undefined as boolean | undefined, d: 9 }));
+    const punti = [...scena.querySelectorAll<HTMLElement>('.punti button')], titolo = $('h1', scena), nav = $('.punti', scena), tinta = $('.tinta', scena);
     const lim = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), liscia = (t: number) => t * t * (3 - 2 * t);
     const tratto = (d: number) => Math.sign(d) * liscia(lim((Math.abs(d) - PIANO) / (1 - 2 * PIANO)));
-    let W = 0, H = 0, B = 0, lungo = 1, testa = 0, vis = -1, entra = false, inizio = 0, cap = 0, attesa = 0;
+    let W = 0, H = 0, B = 0, lungo = 1, testa = 0, vis = -1, entra = false, inizio = 0, cap = 0, attesa = 0, su = 0, mostrato = -1, ultimo = 0, base = -1;
     function misura() {
       W = scena.clientWidth; H = scena.clientHeight; B = G[0].p.offsetWidth; testa = parseFloat(getComputedStyle(scena).top) || 0;
-      lungo = corsa.offsetHeight - H;
+      lungo = corsa.offsetHeight - H; su = corsa.getBoundingClientRect().top + scrollY - testa;
       for (const x of G) { // i nomi lunghi si stringono per stare nello schermo
         x.h.style.fontSize = '';
         const r = document.createRange(); r.selectNodeContents(x.h);
         const w = r.getBoundingClientRect().width;
         if (w > W * 0.92) x.h.style.fontSize = `${(parseFloat(getComputedStyle(x.h).fontSize) * W * 0.92) / w}px`;
       }
-      chiedi();
+      G.forEach((x) => (x.d = 9)); chiedi();
     }
-    const cima = () => corsa.getBoundingClientRect().top + scrollY - testa;
-    const pos = () => lim((scrollY - cima()) / lungo) * (N - 1 + CODA);
+    const pos = () => lim((scrollY - su) / lungo) * (N - 1 + CODA);
     function disegna(p: number, avvio: number) {
       const pp = Math.min(p, N - 1), k = Math.min(Math.floor(pp), N - 2), l = liscia(lim((pp - k - PIANO) / (1 - 2 * PIANO)));
-      scena.style.background = `rgb(${G[k].c.map((v, j) => Math.round(v + (G[k + 1].c[j] - v) * l))})`;
+      if (k !== base) { // due colori fermi, uno sopra l'altro: scorrendo cambia solo l'opacità, che al telefono non costa nulla
+        base = k; scena.style.background = `rgb(${G[k].c})`; tinta.style.background = `rgb(${G[k + 1].c})`;
+      }
+      tinta.style.opacity = l.toFixed(3);
       const att = Math.round(pp), dist = W / 2 + B * 0.62;
       G.forEach((x, i) => {
         let d = tratto(pp - i);
         if (i === 0 && avvio < 1) d = -(1 - avvio);
-        const via = Math.abs(d) >= 0.999;
-        x.a.classList.toggle('nascosto', via);
-        if (via) return;
+        // il gusto vicino resta pronto fuori dallo schermo: nasconderlo e rimostrarlo farebbe scattare lo scorrimento
+        const via = Math.abs(pp - i) > 1.6;
+        if (via !== x.via) { x.via = via; x.a.classList.toggle('nascosto', via); }
+        if (via || (x.d === d && Math.abs(d) >= 1)) return;
+        x.d = d;
         const giro = ((-d * dist) / (B / 2)) * 57.3, salto = -Math.abs(Math.sin(d * Math.PI * 2)) * B * 0.06;
         x.p.style.transform = `translate3d(${-d * dist}px,${salto}px,0) rotate(${giro}deg)`;
         x.o.style.transform = `translate3d(${-d * dist}px,0,0) scale(${1 + (salto / B) * 3})`;
@@ -250,12 +259,12 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
       if (att !== vis) {
         vis = att;
         for (const j of [att, att + 1, att - 1]) G[j]?.a.querySelector('img')!.setAttribute('loading', 'eager'); // il vicino si carica prima di arrivare
-        clearTimeout(attesa); attesa = window.setTimeout(() => PANI.forEach((p) => carica(G[att].a, p)), 900);
         punti.forEach((b, i) => b.setAttribute('aria-current', String(i === att)));
         G.forEach((x, i) => (x.a.inert = i !== att));
         scena.classList.toggle('semi-neri', G[att].a.id === 'vesuvio');
         nav.style.color = titolo.style.color = G[att].scuro ? '#3b1420' : '#fff';
       }
+      clearTimeout(attesa); attesa = window.setTimeout(() => PANI.forEach((p) => carica(G[vis].a, p)), 700); // gli altri pani solo da fermi
       const stretto = W <= 820;
       for (const s of S) { // i semi svaniscono dietro nome e testi, per non disturbare la lettura
         const y = (((s.y - p * s.f * 0.75) % 1) + 1) % 1;
@@ -268,10 +277,14 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
       cap = 0;
       let av = 1;
       if (entra) { inizio ||= t; av = 1 - (1 - lim((t - inizio) / 1100)) ** 3; if (av >= 1) entra = false; else chiedi(); }
-      disegna(pos(), av);
+      // segue il dito con un filo di morbidezza, così il movimento resta continuo anche se lo scorrimento arriva a scatti
+      const meta = pos(), dt = Math.min(50, t - ultimo || 16); ultimo = t;
+      mostrato = mostrato < 0 || Math.abs(meta - mostrato) > 2.5 ? meta : mostrato + (meta - mostrato) * (1 - Math.exp(-dt / 90));
+      if (Math.abs(meta - mostrato) < 0.0008) mostrato = meta; else chiedi();
+      disegna(mostrato, av);
     }
     function chiedi() { cap ||= requestAnimationFrame(passo); }
-    const vai = (k: number, dolce = true) => scrollTo({ top: cima() + (k / (N - 1 + CODA)) * lungo + (k ? 2 : 0), behavior: dolce ? 'smooth' : 'instant' });
+    const vai = (k: number, dolce = true) => scrollTo({ top: su + (k / (N - 1 + CODA)) * lungo + (k ? 2 : 0), behavior: dolce ? 'smooth' : 'instant' });
     addEventListener('scroll', chiedi, { passive: true });
     new ResizeObserver(misura).observe(scena);
     document.fonts?.ready.then(misura);

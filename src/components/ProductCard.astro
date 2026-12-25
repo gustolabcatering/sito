@@ -4,9 +4,10 @@ import { foto, prezzo, idCarrello, allFiltro, u } from '../lib/site.js';
 import { RICETTE } from '../data/ricette.js';
 import Icona from './Icona.astro';
 import Pani from './Pani.astro';
-import { gourmetDi } from '../data/gourmet.js';
+import { gourmetDi, scontornatoDi } from '../data/gourmet.js';
 const { item } = Astro.props;
 const gou = gourmetDi(item); // bottoncini gourmet: scontornato su fondo colorato e scelta del pane
+const sc = scontornatoDi(item);
 const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
 // Resa dalle grammature (campo "nota" del preventivo), mostrata sempre sulla scheda
 const resa = (item.nota ?? '').replace(/1kg/g, '1 kg').replace(/(\d) pz\b/g, '$1 pezzi').replace(/cad\./, 'l\'uno');
@@ -14,12 +15,12 @@ const ric = RICETTE.find((r) => r.prodotto === item.n);
 const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche vegetariano' : null;
 ---
 <article class="pcard card" data-veg={item.veg ? 'si' : 'no'} data-all={allFiltro(item).join('|')} data-gusto={gou?.slug}>
-  {gou && <div class="scont" style={`--fondo:rgb(${gou.c})`}><img data-scont src={u(`/gourmet/${gou.slug}-${gou.pane}-420.webp`)} alt={item.n} loading="lazy" width="420" height="420" /></div>}
-  {!gou && foto_.length === 0 && (
+  {sc && <div class="scont" style={`--fondo:rgb(${sc.c})`}><img data-scont src={u(`/gourmet/${sc.foto}-420.webp`)} alt={item.n} loading="lazy" width="420" height="420" /></div>}
+  {!sc && foto_.length === 0 && (
     <div class="ph" aria-hidden="true"><span>{item.n[0]}</span><small>Foto in arrivo</small></div>
   )}
-  {!gou && foto_.length === 1 && <img src={foto(foto_[0])} alt={item.n} loading="lazy" width="400" height="300" />}
-  {!gou && foto_.length > 1 && (
+  {!sc && foto_.length === 1 && <img src={foto(foto_[0])} alt={item.n} loading="lazy" width="400" height="300" />}
+  {!sc && foto_.length > 1 && (
     <div class="gal">
       <div class="track" tabindex="0" aria-label={`Foto di ${item.n}`}>
         {foto_.map((f, i) => <img src={foto(f)} alt={i === 0 ? item.n : `${item.n}, foto ${i + 1}`} loading="lazy" width="400" height="300" />)}

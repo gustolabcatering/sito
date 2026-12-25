@@ -22,3 +22,9 @@ export const GOURMET = ASPETTO.flatMap(([n, c, scuro, pane]) => {
 });
 /** aspetto del gusto per la scheda prodotto (undefined per tutti gli altri prodotti) */
 export const gourmetDi = (item) => GOURMET.find((g) => g.n === item.gusto);
+/** bottoncino scontornato su fondo colorato: i gourmet e il classico (che non ha la scelta del pane) */
+export const scontornatoDi = (item) => {
+  const g = gourmetDi(item);
+  if (g) return { c: g.c, foto: `${g.slug}-${g.pane}` };
+  return item.n === 'Bottoncini classici' ? { c: [238, 208, 134], foto: 'bottoncino-farcito' } : undefined;
+};
