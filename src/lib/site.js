@@ -72,7 +72,7 @@ const BOTTONCINI = [
       ...catalogo.gourmet.gusti.map(([g, ing]) => ({
       n: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1,
       all: [...ALL_G, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
-      desc: ing.endsWith('.') ? ing : ing + '.', veg: GOURMET_VEG.includes(g),
+      desc: `${ing.replace(/\.$/, '')}. ${catalogo.gourmet.pane}`, veg: GOURMET_VEG.includes(g),
     })),
     ],
   },
