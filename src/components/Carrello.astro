@@ -32,6 +32,7 @@ const tr = CARRELLO.tramezzini;
 )}
 
 <script>
+  import { spruzzo, rimbalzo, vola } from '../lib/volo';
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
     p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[];
@@ -214,14 +215,52 @@ const tr = CARRELLO.tramezzini;
     const add = t.closest<HTMLElement>('[data-acq] .add');
     if (add) {
       const z = add.closest<HTMLElement>('[data-acq]')!;
+      const daBtn = add.getBoundingClientRect(); // prima che il pulsante diventi − quantità +
       cambia(z.dataset.t!, z.dataset.i!, 1);
+      anima(z, daBtn);
       const nome = z.dataset.t === 'm' ? MENU[z.dataset.i!]?.n : C.p[+z.dataset.i!]?.[0];
       (window as any).glTrack?.('aggiungi_al_preventivo', { item_name: nome, tipo: z.dataset.t === 'm' ? 'menu' : 'prodotto' });
       return;
     }
     const c = t.closest<HTMLElement>('[data-c]');
-    if (c) cambia(c.dataset.t!, c.dataset.i!, c.dataset.c === '+' ? 1 : -1);
+    if (c) {
+      const zona = c.closest('[data-acq], [data-carrello]');
+      cambia(c.dataset.t!, c.dataset.i!, c.dataset.c === '+' ? 1 : -1);
+      if (c.dataset.c === '+') {
+        rimbalzo(zona?.querySelector(`input[data-q="${c.dataset.t}${c.dataset.i}"]`), 1.18);
+        rimbalzo(iconaVisibile(), 1.12);
+      }
+    }
   });
+
+  // ---- animazione di "Aggiungi" (src/lib/volo.ts): la foto vola nel preventivo ----
+  const inVista = (el: Element | null | undefined) => {
+    if (!el?.checkVisibility?.()) return false;
+    const b = el.getBoundingClientRect();
+    return b.width > 0 && b.bottom > 0 && b.top < innerHeight;
+  };
+  // telefono e tablet: icona in testata; computer: pulsante "Il tuo preventivo"
+  const iconaVisibile = () => [...document.querySelectorAll('header a[data-lista], header a[data-cta]')].find(inVista);
+  function anima(z: HTMLElement, daBtn: DOMRect) {
+    const finestra = z.closest('dialog');
+    spruzzo(daBtn, finestra ?? document.body);
+    const stp = z.querySelector('.stp');
+    if (stp && !matchMedia('(prefers-reduced-motion: reduce)').matches) stp.animate([{ transform: 'scale(.86)', opacity: 0.4 }, { transform: 'scale(1.04)', offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    const icona = iconaVisibile();
+    if (finestra) { rimbalzo(icona); return; } // dentro una finestra il preventivo è coperto: niente volo
+    // con il pannello a lato si arriva sulla riga appena aggiunta, altrimenti in testata
+    const campo = [...document.querySelectorAll(`[data-carrello] input[data-q="${z.dataset.t}${z.dataset.i}"]`)].find((el) => el.checkVisibility?.());
+    const riga = campo?.closest('li');
+    riga?.scrollIntoView({ block: 'nearest' });
+    const meta = inVista(riga) ? riga! : icona;
+    if (!meta) return;
+    const img = [...(z.closest('article, .card')?.querySelectorAll('img') ?? [])].find(inVista) as HTMLImageElement | undefined;
+    const bi = img?.getBoundingClientRect(); // foto già finita sotto la testata: si parte dal pulsante
+    vola(img?.currentSrc || img?.src, bi && bi.top + bi.height / 2 > 130 ? bi : daBtn, meta.getBoundingClientRect(), () => {
+      if (meta === riga) riga!.animate([{ backgroundColor: '#f6e3d6' }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
+      else rimbalzo(meta);
+    });
+  }
 
   // quantità scritta a mano: arrotondata al passo del prodotto (mezzo chilo, pezzo…); 0 toglie il prodotto
   function scritta(inp: HTMLInputElement, fine: boolean) {
