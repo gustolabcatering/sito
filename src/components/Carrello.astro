@@ -37,6 +37,7 @@ const tr = CARRELLO.tramezzini;
     p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[];
   };
   const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
+  const MINIMO = 10; // persone, per i menu a persona: uguale a MINP nel preventivo
   const PREV = document.getElementById('gl-carrello')!.dataset.prev!;
 
   const leggi = (): Stato => {
@@ -74,7 +75,7 @@ const tr = CARRELLO.tramezzini;
   const fmtM = (q: number, tipo: string) => tipo === 'persona' ? `${q} pers.` : `${q} ${q === 1 ? 'pacchetto' : 'pacchetti'}`;
 
   const righe = (s: Stato) => [
-    ...Object.entries(s.mq).filter(([id, q]) => q > 0 && MENU[id]).map(([id, q]) => ({ tipo: 'm', id, n: MENU[id].n, q, txt: fmtM(q, MENU[id].tipo), tot: MENU[id].p * q, st: '', un: fmtM(q, MENU[id].tipo).replace(/^\S+ /, '') })),
+    ...Object.entries(s.mq).filter(([id, q]) => q > 0 && MENU[id]).map(([id, q]) => ({ tipo: 'm', id, n: MENU[id].n, q, txt: fmtM(q, MENU[id].tipo), tot: MENU[id].p * q, st: MENU[id].tipo === 'persona' && q === MINIMO ? `minimo ${MINIMO} persone` : '', un: fmtM(q, MENU[id].tipo).replace(/^\S+ /, '') })),
     ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).map(([id, q]) => { const [n, p, un, , nota] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q, st: stima(un, nota, q), un: un === 'porz' ? 'porz.' : un }; }),
   ];
 
@@ -85,7 +86,7 @@ const tr = CARRELLO.tramezzini;
     if (tipo === 'm') {
       const m = MENU[id]; if (!m) return;
       const q = s.mq[id] || 0;
-      const nq = verso > 0 ? (q ? q + 1 : m.tipo === 'persona' ? Math.max(10, s.nPers) : 1) : Math.max(0, q - 1);
+      const nq = verso > 0 ? (q ? q + 1 : m.tipo === 'persona' ? Math.max(MINIMO, s.nPers) : 1) : m.tipo === 'persona' && q <= MINIMO ? 0 : Math.max(0, q - 1);
       primo = !q && nq > 0;
       if (nq) s.mq[id] = nq; else delete s.mq[id];
     } else {
@@ -176,7 +177,7 @@ const tr = CARRELLO.tramezzini;
       const lista = el.querySelector<HTMLElement>('.righe')!;
       // stessi prodotti: si aggiornano solo i numeri (il cursore resta nel campo); altrimenti si ridisegna
       const chiavi = rr.map((r) => r.tipo + r.id).join(' ');
-      if (rr.length && lista.dataset.chiavi === chiavi) {
+      if (rr.length && lista.dataset.chiavi === chiavi) { // la riga .stima c'è sempre nei menu a persona
         rr.forEach((r, i) => {
           const li = lista.children[i];
           li.querySelector('.t')!.textContent = eur(r.tot);
@@ -184,7 +185,7 @@ const tr = CARRELLO.tramezzini;
           const st = li.querySelector('.stima'); if (st) st.textContent = r.st;
         });
       } else lista.innerHTML = rr.length
-        ? rr.map((r) => `<li><span class="n">${r.n}</span><span class="t">${eur(r.tot)}</span>${stepper(r)}${r.st ? `<span class="stima">${r.st}</span>` : ''}</li>`).join('')
+        ? rr.map((r) => `<li><span class="n">${r.n}</span><span class="t">${eur(r.tot)}</span>${stepper(r)}${r.st || r.un === 'pers.' ? `<span class="stima">${r.st}</span>` : ''}</li>`).join('')
         : '<li class="vuoto">Non hai ancora aggiunto nulla. Tocca "Aggiungi" sui prodotti che ti interessano.</li>';
       lista.dataset.chiavi = chiavi;
       el.querySelector('.totale')!.textContent = eur(totale);
@@ -228,7 +229,7 @@ const tr = CARRELLO.tramezzini;
     const passo = tipo === 'm' ? 1 : C.p[+id][3] || 1;
     const n = parseFloat(inp.value.replace(',', '.').replace(/[^\d.]/g, ''));
     const s = leggi(), dove = tipo === 'm' ? s.mq : s.qty;
-    if (n > 0) dove[id] = Math.min(999, Math.max(passo, tondo(Math.round(n / passo) * passo)));
+    if (n > 0) dove[id] = Math.min(999, Math.max(fine && tipo === 'm' && MENU[id].tipo === 'persona' ? MINIMO : passo, tondo(Math.round(n / passo) * passo)));
     else if (n === 0 && fine) delete dove[id];
     scrivi(s);
     aggiorna(fine ? undefined : inp);

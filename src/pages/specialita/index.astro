@@ -97,7 +97,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     feste.hidden = cat !== 'tutti' || !!q;
     $('.dolci-veg').hidden = !!q || !e.veg || cat !== 'tutti' || !!box.querySelector('[data-slug="dolci"] .pcard[data-veg="si"]');
     $('.nessuno').hidden = soloMenu ? !senzaMenu : vis > 0 || (!!q && !document.querySelector<HTMLElement>('.consigliati')!.hidden);
-    $('.ness-t').textContent = soloMenu ? 'I menu in promozione partono da 10 persone' : q ? `Nessun prodotto per "${q}"${attivo ? ' con i filtri scelti' : ''}` : "Qui non c'è un prodotto già adatto";
+    $('.ness-t').textContent = soloMenu ? 'Qui non ci sono menu in promozione' : q ? `Nessun prodotto per "${q}"${attivo ? ' con i filtri scelti' : ''}` : "Qui non c'è un prodotto già adatto";
   }
   addEventListener('gl-cerca', applica);
   addEventListener('gl-categoria', applica); // la categoria scelta la scrive Catnav in data-vista

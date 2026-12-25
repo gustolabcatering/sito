@@ -37,7 +37,7 @@ const schede = MENU.flatMap((g) => g.menu.map((m) => {
     const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-dentro]');
     if (b) {
       const d = document.getElementById('dett-' + b.dataset.dentro) as HTMLDialogElement, k = d.dataset, e = leggiEvento();
-      d.querySelector('.d-per')!.textContent = k.tipo !== 'persona' ? k.sott! : e.persone >= 10 ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone';
+      d.querySelector('.d-per')!.textContent = k.tipo !== 'persona' ? k.sott! : e.persone >= 10 ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone' + (e.persone ? `: ${eur(+k.prezzo! * 10)}` : '');
       const a = d.querySelector<HTMLElement>('.d-avv')!, parti = avvisiMenu(e);
       a.hidden = !parti.length; a.textContent = '';
       if (parti.length) { const f = document.createElement('strong'); f.textContent = parti.join(' '); a.append(f, ' Scrivici prima di ordinare: vediamo insieme come adattarlo.'); }

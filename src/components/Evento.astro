@@ -130,7 +130,7 @@ const RAMI = [
     const s = spuntate(), v = s.length ? 'scelte' : 'tutti';
     const n = [...document.querySelectorAll<HTMLElement>('.reparto .gruppo')].filter((g) => siVede(g.dataset.foglia!, v, s))
       .flatMap((g) => [...g.querySelectorAll<HTMLElement>('.pcard')]).filter((c) => !filtra(e) || adatto(e, c.dataset.veg === 'si')).length;
-    const menu = (!s.length || s.some((f) => f.startsWith('menu/'))) && (!e.persone || e.persone >= 10);
+    const menu = (!s.length || s.some((f) => f.startsWith('menu/')));
     const p = `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
     return n ? `Mostra ${menu ? 'menu e ' : ''}${p}` : menu ? 'Mostra i menu' : 'Nessun prodotto adatto';
   }

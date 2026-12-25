@@ -1,7 +1,9 @@
 ---
 // Menu in promozione proposti in base al numero di persone e al tipo di evento (pagina Specialità).
-// Persone non indicate: tutti i pacchetti divisi per menu (Classico, Salato, Apericena) con tutte le quantità; Capodanno in un blocco a sé. Meno di 10 persone: nessun menu. 10-14: Apericena. 15-20 Small, 21-24 Small e Medium (sceglie il cliente), 25-34 Medium, da 35 Large.
+// Persone non indicate: tutti i pacchetti divisi per menu (Classico, Salato, Apericena) con tutte le quantità; Capodanno in un blocco a sé. Con le persone indicate, in alto i menu adatti: 10-14 Apericena, 15-20 Small, 21-24 Small e Medium (sceglie il cliente), 25-34 Medium, da 35 Large.
 // Apericena Summer e Winter (prima quella di stagione) e Menu di Capodanno, nel suo periodo, sempre da 10 persone in su.
+// I menu per gruppi più grandi non spariscono (Simone, 25/12/2026: servono a farsi conoscere): stanno in .altri con il badge
+// "Da 10 persone" / "Per 20 persone". Sotto le 10 persone c'è solo quel blocco; Medium e Large dietro "Vedi tutti i menu".
 import DettaglioMenu from './DettaglioMenu.astro';
 import { img, euro, CONTATTI, MENU, TIPI } from '../lib/site.js';
 import { INTRO_GRUPPI, ALL_MENU_ELENCO, MENU_FESTE } from '../data/menu-extra.js';
@@ -39,11 +41,12 @@ const gruppi = MENU.map((g) => {
   <ul class="lista">
     {schede.map((s) => (
       <li class="card" data-k={s.k} data-nome={s.nome} data-corto={s.k === 'cd' ? s.nome : s.m.nome} data-id={s.m.id} data-da={s.da} data-a={s.a} data-prezzo={s.m.prezzo} data-tipo={s.m.tipo} data-dal={s.m.dal} data-al={s.m.al} data-all={s.all ? s.all.join('|') : '?'} hidden>
-        <div class="ph"><img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" />{s.k !== 'cd' && <span class="label" aria-hidden="true"><small>{s.gruppo}</small>{s.m.nome}</span>}<span class="badge badge-brand cons" hidden>Consigliato per il tuo evento</span></div>
+        <div class="ph"><img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" />{s.k !== 'cd' && <span class="label" aria-hidden="true"><small>{s.gruppo}</small>{s.m.nome}</span>}<span class="badge badge-brand cons" hidden>Consigliato per il tuo evento</span><span class="badge badge-brand quanti" hidden>{s.m.tipo === 'persona' ? 'Da 10 persone' : `Per ${s.m.persone} persone`}</span></div>
         <div class="b">
           <h3>{s.nome}</h3>
           <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
           <p class="muted per">{s.m.sott}</p>
+          <p class="invito" hidden></p>
           <p class="avv" hidden></p>
           <p class:list={['breve', { intera: s.quanto }]}>{s.quanto || s.breve}</p>
           <button type="button" class="dentro" data-dentro={s.m.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${s.nome}`}>Mostra menu</button>
@@ -53,6 +56,12 @@ const gruppi = MENU.map((g) => {
     ))}
   </ul>
   <p class="scroller-hint tot"></p>
+  <div class="piu" hidden>
+    <h3 class="piu-t">Se foste qualcuno in più</h3>
+    <ul class="lista altri"></ul>
+    <p class="scroller-hint"></p>
+    <button type="button" class="btn btn-secondary btn-sm vedi">Vedi tutti i menu in promozione</button>
+  </div>
   <div class="gruppi" hidden>
     {gruppi.map((g) => (
       <section class={`gm gm-${g.k}`} data-g={g.k} data-sotto={g.t.replace('Menu di ', '').replace('Menu ', '')} aria-labelledby={`gm-${g.k}`}>
@@ -74,6 +83,8 @@ const gruppi = MENU.map((g) => {
   import { leggiEvento, avvisiMenu } from '../lib/evento';
   import { vista, siVede, cercato, trova } from '../lib/scelte';
   const sez = document.querySelector<HTMLElement>('.consigliati')!, lista = sez.querySelector<HTMLElement>(':scope > .lista')!, box = sez.querySelector<HTMLElement>('.gruppi')!;
+  const piu = sez.querySelector<HTMLElement>('.piu')!, altri = piu.querySelector<HTMLElement>('.altri')!, vedi = piu.querySelector<HTMLElement>('.vedi')!;
+  let aperti = false; // "Vedi tutti i menu in promozione"
   const gruppi = [...box.querySelectorAll<HTMLElement>('.gm')];
   const TIPI = JSON.parse(sez.dataset.tipi!) as Record<string, string[]>;
   const schede = [...lista.querySelectorAll<HTMLElement>(':scope > li')];
@@ -84,10 +95,11 @@ const gruppi = MENU.map((g) => {
     const e = leggiEvento(), d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const stagione = md >= '05-01' && md <= '09-30' ? 'ap-su' : 'ap-wi';
     const consigliati = TIPI[e.tipo] ?? [];
-    const viste: { s: HTMLElement; o: number; avviso: boolean }[] = [];
+    const viste: { s: HTMLElement; o: number; avviso: boolean; dopo: boolean }[] = [];
     for (const s of schede) {
       const k = s.dataset, id = k.id!;
-      s.hidden = !(e.persone ? e.persone >= +k.da! && e.persone <= +k.a! : true) || (!!k.dal && !(md >= k.dal && md <= k.al!));
+      const dopo = !!e.persone && e.persone < +k.da!; // pensato per un gruppo più grande
+      s.hidden = (!!e.persone && e.persone > +k.a!) || (!!k.dal && !(md >= k.dal && md <= k.al!));
       if (cercato() && !trova(k.nome!)) s.hidden = true;
       if (!cercato() && vista() === 'scelte' && !siVede(`menu/${k.k}`)) s.hidden = true; // tolto dalle caselle di "Filtri"
       if (s.hidden) continue;
@@ -99,16 +111,25 @@ const gruppi = MENU.map((g) => {
         const b = document.createElement('strong'); b.textContent = parti.join(' ');
         av.append(b, ' Scrivici prima di ordinare: vediamo insieme come adattarlo.');
       }
-      const cons = consigliati.includes(k.k!) && !parti.length;
+      const cons = consigliati.includes(k.k!) && !parti.length && !dopo;
       s.querySelector<HTMLElement>('.cons')!.hidden = !cons;
-      if (k.tipo === 'persona') s.querySelector('.per')!.textContent = e.persone ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone';
+      if (k.tipo === 'persona') s.querySelector('.per')!.textContent = dopo ? `Ordine per almeno 10 persone: ${eur(+k.prezzo! * 10)}` : e.persone ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone';
+      else s.querySelector<HTMLElement>('.per')!.hidden = dopo; // lo dice già il badge
+      s.querySelector<HTMLElement>('.quanti')!.hidden = !dopo;
+      // l'invito: solo sui menu più vicini, che si possono ordinare anche in meno
+      const inv = s.querySelector<HTMLElement>('.invito')!, manca = 10 - e.persone;
+      const testo = !dopo ? '' : k.tipo === 'persona'
+        ? (manca === 1 ? 'Vi manca solo 1 persona: ' : manca <= 3 ? `Vi mancano solo ${manca} persone: ` : '') + (manca <= 3 ? 'potete ordinarlo lo stesso.' : 'potete ordinarlo anche voi.')
+        : id.endsWith('-s') ? 'Il prezzo è a pacchetto: potete ordinarlo anche voi.' : '';
+      inv.hidden = !testo; inv.textContent = testo && testo[0].toUpperCase() + testo.slice(1);
       const i = consigliati.indexOf(k.k!);
-      viste.push({ s, avviso: !!parti.length, o: (parti.length ? 100 : 0) + (i < 0 ? 10 + schede.indexOf(s) : i) + (k.k === 'ap' && id !== stagione ? (i < 0 ? 1.5 : 0.1) : 0) });
+      viste.push({ s, dopo, avviso: !!parti.length, o: (parti.length ? 100 : 0) + (i < 0 ? 10 + schede.indexOf(s) : i) + (k.k === 'ap' && id !== stagione ? (i < 0 ? 1.5 : 0.1) : 0) });
     }
     viste.sort((a, b) => a.o - b.o);
     // senza numero di persone: un blocco per menu, con le quantità dalla più piccola; altrimenti una lista sola
     const divisi = !e.persone;
-    box.hidden = !divisi; lista.hidden = divisi;
+    const adatti = viste.filter((v) => !v.dopo), dopo = viste.filter((v) => v.dopo), pochi = !!e.persone && e.persone < 10;
+    box.hidden = !divisi; lista.hidden = divisi || !adatti.length;
     for (const s of schede) s.querySelector('h3')!.textContent = divisi ? s.dataset.corto! : s.dataset.nome!;
     if (divisi) {
       const primo = (g: HTMLElement) => { const i = consigliati.indexOf(g.dataset.g!); return g.dataset.g === 'cd' ? 99 : i < 0 ? 10 + gruppi.indexOf(g) : i; };
@@ -121,22 +142,44 @@ const gruppi = MENU.map((g) => {
         g.querySelector<HTMLElement>('.gcons')!.hidden = !consigliati.includes(k) || sue.some((v) => v.avviso);
         h.hidden = sue.length < 2; h.textContent = `${sue.length} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' : 'formati'}: scorri per vederli tutti`.replace('versioni: scorri per vederli tutti', 'versioni: scorri per vederle tutte');
       }
-    } else viste.forEach((v) => lista.append(v.s));
+    } else {
+      adatti.forEach((v) => lista.append(v.s));
+      // prima i formati più vicini, poi Medium e Large
+      const lontano = (v: (typeof viste)[number]) => /-[mp]$/.test(v.s.dataset.id!) && +v.s.dataset.da! > 15;
+      const taglia = (v: (typeof viste)[number]) => (v.s.dataset.tipo === 'persona' ? 0 : +v.s.dataset.da!);
+      dopo.sort((a, b) => taglia(a) - taglia(b) || a.o - b.o).forEach((v) => altri.append(v.s));
+      const chiusi = pochi && !aperti && !cercato() && dopo.some((v) => !lontano(v));
+      dopo.forEach((v) => { v.s.hidden = chiusi && lontano(v); });
+      vedi.hidden = !dopo.some((v) => v.s.hidden);
+      const m = dopo.filter((v) => !v.s.hidden).length, h = piu.querySelector<HTMLElement>('.scroller-hint')!;
+      altri.classList.toggle('uno', m < 3);
+      altri.style.setProperty('--col', String(m === 4 ? 2 : 3));
+      h.hidden = m < 2; h.textContent = `${m} menu: scorri per vederli tutti`;
+    }
+    piu.hidden = divisi || !dopo.length;
+    piu.querySelector<HTMLElement>('.piu-t')!.hidden = !adatti.length;
     sez.hidden = !viste.length;
-    const n = viste.length;
+    const n = adatti.length;
     lista.classList.toggle('uno', n < 3);
     lista.style.setProperty('--col', String(n === 4 ? 2 : 3)); // a lato c'è "Il tuo preventivo"
     const hint = sez.querySelector<HTMLElement>('.scroller-hint.tot')!; hint.hidden = divisi || n < 2; hint.textContent = `${n} menu: scorri per vederli tutti`;
     const tutti = viste.length > 0 && viste.every((v) => v.avviso);
-    sez.querySelector('h2')!.textContent = !e.persone ? (tutti ? 'Menu da adattare insieme' : 'I nostri menu in promozione') : tutti ? `Menu per ${e.persone} persone, da adattare insieme` : `I nostri menu per ${e.persone} persone`;
+    sez.querySelector('h2')!.textContent = !e.persone ? (tutti ? 'Menu da adattare insieme' : 'I nostri menu in promozione') : tutti ? `Menu per ${e.persone} persone, da adattare insieme` : pochi || !adatti.length ? 'I nostri menu in promozione' : `I nostri menu per ${e.persone} persone`;
     const intro = sez.querySelector<HTMLElement>('.intro')!; intro.hidden = divisi && !tutti;
     intro.textContent = tutti
       ? 'Con le esigenze che ci hai indicato, questi menu vanno rivisti insieme prima di ordinare.'
+      : pochi ? 'Sono pensati per gruppi un po’ più grandi, a un prezzo speciale: potete ordinarli anche voi.'
       : e.persone > 20 && e.persone < 25 ? 'Siete a metà tra due formati: Small è pensato per 20 persone, Medium per 30. Scegli quello che preferisci.'
       : e.tipo.startsWith('Pranzo') ? 'Già composti e a prezzo speciale. Per un pranzo o una cena, qui sotto trovi anche primi e secondi piatti.' : 'Già composti e a prezzo speciale: scegli quello che ti piace e, se vuoi, aggiungi altri prodotti.';
     sez.querySelector<HTMLElement>('.oltre')!.hidden = e.persone < 45;
     if (tutti && cats) cats.after(sez); else inizio?.before(sez);
   }
+  vedi.addEventListener('click', () => {
+    const primo = altri.querySelector<HTMLElement>(':scope > li[hidden]');
+    aperti = true; disegna();
+    primo?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    primo?.querySelector<HTMLElement>('.dentro')?.focus({ preventScroll: true });
+  });
   addEventListener('gl-cerca', disegna); addEventListener('gl-categoria', disegna); addEventListener('gl-evento', disegna); addEventListener('pageshow', disegna); disegna();
 </script>
 
@@ -153,7 +196,7 @@ const gruppi = MENU.map((g) => {
   .ph img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--surface-tint); }
   .label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(250, 244, 232, 0.94); border-radius: var(--radius-pill); padding: 6px 20px 8px; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 26px; line-height: 1; color: var(--brand-strong); }
   .label small { display: block; font-family: var(--font-sans); font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
-  .cons { position: absolute; left: 12px; top: 12px; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 14px; }
+  .cons, .quanti { position: absolute; left: 12px; top: 12px; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 14px; }
   .b { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
   h3 { font-size: 28px; }
   .prezzo { font-size: 24px; font-weight: 600; color: var(--brand-strong); line-height: 1.2; }
@@ -165,6 +208,9 @@ const gruppi = MENU.map((g) => {
   .dentro { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .acq { margin-top: auto; padding-top: 4px; }
   .acq .btn { width: 100%; min-height: 44px; }
+  .invito { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-tint); font-size: 15px; line-height: 1.4; }
+  .piu-t { margin-top: 30px; }
+  .vedi { margin-top: 16px; }
   .oltre { margin-top: 14px; }
   .gm { margin-top: 26px; }
   .gcons { display: inline-block; margin-top: 6px; }
