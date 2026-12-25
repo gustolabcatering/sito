@@ -46,9 +46,9 @@ const RAMI = [
     <fieldset>
       <legend>Per quante persone?</legend>
       <div class="pers">
-        <div class="stp" role="group" aria-label="Numero di persone">
+        <div class="conta" role="group" aria-label="Numero di persone">
           <button type="button" data-ev-p="-1" aria-label="Meno persone">−</button>
-          <input id="ev-n" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="Numero di persone" />
+          <span><input id="ev-n" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="Numero di persone" /></span>
           <button type="button" data-ev-p="1" aria-label="Più persone">+</button>
         </div>
         {[10, 20, 30, 40].map((n) => <button type="button" class="chip" data-ev-n={n} aria-pressed="false" aria-label={`${n} persone`}>{n}</button>)}
@@ -62,24 +62,33 @@ const RAMI = [
       </div>
     </fieldset>
 
-    <details class="allergie">
-      <summary><span>Qualcuno ha intolleranze?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <p class="aiuto">Segnalale qui: per chi le ha prepariamo un menu a parte, da definire insieme.</p>
-      <div class="griglia">
-        {ALLERGENI.filter((a) => a !== 'glutine').map((a) => <label class="chk"><input type="checkbox" data-ev-al={a} /><span>{cap(a)}</span></label>)}
-      </div>
-      <div class="scelte"><span class="extra"></span></div>
-      <div class="per-chi" hidden>
-        <span id="ev-pc">Quante persone hanno intolleranze?</span>
-        <div class="stp" role="group" aria-labelledby="ev-pc">
-          <button type="button" data-ev-i="-1" aria-label="Meno persone con intolleranze">−</button>
-          <input id="ev-i" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-labelledby="ev-pc" />
-          <button type="button" data-ev-i="1" aria-label="Più persone con intolleranze">+</button>
+    {/* Intolleranze: componente identico a quello di "I tuoi dati" (src.html del preventivo, #dInt): testi, stile e comportamento si cambiano insieme */}
+    <div class="blocco-int">
+      <details class="intol">
+        <summary><span>Qualcuno ha intolleranze o allergie?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="dentro">
+          <div class="hint" id="ev-hi">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Puoi scegliere più voci.</div>
+          <div class="voci" role="group" aria-label="Intolleranze o allergie" aria-describedby="ev-hi">
+            {ALLERGENI.filter((a) => a !== 'glutine').map((a) => <button type="button" class="chip" data-ev-al={a} aria-pressed="false">{cap(a)}</button>)}
+            <span class="extra"></span>
+            <button type="button" class="chip" data-ev-altro aria-pressed="false" aria-controls="ev-ba">Altro</button>
+          </div>
+          <div id="ev-ba" hidden>
+            <label class="lab" for="ev-altro">Scrivi qui le altre intolleranze o allergie</label>
+            <input class="campo" id="ev-altro" type="text" placeholder="Es. noci, arachidi" autocomplete="off" />
+          </div>
+          <div class="per-chi" hidden>
+            <div class="lab" id="ev-pc">Quante persone hanno intolleranze?</div>
+            <div class="conta" role="group" aria-labelledby="ev-pc">
+              <button type="button" data-ev-i="-1" aria-label="Meno persone con intolleranze">−</button>
+              <span><input id="ev-i" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-labelledby="ev-pc" /></span>
+              <button type="button" data-ev-i="1" aria-label="Più persone con intolleranze">+</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <p class="aiuto altre">Altre intolleranze o allergie le puoi scrivere alla fine, insieme ai tuoi dati.</p>
-      <p class="celiachia">{NO_CELIACHIA}</p>
-    </details>
+      </details>
+      <div class="hint">{NO_CELIACHIA}</div>
+    </div>
 
     <div class="azioni">
       <button class="btn btn-primary">Vedi le nostre proposte</button>
@@ -94,7 +103,8 @@ const RAMI = [
   import { vista, siVede, scelte, mostra } from '../lib/scelte';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
   const $ = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
-  const num = $<HTMLInputElement>('#ev-n'), numI = $<HTMLInputElement>('#ev-i');
+  const num = $<HTMLInputElement>('#ev-n'), numI = $<HTMLInputElement>('#ev-i'), altro = $<HTMLInputElement>('#ev-altro');
+  let altroOn = false; // chip "Altro" accesa
   let e: Evento = leggiEvento();
   let resta = false; // aperta da "Modifica": si rimane sulla pagina
 
@@ -128,20 +138,21 @@ const RAMI = [
   function disegna(scrivi = true) {
     disegnaRami();
     $<HTMLInputElement>('[data-ev-veg]').checked = e.veg;
-    if (scrivi) { num.value = e.persone ? String(e.persone) : ''; numI.value = e.quanti ? String(e.quanti) : ''; }
+    if (scrivi) { num.value = e.persone ? String(e.persone) : ''; numI.value = String(e.quanti); altro.value = e.altro.join(', '); }
     d.querySelectorAll<HTMLElement>('[data-ev-n]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.evN! === e.persone)));
-    d.querySelectorAll<HTMLInputElement>('[data-ev-al]').forEach((b) => { b.checked = e.al.includes(b.dataset.evAl!); });
-    // allergeni riconosciuti ma senza scelta rapida: si vedono qui e si possono togliere
-    const senzaChip = e.al.filter((a) => !d.querySelector(`[data-ev-al="${a}"]`));
-    $('.extra').innerHTML = senzaChip.map((x) => `<button type="button" class="chip" aria-pressed="true" data-ev-togli="${esc(x)}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('') + e.altro.map((x, i) => `<button type="button" class="chip" aria-pressed="true" data-ev-via="${i}" aria-label="Togli ${esc(x)}">${esc(x)}<span aria-hidden="true" style="margin-left:6px">×</span></button>`).join('');
+    // allergeni riconosciuti dall'assistente ma senza scelta rapida: chip in più, prima di "Altro"
+    const extra = $('.extra');
+    for (const a of e.al) if (!d.querySelector(`[data-ev-al="${CSS.escape(a)}"]`)) extra.insertAdjacentHTML('beforeend', `<button type="button" class="chip" data-ev-al="${esc(a)}">${esc(a[0].toUpperCase() + a.slice(1))}</button>`);
+    d.querySelectorAll<HTMLElement>('[data-ev-al]').forEach((b) => b.setAttribute('aria-pressed', String(e.al.includes(b.dataset.evAl!))));
+    $('[data-ev-altro]').setAttribute('aria-pressed', String(altroOn)); $('#ev-ba').hidden = !altroOn;
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
-    const q = e.al.length + e.altro.length;
+    const q = e.al.length + e.altro.length; if (!q && e.quanti) { e.quanti = 0; numI.value = '0'; }
     $('.quante').textContent = q ? `${q} ${q === 1 ? 'segnalata' : 'segnalate'}` : '';
     $('.per-chi').hidden = !q;
     $('.azioni .btn').textContent = resta ? risultati() : 'Vedi le nostre proposte';
   }
   function apri(modifica: boolean, intolleranze = false) {
-    resta = modifica; e = leggiEvento();
+    resta = modifica; e = leggiEvento(); altroOn = e.altro.length > 0; $('.extra').innerHTML = '';
     const v = vista(), s = scelte();
     for (const r of rami) {
       foglieDi(r).forEach((i) => { i.checked = v !== 'tutti' && v !== '' && siVede(i.dataset.foglia!, v, s); });
@@ -151,12 +162,12 @@ const RAMI = [
     d.classList.toggle('filtri', modifica);
     disegna();
     // le intolleranze non sono un filtro: si chiedono solo in "Partiamo dal tuo evento"
-    const all = $<HTMLDetailsElement>('.allergie'); all.hidden = modifica; all.open = intolleranze || e.al.length + e.altro.length > 0;
+    const all = $<HTMLDetailsElement>('.intol'), blocco = $('.blocco-int'); blocco.hidden = modifica; all.open = intolleranze || e.al.length + e.altro.length > 0;
     // da "Filtri" è la stessa finestra, senza presentazione e con le caselle di categorie e vegetariani
     $('h2').textContent = modifica ? 'Filtri' : 'Partiamo dal tuo evento';
     $('.sotto').hidden = $('.modulo').hidden = modifica;
     d.showModal(); d.scrollTop = 0;
-    if (intolleranze) all.scrollIntoView({ block: 'start' });
+    if (intolleranze) blocco.scrollIntoView({ block: 'start' });
   }
 
   function vaiSpecialita() {
@@ -181,14 +192,14 @@ const RAMI = [
     if (t === d || t.closest('[data-ev-chiudi]')) { d.close(); return; }
     const b = t.closest<HTMLElement>('button'); if (!b) return;
     const k = b.dataset;
-    if (k.evP) e.persone = Math.min(999, Math.max(0, e.persone + +k.evP));
+    if (k.evP) { e.persone = Math.min(999, Math.max(0, e.persone + +k.evP)); if (e.persone) e.quanti = Math.min(e.quanti, e.persone); }
     else if (k.evI) e.quanti = Math.min(e.persone || 999, Math.max(0, e.quanti + +k.evI));
     else if (k.evN) e.persone = e.persone === +k.evN ? 0 : +k.evN;
     else if (k.evTipo) e.tipo = e.tipo === k.evTipo ? '' : k.evTipo;
     else if ('evAzzera' in k) { e = { ...e, persone: 0, tipo: '', veg: false }; rami.flatMap(foglieDi).forEach((i) => { i.checked = false; }); }
     else if (b.classList.contains('espandi')) { espandi(b.closest('.ramo')!, b.getAttribute('aria-expanded') !== 'true'); return; }
-    else if (k.evTogli) e.al = e.al.filter((x) => x !== k.evTogli);
-    else if (k.evVia) e.altro = e.altro.filter((_, i) => i !== +k.evVia!);
+    else if (k.evAl) e.al = e.al.includes(k.evAl) ? e.al.filter((x) => x !== k.evAl) : [...e.al, k.evAl];
+    else if ('evAltro' in k) { altroOn = !altroOn; if (!altroOn) e.altro = []; disegna(); if (altroOn) altro.focus(); return; }
     else return;
     disegna();
   });
@@ -197,21 +208,22 @@ const RAMI = [
     const r = i.closest<HTMLElement>('.ramo');
     if ('tutto' in i.dataset) { foglieDi(r!).forEach((x) => { x.checked = i.checked; }); if (i.checked) espandi(r!, true); }
     else if ('evVeg' in i.dataset) e.veg = i.checked;
-    else if (i.dataset.evAl) e.al = i.checked ? [...e.al, i.dataset.evAl] : e.al.filter((x) => x !== i.dataset.evAl);
     disegna();
   });
   num.addEventListener('input', () => { e.persone = parseInt(num.value.replace(/\D/g, ''), 10) || 0; disegna(false); });
+  altro.addEventListener('input', () => { e.altro = altro.value.split(',').map((x) => x.trim()).filter(Boolean); disegna(false); });
   numI.addEventListener('input', () => { e.quanti = parseInt(numI.value.replace(/\D/g, ''), 10) || 0; });
   numI.addEventListener('change', () => { if (e.persone) e.quanti = Math.min(e.quanti, e.persone); disegna(); });
   [num, numI].forEach((n) => n.addEventListener('focus', () => n.select()));
   // Invio nel numero chiude la tastiera; non manda avanti per sbaglio
   d.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Enter') return;
-    if (ev.target === num || ev.target === numI) { ev.preventDefault(); (ev.target as HTMLElement).blur(); }
+    if (ev.target === num || ev.target === numI || ev.target === altro) { ev.preventDefault(); (ev.target as HTMLElement).blur(); }
   });
   // nessuna risposta è obbligatoria: si può andare avanti anche senza scegliere nulla
   $('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
+    if (e.persone) e.quanti = Math.min(e.quanti, e.persone);
     salvaEvento(e); d.close();
     if (resta && vista()) {
       // tutto o niente = pagina intera; una sola categoria completa = come toccare la sua chip
@@ -240,22 +252,29 @@ const RAMI = [
   .pers, .scelte, .extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .pers { margin-top: 10px; }
   .tipi { margin-top: 10px; }
-  .allergie { margin-top: 22px; border-top: 1px solid var(--line); }
-  summary { display: flex; align-items: center; gap: 10px; min-height: 56px; font-weight: 600; font-size: 18px; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  .quante { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--ink-muted); white-space: nowrap; }
-  summary svg { flex: none; color: var(--brand-strong); transition: transform 0.15s; }
-  .allergie[open] summary svg { transform: rotate(180deg); }
+  /* intolleranze: stesse misure di .intol, .scelte e .stp.pers in src.html del preventivo */
+  .intol { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-bg); line-height: 1.5; }
+  .intol summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px; font-size: 15px; font-weight: 500; cursor: pointer; list-style: none; }
+  .intol summary::-webkit-details-marker { display: none; }
+  .intol summary svg { flex: none; color: var(--brand-strong); transition: transform 0.15s; }
+  .intol[open] summary svg { transform: rotate(180deg); }
+  .quante { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--ink-muted); white-space: nowrap; }
+  .hint { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+  .dentro { padding: 0 12px 14px; } .dentro .hint { margin-top: 0; }
+  .voci { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .evento .tipi .chip, .evento .voci :global(.chip) { min-height: 44px; padding: 8px 16px; border-radius: 22px; font-size: 16px; line-height: normal; }
+  .lab { display: block; margin: 12px 0 4px; font-size: 14px; font-weight: 500; }
+  .campo { display: block; width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-card); color: var(--ink); font: 400 16px/1.5 var(--font-sans); }
   .extra:empty { display: none; }
   .extra { display: contents; }
-  .evento :global(.chip) { min-height: 40px; }
+  .evento :global(.chip) { min-height: 44px; }
   .pers .chip { min-width: 48px; justify-content: center; }
-  .pers .stp { margin-right: 4px; }
-  .pers .stp input, .per-chi input { width: 4ch; box-sizing: content-box; height: 30px; padding: 0 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-card); color: inherit; font: 600 18px var(--font-sans); text-align: center; }
-  .aiuto { margin: 4px 0 10px; font-size: 15px; color: var(--ink-muted); }
-  .altre { margin: 12px 0 8px; }
-  .per-chi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
-  .celiachia { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
+  .pers .conta { margin-right: 4px; }
+/* un solo contatore: persone e intolleranze, uguale a "I tuoi dati" */
+  .conta { display: flex; align-items: center; gap: 6px; width: max-content; min-height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-card); font-weight: 600; }
+  .conta button { width: 40px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); font: 600 20px/1.5 var(--font-sans); cursor: pointer; }
+  .conta span { display: flex; justify-content: center; align-items: center; min-width: 52px; font-size: 15px; }
+  .conta input { box-sizing: content-box; width: 3ch; height: 26px; padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-card); color: var(--ink); font: 600 16px var(--font-sans); text-align: center; }
   .azioni { position: sticky; bottom: 0; margin: 12px -26px 0; padding: 14px 26px 16px; background: var(--surface-card); border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .azioni .btn { width: 100%; }
   .modulo { margin: 0; padding: 8px 0 4px; font-size: 14px; color: var(--ink-muted); text-align: center; }
@@ -277,13 +296,12 @@ const RAMI = [
   .veg input:checked { background: var(--veg-ink); }
   .veg input:checked::after { transform: translateX(20px); }
   .veg input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-  .griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .azzera { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   @media (max-width: 719px) {
     /* i filtri su telefono occupano tutto lo schermo */
     .evento.filtri { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
     .filtri form { min-height: 100%; display: flex; flex-direction: column; } .filtri .azioni { margin-top: auto; }
     form { padding: 20px 18px 0; } .azioni { margin: 16px -18px 0; padding: 12px 18px 10px; }
-    h2 { font-size: 30px; } .pers { gap: 6px; } .pers .stp { gap: 2px; margin-right: 0; } .pers .stp input { width: 3ch; } .pers .chip { min-width: 40px; padding: 7px 8px; }
+    h2 { font-size: 30px; } .pers { gap: 6px; } .pers .conta { gap: 0; padding: 0; margin-right: 0; } .pers .chip { min-width: 40px; padding: 7px 8px; }
   }
 </style>
