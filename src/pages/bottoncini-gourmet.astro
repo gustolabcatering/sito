@@ -9,7 +9,7 @@ import { GOURMET } from '../data/gourmet.js';
 const im = (g, p, s) => u(`/gourmet/${g.slug}-${p}-${s}.webp`);
 const N = GOURMET.length, P = GOURMET[0].item.p;
 ---
-<Base title="Bottoncini gourmet: scegli gusto e pane" description={`I bottoncini gourmet di GustoLab: ${N} gusti e quattro tipi di pane, classico, alla barbabietola, alla curcuma o all'orzo. ${prezzo(P, 'pz')}, IVA inclusa.`} current="specialita" sub="salato" image={u('/foto/genovese.webp')}>
+<Base title="Bottoncini gourmet: scegli gusto e pane" description={`I bottoncini gourmet di GustoLab: ${N} gusti e quattro tipi di pane, classico, alla barbabietola, alla curcuma o all'orzo. ${prezzo(P, 'pz')}, IVA inclusa.`} current="specialita" sub="gourmet" image={u('/foto/genovese.webp')}>
   <div class="gm">
     <section class="corsa" aria-label="I gusti uno per uno" style={`--n:${N}`}>
       <div class="scena" style={`background:rgb(${GOURMET[0].c})`}>
