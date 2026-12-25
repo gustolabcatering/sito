@@ -1,0 +1,34 @@
+---
+// Riquadro che porta alla pagina animata: in Specialità, sopra i bottoncini.
+import { u } from '../lib/site.js';
+import { GOURMET } from '../data/gourmet.js';
+const tre = ['Vesuvio', 'Genovese', 'Bosco'].map((n) => GOURMET.find((g) => g.n === n)).filter(Boolean);
+---
+<a class="invito" href={u('/bottoncini-gourmet/')}>
+  <span class="tx">
+    <strong>Componi il tuo bottoncino gourmet</strong>
+    <span>{GOURMET.length} gusti e quattro tipi di pane: guardali uno per uno e scegli i tuoi preferiti.</span>
+    <span class="btn btn-sm">Scegli gusto e pane</span>
+  </span>
+  <span class="tre" aria-hidden="true">{tre.map((g) => <img src={u(`/gourmet/${g.slug}-${g.pane}-420.webp`)} alt="" loading="lazy" width="420" height="420" />)}</span>
+</a>
+<style>
+  .invito { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 12px; margin-bottom: 20px; padding: 26px 28px; border-radius: var(--radius-md); background: rgb(86 101 47); color: #fff; text-decoration: none; overflow: hidden; }
+  .invito:hover { color: #fff; }
+  .tx { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  strong { font: 700 36px/1.05 var(--font-display); }
+  .btn { margin-top: 6px; background: #fff; border-color: #fff; color: var(--brand-strong); }
+  .invito:hover .btn { background: var(--surface-tint); }
+  .tre { display: flex; justify-content: center; margin: -8px 0; }
+  .tre img { width: 42%; height: auto; margin: 0 -4%; transition: transform .35s cubic-bezier(.2,.7,.3,1.4); }
+  .tre img:nth-child(2) { z-index: 1; transform: scale(1.14); }
+  .invito:hover .tre img { transform: rotate(-8deg); }
+  .invito:hover .tre img:nth-child(2) { transform: rotate(8deg) scale(1.14); }
+  @media (max-width: 719px) {
+    .invito { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 20px; }
+    .tre { order: -1; margin: 6px 0 4px; }
+    .tre img { width: 38%; }
+    strong { font-size: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tre img { transition: none; } }
+</style>

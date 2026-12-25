@@ -6,6 +6,7 @@ import CarrelloPannello from '../../components/CarrelloPannello.astro';
 import Cerca from '../../components/Cerca.astro';
 import Consigliati from '../../components/Consigliati.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import GourmetInvito from '../../components/GourmetInvito.astro';
 import DettaglioProdotto from '../../components/DettaglioProdotto.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, CATEGORIE, CONTATTI, TIPI, NO_CELIACHIA } from '../../lib/site.js';
@@ -41,7 +42,8 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
           {c.gruppi.map((g) => (
             <div class="gruppo" data-sotto={g.t} data-foglia={`${c.slug}/${g.t ?? ''}`}>
               {g.t && <h3 class="gt">{g.t}</h3>}
-              <div class="grid grid-4">{g.items.map((item) => <ProductCard item={item} />)}</div>
+              {g.items.some((i) => i.gusto) && <GourmetInvito />}
+<div class="grid grid-4">{g.items.map((item) => <ProductCard item={item} />)}</div>
             </div>
           ))}
         </section>

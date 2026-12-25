@@ -17,7 +17,7 @@ export default defineConfig({
     '/servizi/eventi': '/servizi/',
     '/servizi/consegna-a-domicilio': '/servizi/',
     '/le-nostre-specialità': '/specialita/',
-    '/le-nostre-specialità/specialità-bottoncini-gourmet': '/specialita/salato/',
+    '/le-nostre-specialità/specialità-bottoncini-gourmet': '/bottoncini-gourmet/',
     '/le-nostre-specialità/specialità-salate': '/specialita/salato/',
     '/le-nostre-specialità/specialità-dolci': '/specialita/dolci/',
     '/le-nostre-specialità/specialità-primi-piatti': '/specialita/primi-piatti/',

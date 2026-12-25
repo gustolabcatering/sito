@@ -23,13 +23,18 @@ import { NO_CELIACHIA } from '../lib/site.js';
     if (t === d || t.closest('[data-dp-x]')) { d.close(); return; }
     const scheda = t.closest<HTMLElement>('.pcard');
     if (!scheda || !(t.closest('[data-det]') || t.matches('img, .ph, .ph *'))) return;
-    $('.foto').replaceChildren(...[...scheda.querySelectorAll<HTMLImageElement>('img')].map((i) => { const n = new Image(); n.src = i.currentSrc || i.src; n.alt = i.alt; return n; }));
+    $('.foto').replaceChildren(...[...scheda.querySelectorAll<HTMLImageElement>('img')].map((i) => { const n = new Image(); n.src = i.currentSrc || i.src; n.alt = i.alt; if ('scont' in i.dataset) { n.dataset.scont = ''; n.src = n.src.replace('-420.', '-700.'); } return n; }));
+    // bottoncini gourmet: fondo colorato e scelta del pane, come nella scheda
+    const sc = scheda.querySelector<HTMLElement>('.scont');
+    $('.foto').classList.toggle('scont', !!sc); $('.foto').style.background = sc ? sc.style.getPropertyValue('--fondo') : '';
+    if (scheda.dataset.gusto) d.dataset.gusto = scheda.dataset.gusto; else delete d.dataset.gusto;
     $('.foto').hidden = !$('.foto').childElementCount;
     $('h2').textContent = scheda.querySelector('.body > h3')!.textContent;
     $('.prezzo').textContent = scheda.querySelector('.price')!.textContent;
     const resa = scheda.querySelector('.resa');
     $('.resa').hidden = !resa; $('.resa').textContent = resa ? 'Resa: ' + resa.textContent!.trim() : '';
     $('.testo').replaceChildren(...[...scheda.querySelector('.det')!.cloneNode(true).childNodes]);
+    const pani = scheda.querySelector('.pani'); if (pani) $('.testo').prepend(pani.cloneNode(true));
     // stessa zona "Aggiungi" della scheda: la gestisce Carrello.astro
     const a = $('.acq'); a.dataset.i = scheda.querySelector<HTMLElement>('[data-acq]')!.dataset.i;
     a.innerHTML = '<button type="button" class="btn btn-primary add">Aggiungi al preventivo</button>';
@@ -45,6 +50,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
   .x { position: sticky; top: 10px; z-index: 1; float: right; margin: 10px 10px -54px 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-card); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-float); }
   .foto { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; }
   .foto :global(img) { flex: 0 0 100%; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; scroll-snap-align: start; }
+  .foto.scont :global(img) { object-fit: contain; padding: 8px 0; }
   .foto :global(img:not(:only-child)) { flex-basis: 92%; }
   .corpo { padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 8px; }
   h2 { font-size: 32px; padding-right: 44px; color: var(--brand-strong); }

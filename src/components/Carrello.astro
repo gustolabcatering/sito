@@ -6,7 +6,7 @@
 // - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
 // - pulsanti "Calcola preventivo": numerino; barra mobile: totale
 import { u, CARRELLO } from '../lib/site.js';
-const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti });
+const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti, v: CARRELLO.varianti.map((x) => [x.id, x.n, x.p, x.ord]) });
 const tr = CARRELLO.tramezzini;
 ---
 <script type="application/json" id="gl-carrello" data-prev={u('/preventivo/')} set:html={dati} />
@@ -35,8 +35,11 @@ const tr = CARRELLO.tramezzini;
   import { spruzzo, rimbalzo, vola } from '../lib/volo';
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
-    p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[];
+    p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[]; v: [number, string, number, number][];
   };
+  // bottoncini gourmet con il pane scelto: prodotti a sé, elencati accanto agli altri bottoncini
+  const ORD: Record<string, number> = {};
+  C.v.forEach(([id, n, p, ord]) => { C.p[id] = [n, p, 'pz', 1, '']; ORD[id] = ord; });
   const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
   const MINIMO = 10; // persone, per i menu a persona: uguale a MINP nel preventivo
   const PREV = document.getElementById('gl-carrello')!.dataset.prev!;
@@ -77,7 +80,7 @@ const tr = CARRELLO.tramezzini;
 
   const righe = (s: Stato) => [
     ...Object.entries(s.mq).filter(([id, q]) => q > 0 && MENU[id]).map(([id, q]) => ({ tipo: 'm', id, n: MENU[id].n, q, txt: fmtM(q, MENU[id].tipo), tot: MENU[id].p * q, st: MENU[id].tipo === 'persona' && q === MINIMO ? `minimo ${MINIMO} persone` : '', un: fmtM(q, MENU[id].tipo).replace(/^\S+ /, '') })),
-    ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).map(([id, q]) => { const [n, p, un, , nota] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q, st: stima(un, nota, q), un: un === 'porz' ? 'porz.' : un }; }),
+    ...Object.entries(s.qty).filter(([id, q]) => q > 0 && C.p[+id]).sort(([a], [b]) => (ORD[a] ?? +a) - (ORD[b] ?? +b)).map(([id, q]) => { const [n, p, un, , nota] = C.p[+id]; return { tipo: 'p', id, n, q, txt: fmtQ(q, un), tot: p * q, st: stima(un, nota, q), un: un === 'porz' ? 'porz.' : un }; }),
   ];
 
   // passo: prodotti col loro step (0,5 kg, 1 pz…); menu a pacchetto 1; menu a persona: si parte dalle persone dell'evento (almeno 10), poi 1 alla volta
@@ -254,7 +257,8 @@ const tr = CARRELLO.tramezzini;
     riga?.scrollIntoView({ block: 'nearest' });
     const meta = inVista(riga) ? riga! : icona;
     if (!meta) return;
-    const img = [...(z.closest('article, .card')?.querySelectorAll('img') ?? [])].find(inVista) as HTMLImageElement | undefined;
+    const foto = [...(z.closest('article, .card')?.querySelectorAll('img') ?? [])];
+    const img = (foto.find((i) => i.matches('.su')) ?? foto.find(inVista)) as HTMLImageElement | undefined; // .su: pane in vista nella pagina dei gourmet
     const bi = img?.getBoundingClientRect(); // foto già finita sotto la testata: si parte dal pulsante
     vola(img?.currentSrc || img?.src, bi && bi.top + bi.height / 2 > 130 ? bi : daBtn, meta.getBoundingClientRect(), () => {
       if (meta === riga) riga!.animate([{ backgroundColor: '#f6e3d6' }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
@@ -296,7 +300,7 @@ const tr = CARRELLO.tramezzini;
     const a = JSON.parse(localStorage.getItem('gl-sito') || 'null');
     if (a) {
       const s = leggi();
-      (a.p || []).forEach(([n, q]: [string, number]) => { const id = C.p.findIndex((x) => x[0] === n); if (id >= 0) s.qty[id] = tondo((s.qty[id] || 0) + q); });
+      (a.p || []).forEach(([n, q]: [string, number]) => { const id = C.p.findIndex((x) => x?.[0] === n); if (id >= 0) s.qty[id] = tondo((s.qty[id] || 0) + q); });
       (a.m || []).forEach(([id, q]: [string, number]) => { if (MENU[id]) s.mq[id] = (s.mq[id] || 0) + q; });
       scrivi(s); localStorage.removeItem('gl-sito');
     }

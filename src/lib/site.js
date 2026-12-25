@@ -61,7 +61,7 @@ const GOURMET_VEG = ['Mediterraneo', 'Bosco', 'Nobile', 'Vesuvio'];
 const ALL_G = [...ALL_B, 'sesamo']; // tutti i gourmet hanno il sesamo
 const EXTRA_AL = { Genovese: ['frutta a guscio'], Nobile: ['frutta a guscio'] };
 
-const BOTTONCINI = [
+export const BOTTONCINI = [
   {
     t: 'Bottoncini classici e gourmet',
     items: [
@@ -70,6 +70,7 @@ const BOTTONCINI = [
         desc: 'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',
       },
       ...catalogo.gourmet.gusti.map(([g, ing]) => ({
+      gusto: g, ingredienti: ing.replace(/\.$/, '').split(', '),
       n: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1,
       all: [...ALL_G, ...(EXTRA_AL[g] ?? [])], foto: g.toLowerCase(),
       desc: `${ing.replace(/\.$/, '')}. ${catalogo.gourmet.pane}`, veg: GOURMET_VEG.includes(g),
@@ -176,6 +177,9 @@ export const TIPI = [
 
 export const MENU = catalogo.menu;
 
+/** Tipi di pane dei bottoncini gourmet: chiave, nome, "pane …" */
+export const PANI = catalogo.gourmet.pani.map(([k, t, d]) => ({ k, t, d }));
+
 // ---- Carrello unico (stesso formato del preventivo) -----------------------
 // Il preventivo salva il carrello in localStorage "gl-prev" con i prodotti indicati per posizione
 // nel suo catalogo. Qui si ricostruisce lo stesso ordine: per ogni categoria del catalogo, nel
@@ -196,7 +200,18 @@ export const CARRELLO = (() => {
   // Tramezzini a scelta: prodotti singoli (chiavi "p"+id, come nel preventivo) su cui si scelgono i gusti; nei menu no
   const tr = catalogo.tramezzini;
   const conGusti = tr ? p.flatMap((x, id) => (/^tramezzini/i.test(x.n) ? [`p${id}`] : [])) : [];
-  return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null };
+  // Bottoncini gourmet con il pane scelto: id = 1000 + posizione del gusto × 10 + posizione del pane (uguale in src.html del preventivo)
+  const varianti = [], pani = {};
+  catalogo.gourmet.gusti.forEach(([g], a) => {
+    const base = p.findIndex((x) => x.n === `Bottoncini gourmet ${g}`);
+    pani[g] = {};
+    PANI.forEach((q, b) => {
+      const id = 1000 + a * 10 + b;
+      varianti.push({ id, n: `Bottoncini gourmet ${g}, pane ${q.d}`, p: catalogo.gourmet.prezzo, ord: base + (b + 1) / 10 });
+      pani[g][q.k] = id;
+    });
+  });
+  return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null, varianti, pani };
 })();
 const ID_PER_NOME = Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id]));
 /** Posizione del prodotto nel carrello del preventivo, dal nome (o chiave per i bottoncini). */
