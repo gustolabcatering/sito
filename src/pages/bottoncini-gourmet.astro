@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/scena.css';
 import Pani from '../components/Pani.astro';
-import { u, euro, prezzo, NO_CELIACHIA } from '../lib/site.js';
+import { u, euro, prezzo, NO_CELIACHIA, NOTA_PEZZI } from '../lib/site.js';
 import { GOURMET } from '../data/gourmet.js';
 const im = (g, p, s) => u(`/gourmet/${g.slug}-${p}-${s}.webp`);
 const N = GOURMET.length, P = GOURMET[0].item.p;
@@ -40,7 +40,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
     <section class="tutti">
       <div class="wrap">
         <h2>Tutti i gusti</h2>
-        <p>{euro(P)} al pezzo, IVA inclusa. Per ognuno scegli tu il pane: classico, alla barbabietola, alla curcuma o all’orzo.</p>
+        <p>{euro(P)} al pezzo, IVA inclusa. Per ognuno scegli tu il pane: classico, alla barbabietola, alla curcuma o all’orzo. {NOTA_PEZZI}</p>
         <div class="lista-g">
           {GOURMET.map((g, k) => (
             <a href={`#${g.slug}`} class="mini" data-vai={k} style={`--fondo:rgb(${g.c})`}>

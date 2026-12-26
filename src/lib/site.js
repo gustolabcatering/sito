@@ -177,6 +177,9 @@ export const TIPI = [
 
 export const MENU = catalogo.menu;
 
+/** Avviso per chi sceglie tanti gusti con pochi pezzi (solo bottoncini gourmet, scelta di Simone) */
+export const NOTA_PEZZI = catalogo.gourmet.notaPezzi;
+
 /** Tipi di pane dei bottoncini gourmet: chiave, nome, "pane …" */
 export const PANI = catalogo.gourmet.pani.map(([k, t, d]) => ({ k, t, d }));
 export const PANI_TRAMEZZINI = (catalogo.tramezzini.pani ?? []).map(([k, t, d]) => ({ k, t, d }));
