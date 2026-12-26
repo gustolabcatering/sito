@@ -1,0 +1,71 @@
+---
+// Pagina animata dei tramezzini, una per formato (/tramezzini/ e /tramezzini-mignon/), uguale a quella dei bottoncini gourmet:
+// ogni gusto ha il suo pane, la sua quantità e il suo "Aggiungi". Stessa scena (src/lib/scena.ts, src/styles/scena.css).
+import Base from '../layouts/Base.astro';
+import '../styles/scena.css';
+import Pani from './Pani.astro';
+import { u, euro, NO_CELIACHIA, PANI_TRAMEZZINI, foto } from '../lib/site.js';
+import { GUSTI, FORMATI, COLORI } from '../data/tramezzini.js';
+const { mini = false } = Astro.props;
+const F = FORMATI.find((f) => f.mini === mini), altro = FORMATI.find((f) => f.mini !== mini);
+const im = (g, s) => u(`/tramezzini/${g.foto}-classico-${s}.webp`);
+const minuscola = (x) => x[0].toLowerCase() + x.slice(1);
+const pani = (g) => ({ n: g.titolo, pane: 'classico', ids: F.ids[g.n], pani: PANI_TRAMEZZINI, colori: COLORI });
+---
+<Base title={`${F.n}: scegli gusto e pane`} description={`${mini ? 'I tramezzini mignon' : 'I tramezzini'} di GustoLab: ${GUSTI.length} gusti, con pane classico o integrale. ${euro(F.p)} al pezzo, IVA inclusa.`} current="specialita" sub={mini ? 'tramezzini-mignon' : 'tramezzini'} image={foto(mini ? 'tramezzini-mignon' : 'tramezzini')}>
+  <div class="gm">
+    <section class="corsa" aria-label="I gusti uno per uno" style={`--n:${GUSTI.length}`}>
+      <div class:list={['scena tramez', { mignon: mini }]} style={`background:rgb(${GUSTI[0].c})`}>
+        <div class="tinta" aria-hidden="true"></div>
+        <div class="semi" aria-hidden="true"></div>
+        <h1>{F.n}</h1>
+        {GUSTI.map((g, k) => (
+          <article class:list={['gusto', { 'all-lungo': g.all.join(', ').length > 55, scuro: g.scuro, nascosto: k > 0 }]} id={g.foto} data-c={g.c.join()} data-base={u(`/tramezzini/${g.foto}-`)} style={`--fondo:rgb(${g.c})`}>
+            <h2>{g.titolo}</h2>
+            <div class="ombra"></div>
+            <div class="pane"><div class="misura"><img class="su" data-p="classico" src={im(g, 1200)} srcset={`${im(g, 700)} 700w, ${im(g, 1200)} 1200w`} decoding="async" sizes="(max-width: 820px) 55vw, 45vw" alt={`${F.n} ${minuscola(g.n)}`} width="1200" height="1200" loading={k ? 'lazy' : 'eager'} fetchpriority={k ? undefined : 'high'} draggable="false" /></div></div>
+            <div class="testo cosa"><ul>{g.ingredienti.map((x, i) => <li>{i ? minuscola(x) : x}</li>)}</ul></div>
+            <div class="testo compra">
+              <p class="prezzo">{euro(F.p)} <small>al pezzo</small></p>
+              <p class="all"><b>Allergeni:</b> {g.all.join(', ')}</p>
+              <Pani g={pani(g)} />
+              <div class="acq" data-acq data-t="p" data-i={F.ids[g.n].classico}><button type="button" class="add">Aggiungi al preventivo</button></div>
+            </div>
+          </article>
+        ))}
+        <nav class="punti" aria-label="Vai al gusto">{GUSTI.map((g, k) => <button type="button" data-k={k} aria-label={g.titolo}></button>)}</nav>
+      </div>
+    </section>
+    <section class="tutti">
+      <div class="wrap">
+        <h2>Tutti i gusti</h2>
+        <p>{euro(F.p)} al pezzo, IVA inclusa. Per ognuno scegli tu il pane: classico o integrale.</p>
+        <div class="lista-g sei">
+          {GUSTI.map((g, k) => (
+            <a href={`#${g.foto}`} class="mini" data-vai={k} style={`--fondo:rgb(${g.c})`}>
+              <span><img src={im(g, 420)} alt="" loading="lazy" width="420" height="420" /></span><b>{g.titolo}</b><em>{g.ingredienti.map((x, i) => (i ? minuscola(x) : x)).join(', ')}</em>
+            </a>
+          ))}
+        </div>
+        <p><a href={u(altro.mini ? '/tramezzini-mignon/' : '/tramezzini/')}>{altro.mini ? `Li preferisci più piccoli? Guarda i mignon, ${euro(altro.p)} al pezzo` : `Li preferisci più grandi? Guarda i tramezzini, ${euro(altro.p)} al pezzo`}</a></p>
+        <p class="fine">{NO_CELIACHIA} Se qualcuno ha intolleranze, prepariamo un menu a parte, da definire insieme.</p>
+        <p class="fine"><a href={u('/specialita/salato/')}>Vedi tutto il salato</a></p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { avviaScena } from '../lib/scena';
+  import { paneScelto } from '../lib/pane';
+  const { scena, mostra, prodotto } = avviaScena({
+    pani: ['classico', 'integrale'], ribalta: true,
+    suPane(b, art) { // stessa inquadratura, cambia solo il pane
+      art.querySelectorAll('[data-pane]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      prodotto(art, b.dataset.id!);
+      dispatchEvent(new Event('gl-ridisegna'));
+      mostra(art, b.dataset.pane!);
+    },
+  });
+  paneScelto(scena);
+</script>

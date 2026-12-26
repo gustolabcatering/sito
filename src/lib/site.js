@@ -212,16 +212,21 @@ export const CARRELLO = (() => {
       pani[g][q.k] = id;
     });
   });
-  // Tramezzini e mignon con il pane scelto: id = 2000 + formato × 10 + pane (uguale in src.html del preventivo)
+  // Tramezzini e mignon: ogni gusto con il suo pane è un prodotto a sé, come i gourmet.
+  // id = 2000 + formato × 100 + gusto × 10 + pane (uguale in src.html del preventivo); gusto 9 = assortimento misto
   const paniTramezzini = {};
   ['Tramezzini', 'Tramezzini mignon'].forEach((n, a) => {
     const base = p.findIndex((x) => x.n === n);
     if (base < 0) return;
     paniTramezzini[n] = {};
-    PANI_TRAMEZZINI.forEach((q, b) => {
-      const id = 2000 + a * 10 + b;
-      varianti.push({ id, n: `${n}, pane ${q.d}`, p: p[base].p, ord: base + (b + 1) / 10 });
-      paniTramezzini[n][q.k] = id; conGusti.push(`p${id}`);
+    const voci = [...tr.gusti.map((g, t) => [t, g.n, `${n} ${g.n[0].toLowerCase()}${g.n.slice(1)}`]), [9, 'misto', `${n}, assortimento misto`]];
+    voci.forEach(([t, chiave, nome]) => {
+      paniTramezzini[n][chiave] = {};
+      PANI_TRAMEZZINI.forEach((q, b) => {
+        const id = 2000 + a * 100 + t * 10 + b;
+        varianti.push({ id, n: `${nome}, pane ${q.d}`, p: p[base].p, ord: base + (t * 10 + b + 1) / 1000 });
+        paniTramezzini[n][chiave][q.k] = id;
+      });
     });
   });
   return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null, varianti, pani, paniTramezzini };

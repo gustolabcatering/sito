@@ -36,6 +36,7 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
     <h3>{item.n}</h3>
     <p class="price">{prezzo(item.p, item.u)}</p>
     {resa && <p class="resa"><Icona nome="bilancia" size={16} /><span>{resa}</span></p>}
+    {gou?.href && <p class="mix">Assortimento misto, oppure <a href={u(gou.href)}>scegli i gusti</a></p>}
     {gou && <Pani g={gou} compatto />}
     <button type="button" class="det-btn" data-det aria-haspopup="dialog" aria-label={`Dettagli: ${item.n}`}>Dettagli</button>
     {/* contenuto della finestra (DettaglioProdotto.astro): descrizione intera, allergeni, ricetta */}
@@ -57,6 +58,7 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
 <style>
   .resa { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.35; color: var(--brand-strong); background: var(--surface-tint); border-radius: 8px; padding: 5px 8px; align-self: flex-start; }
   .resa :global(svg) { flex: none; margin-top: 1px; }
+  .mix { font-size: 15px; line-height: 1.35; }
   .pcard { display: flex; flex-direction: column; }
   .det-btn { align-self: flex-start; min-height: 40px; margin-top: auto; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .det[hidden] { display: none; }

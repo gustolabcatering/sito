@@ -1,5 +1,8 @@
 ---
-// Riquadro della pagina dei tramezzini: in Specialità, sopra tramezzini e finger food.
+// Riquadro delle due pagine dei tramezzini: in Specialità, sopra tramezzini e finger food.
 import Invito from './Invito.astro';
+import { euro } from '../lib/site.js';
+import { GUSTI, FORMATI } from '../data/tramezzini.js';
+const azioni = FORMATI.map((f) => [`${f.t}, ${euro(f.p)}`, f.mini ? '/tramezzini-mignon/' : '/tramezzini/']);
 ---
-<Invito href="/tramezzini/" titolo="Componi i tuoi tramezzini" testo="Normali o mignon, con pane classico o integrale. Dicci quali gusti ti piacciono e all’assortimento pensiamo noi." cta="Scegli formato e pane" foto={['tramezzini/uovo-classico', 'tramezzini/salmone-integrale', 'tramezzini/salame-classico']} fondo="112 34 40" />
+<Invito titolo="Componi i tuoi tramezzini" testo={`${GUSTI.length === 6 ? 'Sei' : GUSTI.length} gusti, con pane classico o integrale. Scegli il formato e i tuoi preferiti.`} azioni={azioni} foto={['tramezzini/uovo-classico', 'tramezzini/salmone-integrale', 'tramezzini/salame-classico']} fondo="112 34 40" />

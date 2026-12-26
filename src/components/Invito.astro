@@ -1,22 +1,25 @@
 ---
 // Riquadro che porta a una pagina animata (bottoncini gourmet, tramezzini): stesso aspetto ovunque compare.
 import { u } from '../lib/site.js';
-const { href, titolo, testo, cta, foto, fondo } = Astro.props;
+// con `azioni` ([testo, indirizzo]) il riquadro ha più pulsanti invece di essere un solo link
+const { href, titolo, testo, cta, foto, fondo, azioni } = Astro.props;
+const Tag = azioni ? 'div' : 'a';
 ---
-<a class="invito" href={u(href)} style={`--fondo:rgb(${fondo})`}>
+<Tag class="invito" href={azioni ? undefined : u(href)} style={`--fondo:rgb(${fondo})`}>
   <span class="tx">
     <strong>{titolo}</strong>
     <span>{testo}</span>
-    <span class="btn btn-sm">{cta}</span>
+    {azioni ? <span class="az">{azioni.map(([t, h]) => <a class="btn btn-sm" href={u(h)}>{t}</a>)}</span> : <span class="btn btn-sm">{cta}</span>}
   </span>
   <span class="tre" aria-hidden="true">{foto.map((f) => <img src={u(`/${f}-420.webp`)} alt="" loading="lazy" width="420" height="420" />)}</span>
-</a>
+</Tag>
 <style>
   .invito { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 12px; margin-bottom: 20px; padding: 26px 28px; border-radius: var(--radius-md); background: var(--fondo); color: #fff; text-decoration: none; overflow: hidden; }
   :global(section.wrap) > .invito:last-child { margin-bottom: 0; }
   .invito:hover { color: #fff; }
   .tx { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   strong { font: 700 36px/1.05 var(--font-display); }
+  .az { display: flex; flex-wrap: wrap; gap: 8px; }
   .btn { margin-top: 6px; background: #fff; border-color: #fff; color: var(--brand-strong); }
   .invito:hover .btn { background: var(--surface-tint); }
   .tre { display: flex; justify-content: center; margin: -8px 0; }
