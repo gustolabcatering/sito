@@ -6,7 +6,7 @@ import TramezziniInvito from './TramezziniInvito.astro';
 import PanettoneInvito from './PanettoneInvito.astro';
 const RIQUADRI = [GourmetInvito, TramezziniInvito, PanettoneInvito];
 ---
-<section class="wrap section">
+<section class="wrap section" id="componi">
   <h2 class="section-title">Componi come piace a te</h2>
   <div class="comp scroller" role="region" aria-label="Prodotti da comporre" style={`--col:${Math.min(RIQUADRI.length, 3)}`}>
     {RIQUADRI.map((R) => <R colonna />)}
@@ -14,5 +14,7 @@ const RIQUADRI = [GourmetInvito, TramezziniInvito, PanettoneInvito];
   <p class="scroller-hint">Scorri per vederli tutti →</p>
 </section>
 <style>
+  /* www.gustolab.it/#componi: link diretto per Instagram */
+  #componi { scroll-margin-top: var(--header-h); }
   @media (min-width: 720px) { .comp { display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); gap: 20px; } }
 </style>
