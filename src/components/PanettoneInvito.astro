@@ -1,0 +1,7 @@
+---
+// Riquadro della pagina del panettone gastronomico: in Specialità e in Home.
+import Invito from './Invito.astro';
+import { GUSTI } from '../data/panettone.js';
+const n = GUSTI.length === 7 ? 'sette' : GUSTI.length;
+---
+<Invito {...Astro.props} href="/panettone-gastronomico/" titolo="Componi il tuo panettone gastronomico" testo={`Tre strati da farcire e ${n} gusti: scegli tu cosa mettere in ogni strato.`} cta="Scegli i gusti" foto={['panettone/orto', 'panettone/classico', 'panettone/misto']} fondo="176 58 40" />

@@ -6,7 +6,7 @@
 // - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
 // - pulsanti "Calcola preventivo": numerino; barra mobile: totale
 import { u, CARRELLO } from '../lib/site.js';
-const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti, v: CARRELLO.varianti.map((x) => [x.id, x.n, x.p, x.ord]) });
+const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti, v: CARRELLO.varianti.map((x) => [x.id, x.n, x.p, x.ord]), pan: { n: CARRELLO.pan.item.n, p: CARRELLO.pan.item.p, o: CARRELLO.pan.ord, g: CARRELLO.pan.gusti.map((g) => g.t.toLowerCase()) } });
 const tr = CARRELLO.tramezzini;
 ---
 <script type="application/json" id="gl-carrello" data-prev={u('/preventivo/')} set:html={dati} />
@@ -36,10 +36,16 @@ const tr = CARRELLO.tramezzini;
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
     p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[]; v: [number, string, number, number][];
+    pan: { n: string; p: number; o: number; g: string[] };
   };
   // bottoncini gourmet con il pane scelto: prodotti a sé, elencati accanto agli altri bottoncini
   const ORD: Record<string, number> = {};
   C.v.forEach(([id, n, p, ord]) => { C.p[id] = [n, p, 'pz', 1, '']; ORD[id] = ord; });
+  // panettone gastronomico: una voce per ogni combinazione dei tre strati, id 3000 + alto × 100 + centro × 10 + basso (come nel preventivo)
+  C.pan.g.forEach((x, a) => C.pan.g.forEach((y, b) => C.pan.g.forEach((z, c) => {
+    const id = 3000 + a * 100 + b * 10 + c;
+    C.p[id] = [`${C.pan.n} (dall'alto: ${[x, y, z].join(', ')})`, C.pan.p, 'pz', 1, '']; ORD[id] = C.pan.o;
+  })));
   const MENU = Object.fromEntries(C.m.map(([id, n, p, tipo]) => [id, { n, p, tipo }]));
   const MINIMO = 10; // persone, per i menu a persona: uguale a MINP nel preventivo
   const PREV = document.getElementById('gl-carrello')!.dataset.prev!;

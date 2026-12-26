@@ -8,6 +8,7 @@ import Consigliati from '../../components/Consigliati.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import GourmetInvito from '../../components/GourmetInvito.astro';
 import TramezziniInvito from '../../components/TramezziniInvito.astro';
+import PanettoneInvito from '../../components/PanettoneInvito.astro';
 import DettaglioProdotto from '../../components/DettaglioProdotto.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import { u, CATEGORIE, CONTATTI, TIPI, NO_CELIACHIA } from '../../lib/site.js';
@@ -45,6 +46,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
               {g.t && <h3 class="gt">{g.t}</h3>}
               {g.items.some((i) => i.gusto) && <GourmetInvito />}
 {g.items.some((i) => i.n === 'Tramezzini') && <TramezziniInvito />}
+{g.items.some((i) => i.comp) && <PanettoneInvito />}
 <div class="grid grid-4">{g.items.map((item) => <ProductCard item={item} />)}</div>
             </div>
           ))}

@@ -37,6 +37,7 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
     <p class="price">{prezzo(item.p, item.u)}</p>
     {resa && <p class="resa"><Icona nome="bilancia" size={16} /><span>{resa}</span></p>}
     {gou?.href && <p class="mix">Assortimento misto, oppure <a href={u(gou.href)}>scegli i gusti</a></p>}
+    {item.comp && <p class="mix">Il nostro classico, oppure <a href={u('/panettone-gastronomico/')}>scegli i gusti</a></p>}
     {gou && <Pani g={gou} compatto />}
     <button type="button" class="det-btn" data-det aria-haspopup="dialog" aria-label={`Dettagli: ${item.n}`}>Dettagli</button>
     {/* contenuto della finestra (DettaglioProdotto.astro): descrizione intera, allergeni, ricetta */}

@@ -196,7 +196,7 @@ export const CARRELLO = (() => {
       p.push({ n: 'Bottoncini classici', p: 1, u: 'pz', step: 1 });
       for (const [g] of catalogo.gourmet.gusti) p.push({ n: `Bottoncini gourmet ${g}`, p: catalogo.gourmet.prezzo, u: 'pz', step: 1 });
     }
-    for (const g of c.groups) for (const i of g.items) p.push({ n: i.n, p: i.p, u: i.u, step: i.step ?? 1, nota: i.nota || '' });
+    for (const g of c.groups) for (const i of g.items) if (!i.comp) p.push({ n: i.n, p: i.p, u: i.u, step: i.step ?? 1, nota: i.nota || '' });
   }
   const m = catalogo.menu.flatMap((g) => g.menu.map((x) => ({
     id: x.id, n: x.lungo ? x.lungo : g.menu.length > 1 ? `${g.gruppo} ${x.nome}` : g.gruppo, p: x.prezzo, tipo: x.tipo,
@@ -232,9 +232,14 @@ export const CARRELLO = (() => {
       });
     });
   });
-  return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null, varianti, pani, paniTramezzini };
+  // Panettone gastronomico: ogni combinazione è un prodotto a sé, fuori dalla numerazione degli altri.
+  // id = 3000 + gusto in alto × 100 + al centro × 10 + in basso (uguale in src.html del preventivo). Le combinazioni le crea Carrello.astro.
+  const item = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)).find((i) => i.comp);
+  const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)), prima = tutti[tutti.indexOf(item) - 1]; // sta dopo il prodotto che lo precede nel listino
+  const panOrd = p.findIndex((x) => x.n === prima.n) + 0.5;
+  return { p: p.map((x, id) => ({ id, ...x })), m, pan: { ...catalogo.panettone, item, ord: panOrd, id: 3000 + catalogo.panettone.classico.reduce((a, x) => a * 10 + x, 0) }, conGusti, tramezzini: tr ?? null, varianti, pani, paniTramezzini };
 })();
-const ID_PER_NOME = Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id]));
+const ID_PER_NOME = { ...Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id])), [CARRELLO.pan.item.n]: CARRELLO.pan.id };
 /** Posizione del prodotto nel carrello del preventivo, dal nome (o chiave per i bottoncini). */
 export function idCarrello(nome) {
   if (!(nome in ID_PER_NOME)) throw new Error(`Carrello: prodotto "${nome}" non trovato`);

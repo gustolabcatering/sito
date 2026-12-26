@@ -1,0 +1,142 @@
+---
+// Panettone gastronomico da comporre: si apre sullo strato scelto e il gusto cambia sotto gli occhi.
+// Ogni combinazione dei tre strati è un prodotto a sé nel preventivo (id in src/lib/site.js, CARRELLO.pan).
+import Base from '../layouts/Base.astro';
+import '../styles/panettone.css';
+import { u, euro, NO_CELIACHIA } from '../lib/site.js';
+import { PANETTONE, GUSTI, POSTI, CLASSICO, BASE } from '../data/panettone.js';
+const im = (k, s) => u(`/panettone/${k}-${s}.webp`);
+const cap = (x) => x[0].toUpperCase() + x.slice(1);
+const dati = JSON.stringify({ base: BASE, posti: POSTI, classico: CLASSICO, img: u('/panettone/'), g: GUSTI.map((g) => ({ k: g.k, t: g.t, b: g.b, n: g.n, c: g.c.join(), s: g.scuro, a: g.extra })) });
+const g0 = GUSTI[CLASSICO[0]];
+---
+<Base title="Panettone gastronomico: scegli i gusti" description={`Il panettone gastronomico di GustoLab: tre strati farciti da scegliere tra ${GUSTI.length} gusti, circa 1 kg. ${euro(PANETTONE.p)}, IVA inclusa.`} current="specialita" sub="panettone-gastronomico" image={u('/foto/panettone-gastronomico.webp')}>
+  <div class="pg">
+    <script type="application/json" id="pan-dati" set:html={dati} />
+    <article class:list={['scena', { scuro: g0.scuro }]} style={`--c:rgb(${g0.c})`}>
+      <h1>{PANETTONE.n}</h1>
+      <div class="nome" aria-hidden="true">{g0.t}</div>
+      <div class="palco">
+        <div class="ombra"></div>
+        {[2, 1, 0].map((n) => <div class="pz st" data-n={n}><img src={im(GUSTI[CLASSICO[n]].k, 960)} alt="" width="960" height="431" /></div>)}
+        <div class="pz" data-n="c"><img class="su" src={im('cupola', 960)} alt="" width="960" height="380" /></div>
+        {[0, 1, 2].map((n) => <button class="tocco" type="button" data-n={n} aria-label={`Farcisci lo strato ${POSTI[n]}`}></button>)}
+      </div>
+      <div class="strati" role="group" aria-label="Quale strato vuoi farcire?">
+        {POSTI.map((p, n) => <button type="button" data-n={n} aria-pressed="false"><small>{cap(p)}</small><b>{GUSTI[CLASSICO[n]].b}</b></button>)}
+      </div>
+      <div class="scegli">
+        <h2 id="pan-tit">Tre strati da farcire come vuoi</h2>
+        <div class="gusti" role="group" aria-labelledby="pan-tit">
+          {GUSTI.map((g, k) => <button type="button" data-k={k} aria-pressed="false"><span style={`background-image:url(${im(g.k, 420)})`}></span>{g.b}</button>)}
+        </div>
+        <p class="dentro" aria-live="polite">Tocca uno strato per cambiare il gusto</p>
+        <p class="all"><b>Allergeni del panettone:</b> <span></span></p>
+        <button class="torna" type="button">Torna al nostro classico</button>
+        <div class="compra">
+          <p class="prezzo">{euro(PANETTONE.p)} <small>{PANETTONE.nota}</small></p>
+          <div class="acq" data-acq data-t="p" data-i=""><button type="button" class="add">Aggiungi al preventivo</button></div>
+        </div>
+      </div>
+    </article>
+    <section class="tutti">
+      <div class="wrap">
+        <h2>Tutti i gusti</h2>
+        <p>{euro(PANETTONE.p)} a panettone, IVA inclusa: tre strati farciti, circa 1 kg, {PANETTONE.nota}. Tocca un gusto per metterlo nello strato che stai farcendo. Puoi anche ripeterlo.</p>
+        <div class="griglia">
+          {GUSTI.map((g, k) => <button type="button" data-k={k}><span style={`background:rgb(${g.c})`}><img src={im(g.k, 420)} alt="" loading="lazy" width="420" height="189" /></span><b>{g.t}</b><em>{cap(g.n)}</em></button>)}
+        </div>
+        <p class="fine">{NO_CELIACHIA} Se qualcuno ha intolleranze, prepariamo un menu a parte, da definire insieme.</p>
+        <p class="fine"><a href={u('/specialita/salato/')}>Vedi tutto il salato</a></p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Gusto = { k: string; t: string; b: string; n: string; c: string; s: boolean; a: string[] };
+  const D = JSON.parse(document.getElementById('pan-dati')!.textContent!) as { base: string[]; posti: string[]; classico: number[]; img: string; g: Gusto[] };
+  const pg = document.querySelector<HTMLElement>('.pg')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => pg.querySelector<T>(s)!;
+  const tutti = (s: string) => [...pg.querySelectorAll<HTMLElement>(s)];
+  const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scena = $('.scena'), palco = $('.palco'), acq = $('[data-acq]');
+  const im = (g: Gusto) => `${D.img}${g.k}-960.webp`, cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+  const pz = (n: number | string) => $(`.pz[data-n="${n}"]`);
+  let comp = [...D.classico], att: number | null = null; // gusto di ogni strato, dall'alto; strato aperto
+
+  // chi torna ritrova il panettone che ha già nel preventivo
+  try {
+    const q = JSON.parse(localStorage.getItem('gl-prev') || '{}').qty || {};
+    const id = Object.keys(q).map(Number).find((i) => i >= 3000 && i < 4000 && q[i] > 0);
+    if (id) { const c = String(id - 3000).padStart(3, '0').split('').map(Number); if (c.every((x) => D.g[x])) comp = c; }
+  } catch { /* niente preventivo salvato */ }
+
+  // misure in frazioni della larghezza: vengono dal ritaglio delle immagini
+  const CUP = 0.319, TOP = 0.0798, PASSO = 0.287, CURVA = 0.0694, APRE = 0.1;
+  function posa() {
+    const w = palco.clientWidth, h = palco.clientHeight, a = att;
+    if (!w) return;
+    const spazio = (n: number) => (a === null || n < a ? 0 : n === a ? 1 : 2);
+    const alto = CUP + 3 * PASSO + CURVA + (a === null ? 0 : (a === 2 ? 1 : 2) * APRE), y0 = (h / w - alto) / 2;
+    const y = (n: number) => (y0 + CUP + n * PASSO + spazio(n) * APRE) * w;
+    pz('c').style.transform = `translateY(${y0 * w}px)`;
+    tutti('.tocco').forEach((t, n) => {
+      pz(n).style.transform = `translateY(${y(n) - TOP * w}px)`;
+      t.style.height = `${(PASSO + 0.03) * w}px`; t.style.transform = `translateY(${y(n)}px)`;
+    });
+    $('.ombra').style.transform = `translateY(${y(2) + (PASSO - 0.005) * w}px)`;
+    // nome grande dietro: riempie la larghezza senza uscire
+    const nome = $('.nome'), r = document.createRange();
+    nome.style.setProperty('--fs', '100px'); r.selectNodeContents(nome);
+    const tel = innerWidth < 821;
+    nome.style.setProperty('--fs', `${Math.min((94 * (scena.clientWidth - 32)) / (r.getBoundingClientRect().width || 1), innerHeight * (tel ? 0.115 : 0.25), innerWidth * (tel ? 0.2 : 0.15))}px`);
+  }
+  function mostra() {
+    const n = att ?? 0, g = D.g[comp[n]];
+    scena.style.setProperty('--c', `rgb(${g.c})`); scena.classList.toggle('scuro', g.s);
+    $('.nome').textContent = g.t;
+    tutti('.strati button').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === att)); b.querySelector('b')!.textContent = D.g[comp[i]].b; });
+    tutti('.gusti button').forEach((b, i) => b.setAttribute('aria-pressed', String(att !== null && i === comp[n])));
+    $('#pan-tit').textContent = att === null ? 'Tre strati da farcire come vuoi' : `Scegli il gusto dello strato ${D.posti[n]}`;
+    $('.dentro').textContent = att === null ? 'Tocca uno strato per cambiare il gusto' : cap(g.n);
+    $('.all span').textContent = [...new Set([...D.base, ...comp.flatMap((x) => D.g[x].a)])].join(', ');
+    $('.torna').style.visibility = comp.join() === D.classico.join() ? 'hidden' : '';
+    const id = String(3000 + comp[0] * 100 + comp[1] * 10 + comp[2]);
+    if (acq.dataset.i !== id) { acq.dataset.i = id; acq.querySelectorAll('.stp, .stima').forEach((x) => x.remove()); dispatchEvent(new Event('gl-ridisegna')); }
+    posa();
+  }
+  // il gusto vecchio scivola via a sinistra, il nuovo arriva da destra
+  function metti(n: number, k: number, anima = true) {
+    const p = pz(n), v = p.querySelector<HTMLImageElement>('img:not(.via)')!;
+    comp[n] = k;
+    if (fermo || !anima) { v.src = im(D.g[k]); return; }
+    p.querySelectorAll('.via').forEach((x) => x.remove());
+    const nu = new Image(960, 431); nu.src = im(D.g[k]); nu.alt = '';
+    v.classList.add('via'); p.append(nu);
+    const d = innerWidth * 0.75;
+    v.animate([{ transform: 'none' }, { transform: `translateX(${-d}px) rotate(-10deg)` }], { duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' }).onfinish = () => v.remove();
+    nu.animate([{ transform: `translateX(${d}px) rotate(9deg)` }, { transform: 'translateX(-3%) rotate(-1deg)', offset: 0.75 }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+  }
+  let toccato = false;
+  const apri = (n: number | null) => { att = n; mostra(); };
+  const gusto = (k: number) => { toccato = true; att ??= 0; if (comp[att] !== k) metti(att, k); mostra(); };
+  pg.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement, s = t.closest<HTMLElement>('.strati button, .tocco'), g = t.closest<HTMLElement>('.gusti button'), l = t.closest<HTMLElement>('.griglia button');
+    if (s) { toccato = true; apri(+s.dataset.n! === att ? null : +s.dataset.n!); }
+    else if (g) gusto(+g.dataset.k!);
+    else if (l) { toccato = true; scrollTo({ top: 0, behavior: fermo ? 'instant' : 'smooth' }); setTimeout(() => gusto(+l.dataset.k!), fermo ? 0 : 450); }
+    else if (t.closest('.torna')) { D.classico.forEach((k, n) => { if (comp[n] !== k) metti(n, k); }); mostra(); }
+    else if (t.closest('.add')) { // a preventivo aggiunto il panettone si richiude
+      toccato = true; apri(null);
+      if (!fermo) palco.animate([{ transform: 'none' }, { transform: 'scale(1.07,.9) translateY(4%)' }, { transform: 'scale(.96,1.05)' }, { transform: 'none' }], { duration: 560, delay: 380, easing: 'ease-out' });
+    }
+  });
+  comp.forEach((k, n) => { if (k !== D.classico[n]) metti(n, k, false); });
+  mostra();
+  new ResizeObserver(posa).observe(scena);
+  document.fonts?.ready.then(posa);
+  new IntersectionObserver(([x]) => document.body.classList.toggle('oltre', x.isIntersecting || x.boundingClientRect.top < 0), { rootMargin: '0px 0px -40% 0px' }).observe($('.tutti'));
+  // prima intero, poi si apre da solo sul primo strato; gli altri gusti si caricano intanto
+  setTimeout(() => { if (!toccato) apri(0); D.g.forEach((g) => { new Image().src = im(g); }); }, fermo ? 0 : 1300);
+</script>

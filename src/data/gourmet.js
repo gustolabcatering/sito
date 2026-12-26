@@ -29,5 +29,6 @@ export const scontornatoDi = (item) => {
   if (g) return { c: g.c, foto: `gourmet/${g.slug}-${g.pane}` };
   const t = tramezzinoDi(item);
   if (t) return { c: t.c, foto: `tramezzini/${t.foto}-${t.pane}`, mini: t.mini };
+  if (item.comp) return { c: [238, 186, 176], foto: 'panettone/classico' };
   return item.n === 'Bottoncini classici' ? { c: [238, 208, 134], foto: 'gourmet/bottoncino-farcito' } : undefined;
 };

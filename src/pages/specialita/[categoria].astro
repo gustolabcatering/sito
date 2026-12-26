@@ -4,6 +4,7 @@ import CarrelloPannello from '../../components/CarrelloPannello.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import GourmetInvito from '../../components/GourmetInvito.astro';
 import TramezziniInvito from '../../components/TramezziniInvito.astro';
+import PanettoneInvito from '../../components/PanettoneInvito.astro';
 import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
 import DettaglioProdotto from '../../components/DettaglioProdotto.astro';
@@ -42,6 +43,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
         {g.t && <h2>{g.t} <span>{g.items.length} prodotti</span></h2>}
 {g.items.some((i) => i.gusto) && <GourmetInvito />}
 {g.items.some((i) => i.n === 'Tramezzini') && <TramezziniInvito />}
+{g.items.some((i) => i.comp) && <PanettoneInvito />}
         <div class="grid grid-4">
           {g.items.map((item) => <ProductCard item={item} />)}
         </div>
