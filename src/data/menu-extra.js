@@ -6,7 +6,7 @@ export const INTRO_GRUPPI = {
 };
 
 export const ALLERGENI_MENU = {
-  'ap-su': 'glutine, latte, uova, sesamo, senape, soia; frutta a guscio nei bottoncini Genovese e Nobile, può essere anche nella mortadella del Regina',
+  'ap-su': 'glutine, latte, uova, sesamo, soia; frutta a guscio nei bottoncini Genovese e Nobile, può essere anche nella mortadella del Regina',
   'ap-wi': 'glutine, latte, uova, sesamo, sedano, soia; frutta a guscio nei bottoncini Genovese e Nobile, può essere anche nella mortadella del Regina',
 };
 
@@ -15,7 +15,7 @@ export const ALLERGENI_MENU = {
 export const ALL_MENU_ELENCO = {
   cl: ['glutine', 'latte', 'uova', 'pesce', 'frutta a guscio'],
   sa: ['glutine', 'latte', 'uova', 'pesce', 'frutta a guscio'],
-  'ap-su': ['glutine', 'latte', 'uova', 'sesamo', 'senape', 'soia', 'frutta a guscio'],
+  'ap-su': ['glutine', 'latte', 'uova', 'sesamo', 'soia', 'frutta a guscio'],
   'ap-wi': ['glutine', 'latte', 'uova', 'sesamo', 'sedano', 'soia', 'frutta a guscio'],
   cd: null,
 };
