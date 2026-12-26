@@ -1,5 +1,5 @@
 ---
-// Riquadro che porta alla pagina animata: in Specialità, sopra i bottoncini.
+// Riquadro che porta alla pagina animata: in Specialità, sopra i bottoncini, e in Home.
 import { u } from '../lib/site.js';
 import { GOURMET } from '../data/gourmet.js';
 const tre = ['Vesuvio', 'Genovese', 'Bosco'].map((n) => GOURMET.find((g) => g.n === n)).filter(Boolean);
@@ -7,13 +7,14 @@ const tre = ['Vesuvio', 'Genovese', 'Bosco'].map((n) => GOURMET.find((g) => g.n 
 <a class="invito" href={u('/bottoncini-gourmet/')}>
   <span class="tx">
     <strong>Componi il tuo bottoncino gourmet</strong>
-    <span>{GOURMET.length} gusti e quattro tipi di pane: guardali uno per uno e scegli i tuoi preferiti.</span>
+    <span>{GOURMET.length === 10 ? 'Dieci' : GOURMET.length} gusti e quattro tipi di pane: guardali uno per uno e scegli i tuoi preferiti.</span>
     <span class="btn btn-sm">Scegli gusto e pane</span>
   </span>
   <span class="tre" aria-hidden="true">{tre.map((g) => <img src={u(`/gourmet/${g.slug}-${g.pane}-420.webp`)} alt="" loading="lazy" width="420" height="420" />)}</span>
 </a>
 <style>
   .invito { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 12px; margin-bottom: 20px; padding: 26px 28px; border-radius: var(--radius-md); background: rgb(86 101 47); color: #fff; text-decoration: none; overflow: hidden; }
+  :global(section.wrap) > .invito:last-child { margin-bottom: 0; }
   .invito:hover { color: #fff; }
   .tx { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   strong { font: 700 36px/1.05 var(--font-display); }
