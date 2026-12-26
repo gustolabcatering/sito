@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/scena.css';
 import Pani from './Pani.astro';
-import { u, euro, NO_CELIACHIA, PANI_TRAMEZZINI, foto } from '../lib/site.js';
+import { u, euro, NO_CELIACHIA, PANI_TRAMEZZINI, CARRELLO, foto } from '../lib/site.js';
 import { GUSTI, FORMATI, COLORI } from '../data/tramezzini.js';
 const { mini = false } = Astro.props;
 const F = FORMATI.find((f) => f.mini === mini), altro = FORMATI.find((f) => f.mini !== mini);
@@ -39,7 +39,7 @@ const pani = (g) => ({ n: g.titolo, pane: 'classico', ids: F.ids[g.n], pani: PAN
     <section class="tutti">
       <div class="wrap">
         <h2>Tutti i gusti</h2>
-        <p>{euro(F.p)} al pezzo, IVA inclusa. Per ognuno scegli tu il pane: classico o integrale.</p>
+        <p>{euro(F.p)} al pezzo, IVA inclusa. Per ognuno scegli tu il pane: classico o integrale. {CARRELLO.tramezzini.notaPezzi}</p>
         <div class="lista-g sei">
           {GUSTI.map((g, k) => (
             <a href={`#${g.foto}`} class="mini" data-vai={k} style={`--fondo:rgb(${g.c})`}>
