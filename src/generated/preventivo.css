@@ -211,6 +211,9 @@
 .prev-app input.f[type=date],.prev-app input.f[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
 .prev-app input.f::-webkit-date-and-time-value{text-align:left}
 .prev-app .err{color:#b3261e;font-size:13px;margin-top:4px}
+.prev-app #fm label.spunta{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font-weight:400;font-size:16px;color:var(--ink);cursor:pointer}
+.prev-app .spunta input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--terra)}
+.prev-app input.f:disabled{opacity:.5}
 /* numero di persone: neutro finché non si controlla il modulo, rosso solo se manca */
 .prev-app .stp.pers{border-color:var(--linea);background:var(--card)}
 .prev-app .stp.pers button,.prev-app .stp.pers input{color:var(--ink)}
