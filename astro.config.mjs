@@ -31,5 +31,7 @@ export default defineConfig({
     '/menu/apericena': '/menu-buffet/apericena/',
     '/menu/capodanno': '/menu-buffet/capodanno/',
     '/promozioni': '/menu-buffet/',
+    // link per Instagram: senza # e con un indirizzo che il telefono non ha in memoria
+    '/componi': '/?da=instagram#componi',
   },
 });

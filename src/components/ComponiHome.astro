@@ -13,6 +13,16 @@ const RIQUADRI = [GourmetInvito, TramezziniInvito, PanettoneInvito];
   </div>
   <p class="scroller-hint">Scorri per vederli tutti →</p>
 </section>
+<script>
+  // Safari non corregge la posizione quando la pagina sopra cambia altezza: a pagina caricata ci si torna, se nessuno ha toccato lo schermo
+  if (location.hash === '#componi') {
+    let mosso = false;
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, () => { mosso = true; }, { once: true, passive: true }));
+    const vai = () => { if (!mosso) document.getElementById('componi')?.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    vai();
+    addEventListener('load', () => { vai(); setTimeout(vai, 500); });
+  }
+</script>
 <style>
   /* www.gustolab.it/#componi: link diretto per Instagram */
   #componi { scroll-margin-top: var(--header-h); }
