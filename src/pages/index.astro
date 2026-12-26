@@ -32,6 +32,9 @@ const SLIDE = [
   { src: foto('rolle-di-mozzarella-con-bresaola-o-salmo'), t: 'Rollè di mozzarella', alt: 'Fette di rollè di mozzarella con bresaola e rucola' },
   { src: foto('ciambelline-bombette-2'), t: 'Ciambelline e bombette', alt: 'Ciambelline e bombette fritte zuccherate' },
 ];
+// Dal 29 dicembre 2026, finiti gli ordini di Capodanno, i menu buffet salgono sotto il riquadro dei gourmet (scelta di Simone).
+// Il sito si ricostruisce ogni ora: il cambio avviene da solo. PROVA_DATA=2026-12-29 per vederlo prima.
+const menuInAlto = new Date(process.env.PROVA_DATA ?? Date.now()) >= new Date('2026-12-29T00:00:00+01:00');
 const promo = [
   { g: MENU[0], t: 'Buffet Classico', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, ciambellone e crostata.', all: 'glutine, latte, uova; pesce in alcuni tramezzini', img: 'menu-classico.webp', label: ['Buffet', 'Classico'], cta: 'Scegli il formato', href: u('/menu-buffet/buffet-classico/') },
   { g: MENU[1], t: 'Buffet Salato', sub: 'Small · Medium · Large', per: 'Per 20, 30 o 40 persone', desc: 'Rustici mix, pizzette di sfoglia, tramezzini, bottoncini classici, plumcake salato e torta rustica.', all: 'glutine, latte, uova; pesce in alcuni tramezzini', img: 'menu-salato.webp', label: ['Buffet', 'Salato'], cta: 'Scegli il formato', href: u('/menu-buffet/buffet-salato/') },
@@ -88,21 +91,7 @@ const insta = [
 
   <section class="wrap section" aria-label="Bottoncini gourmet"><GourmetInvito /></section>
 
-  <Novita />
-
-  <section class="wrap section">
-    <h2 class="section-title">Le nostre specialità <a href={u('/listino-prezzi/')}>Vedi tutto il listino</a></h2>
-    <div class="grid grid-4 scroller scroller-narrow" role="region" aria-label="Le nostre specialità">
-      {specialita.map((s) => (
-        <a href={s.href} class="card spec">
-          <img src={s.img} alt={s.alt} loading="lazy" width="400" height="300" />
-          <span class="b"><h3>{s.t}</h3><span class="small muted">{s.d}</span></span>
-        </a>
-      ))}
-    </div>
-    <p class="scroller-hint">Scorri per vederle tutte →</p>
-  </section>
-
+  {(menuInAlto ? ['menu', 'altre'] : ['altre', 'menu']).map((zona) => zona === 'menu' ? (
   <section class="wrap section">
     <h2 class="section-title">Menu buffet in promozione <a href={u('/menu-buffet/')}>Tutti i menu e i formati</a></h2>
     <div class="grid grid-3 scroller" role="region" aria-label="Menu in promozione">
@@ -127,6 +116,24 @@ const insta = [
     <p class="scroller-hint">Scorri per vederli tutti →</p>
     <p class="small muted nota">Per menu personalizzati con intolleranze o allergie potrebbe essere applicato un piccolo sovrapprezzo.</p>
   </section>
+  ) : (
+  <Fragment>
+  <Novita />
+
+  <section class="wrap section">
+    <h2 class="section-title">Le nostre specialità <a href={u('/listino-prezzi/')}>Vedi tutto il listino</a></h2>
+    <div class="grid grid-4 scroller scroller-narrow" role="region" aria-label="Le nostre specialità">
+      {specialita.map((s) => (
+        <a href={s.href} class="card spec">
+          <img src={s.img} alt={s.alt} loading="lazy" width="400" height="300" />
+          <span class="b"><h3>{s.t}</h3><span class="small muted">{s.d}</span></span>
+        </a>
+      ))}
+    </div>
+    <p class="scroller-hint">Scorri per vederle tutte →</p>
+  </section>
+  </Fragment>
+  ))}
 
   <Blocchi cta={false} />
 
