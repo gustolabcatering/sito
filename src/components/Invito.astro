@@ -2,10 +2,11 @@
 // Riquadro che porta a una pagina animata (bottoncini gourmet, tramezzini): stesso aspetto ovunque compare.
 import { u } from '../lib/site.js';
 // con `azioni` ([testo, indirizzo]) il riquadro ha più pulsanti invece di essere un solo link
-const { href, titolo, testo, cta, foto, fondo, azioni } = Astro.props;
+// `colonna`: foto sopra e testo sotto anche su computer, per stare affiancato ad altri riquadri (ComponiHome.astro)
+const { href, titolo, testo, cta, foto, fondo, azioni, colonna } = Astro.props;
 const Tag = azioni ? 'div' : 'a';
 ---
-<Tag class="invito" href={azioni ? undefined : u(href)} style={`--fondo:rgb(${fondo})`}>
+<Tag class:list={['invito', { colonna }]} href={azioni ? undefined : u(href)} style={`--fondo:rgb(${fondo})`}>
   <span class="tx">
     <strong>{titolo}</strong>
     <span>{testo}</span>
@@ -27,6 +28,12 @@ const Tag = azioni ? 'div' : 'a';
   .tre img:nth-child(2) { z-index: 1; transform: scale(1.14); }
   .invito:hover .tre img { transform: rotate(-8deg); }
   .invito:hover .tre img:nth-child(2) { transform: rotate(8deg) scale(1.14); }
+  .invito.colonna { grid-template: auto 1fr / minmax(0, 1fr); margin-bottom: 0; }
+  .colonna .tre { order: -1; margin: 4px 0; }
+  .colonna .tre img { width: 36%; }
+  .colonna .tx { height: 100%; }
+  .colonna .tx > :last-child { margin-top: auto; }
+  .colonna .az .btn { margin-top: 0; }
   @media (max-width: 719px) {
     .invito { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 20px; }
     .tre { order: -1; margin: 6px 0 4px; }

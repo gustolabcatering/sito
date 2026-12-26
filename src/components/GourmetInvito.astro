@@ -5,4 +5,4 @@ import { GOURMET } from '../data/gourmet.js';
 const foto = ['Vesuvio', 'Genovese', 'Bosco'].map((n) => GOURMET.find((g) => g.n === n)).filter(Boolean).map((g) => `gourmet/${g.slug}-${g.pane}`);
 const n = GOURMET.length === 10 ? 'Dieci' : GOURMET.length;
 ---
-<Invito href="/bottoncini-gourmet/" titolo="Componi il tuo bottoncino gourmet" testo={`${n} gusti e quattro tipi di pane: guardali uno per uno e scegli i tuoi preferiti.`} cta="Scegli gusto e pane" foto={foto} fondo="86 101 47" />
+<Invito {...Astro.props} href="/bottoncini-gourmet/" titolo="Componi il tuo bottoncino gourmet" testo={`${n} gusti e quattro tipi di pane: guardali uno per uno e scegli i tuoi preferiti.`} cta="Scegli gusto e pane" foto={foto} fondo="86 101 47" />

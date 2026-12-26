@@ -5,4 +5,4 @@ import { euro } from '../lib/site.js';
 import { GUSTI, FORMATI } from '../data/tramezzini.js';
 const azioni = FORMATI.map((f) => [`${f.t}, ${euro(f.p)}`, f.mini ? '/tramezzini-mignon/' : '/tramezzini/']);
 ---
-<Invito titolo="Componi i tuoi tramezzini" testo={`${GUSTI.length === 6 ? 'Sei' : GUSTI.length} gusti, con pane classico o integrale. Scegli il formato e i tuoi preferiti.`} azioni={azioni} foto={['tramezzini/uovo-classico', 'tramezzini/salmone-integrale', 'tramezzini/salame-classico']} fondo="112 34 40" />
+<Invito {...Astro.props} titolo="Componi i tuoi tramezzini" testo={`${GUSTI.length === 6 ? 'Sei' : GUSTI.length} gusti, con pane classico o integrale. Scegli il formato e i tuoi preferiti.`} azioni={azioni} foto={['tramezzini/uovo-classico', 'tramezzini/salmone-integrale', 'tramezzini/salame-classico']} fondo="112 34 40" />

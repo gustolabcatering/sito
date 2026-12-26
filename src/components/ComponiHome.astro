@@ -1,0 +1,17 @@
+---
+// Sezione della Home con tutti i prodotti da comporre. Uno nuovo (es. panettone gastronomico): si crea il suo riquadro
+// come TramezziniInvito.astro e si aggiunge qui; da tre in su i riquadri vanno su tre colonne.
+import GourmetInvito from './GourmetInvito.astro';
+import TramezziniInvito from './TramezziniInvito.astro';
+const RIQUADRI = [GourmetInvito, TramezziniInvito];
+---
+<section class="wrap section">
+  <h2 class="section-title">Componi come piace a te</h2>
+  <div class="comp scroller" role="region" aria-label="Prodotti da comporre" style={`--col:${Math.min(RIQUADRI.length, 3)}`}>
+    {RIQUADRI.map((R) => <R colonna />)}
+  </div>
+  <p class="scroller-hint">Scorri per vederli tutti →</p>
+</section>
+<style>
+  @media (min-width: 720px) { .comp { display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); gap: 20px; } }
+</style>
