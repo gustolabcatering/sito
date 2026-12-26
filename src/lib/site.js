@@ -179,6 +179,7 @@ export const MENU = catalogo.menu;
 
 /** Tipi di pane dei bottoncini gourmet: chiave, nome, "pane …" */
 export const PANI = catalogo.gourmet.pani.map(([k, t, d]) => ({ k, t, d }));
+export const PANI_TRAMEZZINI = (catalogo.tramezzini.pani ?? []).map(([k, t, d]) => ({ k, t, d }));
 
 // ---- Carrello unico (stesso formato del preventivo) -----------------------
 // Il preventivo salva il carrello in localStorage "gl-prev" con i prodotti indicati per posizione
@@ -211,7 +212,19 @@ export const CARRELLO = (() => {
       pani[g][q.k] = id;
     });
   });
-  return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null, varianti, pani };
+  // Tramezzini e mignon con il pane scelto: id = 2000 + formato × 10 + pane (uguale in src.html del preventivo)
+  const paniTramezzini = {};
+  ['Tramezzini', 'Tramezzini mignon'].forEach((n, a) => {
+    const base = p.findIndex((x) => x.n === n);
+    if (base < 0) return;
+    paniTramezzini[n] = {};
+    PANI_TRAMEZZINI.forEach((q, b) => {
+      const id = 2000 + a * 10 + b;
+      varianti.push({ id, n: `${n}, pane ${q.d}`, p: p[base].p, ord: base + (b + 1) / 10 });
+      paniTramezzini[n][q.k] = id; conGusti.push(`p${id}`);
+    });
+  });
+  return { p: p.map((x, id) => ({ id, ...x })), m, conGusti, tramezzini: tr ?? null, varianti, pani, paniTramezzini };
 })();
 const ID_PER_NOME = Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id]));
 /** Posizione del prodotto nel carrello del preventivo, dal nome (o chiave per i bottoncini). */

@@ -3,6 +3,7 @@
 // ordine di comparsa, colore di fondo (rgb, preso da un ingrediente), testo scuro, pane della foto originale.
 // Immagini: public/gourmet/<gusto>-<pane>-<420|700|1200>.webp. Un gusto senza voce qui resta con la sua foto normale.
 import { BOTTONCINI, CARRELLO } from '../lib/site.js';
+import { tramezzinoDi } from './tramezzini.js';
 const ASPETTO = [
   ['Genovese', [86, 101, 47], false, 'curcuma'],
   ['Regina', [226, 168, 62], true, 'barbabietola'],
@@ -22,9 +23,11 @@ export const GOURMET = ASPETTO.flatMap(([n, c, scuro, pane]) => {
 });
 /** aspetto del gusto per la scheda prodotto (undefined per tutti gli altri prodotti) */
 export const gourmetDi = (item) => GOURMET.find((g) => g.n === item.gusto);
-/** bottoncino scontornato su fondo colorato: i gourmet e il classico (che non ha la scelta del pane) */
+/** prodotto scontornato su fondo colorato: i gourmet, il classico (che non ha la scelta del pane) e i tramezzini */
 export const scontornatoDi = (item) => {
   const g = gourmetDi(item);
-  if (g) return { c: g.c, foto: `${g.slug}-${g.pane}` };
-  return item.n === 'Bottoncini classici' ? { c: [238, 208, 134], foto: 'bottoncino-farcito' } : undefined;
+  if (g) return { c: g.c, foto: `gourmet/${g.slug}-${g.pane}` };
+  const t = tramezzinoDi(item);
+  if (t) return { c: t.c, foto: `tramezzini/${t.foto}-${t.pane}`, mini: t.mini };
+  return item.n === 'Bottoncini classici' ? { c: [238, 208, 134], foto: 'gourmet/bottoncino-farcito' } : undefined;
 };

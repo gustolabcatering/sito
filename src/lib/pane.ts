@@ -1,4 +1,4 @@
-// Scelta del pane dei bottoncini gourmet nelle schede prodotto e in "Dettagli".
+// Scelta del pane di bottoncini gourmet e tramezzini nelle schede prodotto e in "Dettagli".
 // Ogni pane è un prodotto a sé nel preventivo (data-id): cambiando pane cambia l'immagine e la zona "Aggiungi".
 /** Chi torna sulla pagina ritrova il pane che ha già nel preventivo, con la sua quantità */
 export function paneScelto(dove: ParentNode) {
@@ -20,11 +20,11 @@ export function legaPane() {
       z.querySelectorAll<HTMLElement>('.pani [data-pane]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pane === k)));
       z.querySelectorAll('.pane-nome').forEach((x) => (x.textContent = b.dataset.nome!));
       z.querySelectorAll<HTMLImageElement>('img[data-scont]').forEach((i) => {
-        i.srcset = ''; i.src = i.src.replace(/-(classico|barbabietola|curcuma|orzo)-(\d+)\.webp/, `-${k}-$2.webp`);
+        i.srcset = ''; i.src = i.src.replace(/-(classico|barbabietola|curcuma|orzo|integrale)-(\d+)\.webp/, `-${k}-$2.webp`);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) i.animate([{ scale: '1 1' }, { scale: '1.06 .9', offset: 0.3 }, { scale: '.97 1.05', offset: 0.6 }, { scale: '1 1' }], { duration: 420, easing: 'ease-out' });
       });
       const a = z.querySelector<HTMLElement>('[data-acq]');
-      if (a) { a.dataset.i = b.dataset.id; a.querySelectorAll('.stp, .stima').forEach((x) => x.remove()); }
+      if (a) { a.dataset.i = b.dataset.id; a.querySelectorAll('.stp, .stima, .gusti-btn').forEach((x) => x.remove()); }
     });
     dispatchEvent(new Event('gl-ridisegna'));
   });

@@ -5,8 +5,9 @@ import { RICETTE } from '../data/ricette.js';
 import Icona from './Icona.astro';
 import Pani from './Pani.astro';
 import { gourmetDi, scontornatoDi } from '../data/gourmet.js';
+import { tramezzinoDi } from '../data/tramezzini.js';
 const { item } = Astro.props;
-const gou = gourmetDi(item); // bottoncini gourmet: scontornato su fondo colorato e scelta del pane
+const gou = gourmetDi(item) ?? tramezzinoDi(item); // bottoncini gourmet e tramezzini: scontornato su fondo colorato e scelta del pane
 const sc = scontornatoDi(item);
 const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
 // Resa dalle grammature (campo "nota" del preventivo), mostrata sempre sulla scheda
@@ -15,7 +16,7 @@ const ric = RICETTE.find((r) => r.prodotto === item.n);
 const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche vegetariano' : null;
 ---
 <article class="pcard card" data-veg={item.veg ? 'si' : 'no'} data-all={allFiltro(item).join('|')} data-gusto={gou?.slug}>
-  {sc && <div class="scont" style={`--fondo:rgb(${sc.c})`}><img data-scont src={u(`/gourmet/${sc.foto}-420.webp`)} alt={item.n} loading="lazy" width="420" height="420" /></div>}
+  {sc && <div class:list={["scont", { mini: sc.mini }]} style={`--fondo:rgb(${sc.c})`}><img data-scont src={u(`/${sc.foto}-420.webp`)} alt={item.n} loading="lazy" width="420" height="420" /></div>}
   {!sc && foto_.length === 0 && (
     <div class="ph" aria-hidden="true"><span>{item.n[0]}</span><small>Foto in arrivo</small></div>
   )}
@@ -60,7 +61,8 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
   .det-btn { align-self: flex-start; min-height: 40px; margin-top: auto; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .det[hidden] { display: none; }
   .pcard > img, .track img, .scont img { cursor: pointer; }
-  .scont { aspect-ratio: 4 / 3; background: var(--fondo); display: grid; place-items: center; overflow: hidden; }
+  .scont { aspect-ratio: 4 / 3; background: var(--fondo); display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; }
+  .scont.mini img { height: 70% !important; }
   .scont img { height: 92%; width: auto; aspect-ratio: 1; }
   .acq { margin-top: 2px; display: flex; flex-direction: column; }
   .add { align-self: stretch; }

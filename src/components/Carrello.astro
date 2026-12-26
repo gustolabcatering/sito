@@ -144,6 +144,13 @@ const tr = CARRELLO.tramezzini;
     scrivi(s); aggiorna();
   });
 
+  // "Mi piace questo" nella pagina dei tramezzini: il gusto vale per tutti i formati e i pani
+  addEventListener('gl-gusto', (e) => {
+    const { n, si } = (e as CustomEvent<{ n: string; si: boolean }>).detail, s = leggi();
+    s.F.gusti = { ...(s.F.gusti as object), ...Object.fromEntries(C.g.map((k) => [k, [...gustiDi(s, k).filter((x) => x !== n), ...(si ? [n] : [])]])) };
+    scrivi(s); aggiorna();
+  });
+
   function aggiorna(attivo?: Element) {
     const s = leggi();
     const rr = righe(s);

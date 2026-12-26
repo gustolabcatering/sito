@@ -26,7 +26,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
     $('.foto').replaceChildren(...[...scheda.querySelectorAll<HTMLImageElement>('img')].map((i) => { const n = new Image(); n.src = i.currentSrc || i.src; n.alt = i.alt; if ('scont' in i.dataset) { n.dataset.scont = ''; n.src = n.src.replace('-420.', '-700.'); } return n; }));
     // bottoncini gourmet: fondo colorato e scelta del pane, come nella scheda
     const sc = scheda.querySelector<HTMLElement>('.scont');
-    $('.foto').classList.toggle('scont', !!sc); $('.foto').style.background = sc ? sc.style.getPropertyValue('--fondo') : '';
+    $('.foto').classList.toggle('scont', !!sc); $('.foto').classList.toggle('mini', !!sc?.classList.contains('mini')); $('.foto').style.background = sc ? sc.style.getPropertyValue('--fondo') : '';
     if (scheda.dataset.gusto) d.dataset.gusto = scheda.dataset.gusto; else delete d.dataset.gusto;
     $('.foto').hidden = !$('.foto').childElementCount;
     $('h2').textContent = scheda.querySelector('.body > h3')!.textContent;
@@ -51,6 +51,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
   .foto { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; }
   .foto :global(img) { flex: 0 0 100%; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; scroll-snap-align: start; }
   .foto.scont :global(img) { object-fit: contain; padding: 8px 0; }
+  .foto.scont.mini :global(img) { padding: 40px 0; }
   .foto :global(img:not(:only-child)) { flex-basis: 92%; }
   .corpo { padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 8px; }
   h2 { font-size: 32px; padding-right: 44px; color: var(--brand-strong); }
