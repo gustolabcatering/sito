@@ -1,8 +1,7 @@
 /* Pagine animate "Bottoncini gourmet" e "Tramezzini": stessa scena, stessi comandi. */
 .gm { --serif: var(--font-display); --head: var(--header-h); }
 .gm h1, .gm h2 { margin: 0; }
-.gm .corsa { position: relative; height: calc(100svh + (var(--n) - .7) * 112svh); }
-.gm .scena { position: sticky; top: var(--head); height: calc(100svh - var(--head)); min-height: 500px; overflow: hidden; overflow: clip; color: #fff; font-size: 17px; --b: min(45vw, 66svh); }
+.gm .scena { position: relative; height: calc(100svh - var(--head)); min-height: 500px; overflow: hidden; overflow: clip; color: #fff; font-size: 17px; --b: min(45vw, 66svh); }
 .gm .tinta { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
 .gm h1 { position: absolute; z-index: 3; top: clamp(12px, 2.6svh, 28px); left: 0; right: 0; text-align: center; font: 500 clamp(17px, 1.5vw, 21px)/1.2 var(--font-sans); }
 .gm .gusto { position: absolute; inset: 0; }
@@ -11,8 +10,17 @@
 .gm .pane img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .38s; }
 .gm .pane img.su { opacity: 1; }
 .gm .ombra { position: absolute; left: 50%; top: calc(57% + var(--b) * .41); width: calc(var(--b) * .72); height: calc(var(--b) * .075); margin-left: calc(var(--b) * -.36); border-radius: 50%; background: radial-gradient(closest-side, rgb(30 12 4 / .55), rgb(30 12 4 / 0)); will-change: transform; }
-.gm .testo { position: absolute; z-index: 3; bottom: clamp(28px, 8svh, 84px); width: min(25vw, 330px); will-change: opacity; }
-.gm .cosa { left: clamp(24px, 5vw, 84px); }
+.gm .slitta { position: absolute; inset: 0; z-index: 3; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+.gm .slitta::-webkit-scrollbar { display: none; }
+.gm .slitta.presa { scroll-snap-type: none; cursor: grabbing; }
+.gm .slitta span { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.gm .freccia { position: absolute; z-index: 5; top: 46%; width: 56px; height: 56px; border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); background: color-mix(in srgb, currentColor 10%, transparent); display: grid; place-items: center; padding: 0; cursor: pointer; transition: opacity .25s, background .2s; }
+.gm .freccia:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
+.gm .freccia:disabled { opacity: 0; pointer-events: none; }
+.gm .prima { left: 14px; }
+.gm .dopo { right: 14px; }
+.gm .testo { position: absolute; z-index: 4; bottom: clamp(28px, 8svh, 84px); width: min(25vw, 330px); will-change: opacity; }
+.gm .cosa { left: clamp(24px, 5vw, 84px); pointer-events: none; }
 .gm .compra { right: clamp(24px, 5vw, 84px); }
 .gm .cosa ul { list-style: none; padding: 0; font: 600 clamp(23px, 2.1vw, 31px)/1.2 var(--serif); }
 .gm .cosa li + li { margin-top: .28em; }
@@ -39,10 +47,10 @@
 .gm .scena :focus-visible { outline-color: currentColor; outline-offset: 3px; }
 .gm .seme { position: absolute; top: 0; width: var(--s); height: calc(var(--s) * 1.65); border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%; background: linear-gradient(110deg, #fff3d6, #e3c186 75%); will-change: transform, opacity; }
 .gm .semi-neri .seme:nth-child(odd) { background: #2b2320; }
-.gm .punti { position: absolute; z-index: 4; right: 10px; top: 50%; translate: 0 -50%; display: grid; }
-.gm .punti button { width: 44px; height: 30px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
-.gm .punti button::before { content: ''; width: 10px; height: 10px; border-radius: 9px; border: 2px solid; transition: height .3s, background .3s; }
-.gm .punti button[aria-current='true']::before { height: 24px; background: currentColor; }
+.gm .punti { position: absolute; z-index: 5; bottom: 10px; left: 50%; translate: -50% 0; display: flex; }
+.gm .punti button { width: 30px; height: 44px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.gm .punti button::before { content: ''; width: 10px; height: 10px; border-radius: 9px; border: 2px solid; transition: width .3s, background .3s; }
+.gm .punti button[aria-current='true']::before { width: 24px; background: currentColor; }
 
 .gm .tutti { background: var(--surface-bg); padding: clamp(48px, 7vw, 96px) 0; font-size: 18px; }
 .gm .tutti h2 { font-size: clamp(38px, 5vw, 60px); color: var(--brand-strong); margin-bottom: 12px; }
@@ -64,8 +72,8 @@ body:has(.gm) .fab { width: auto; aspect-ratio: 1; flex: none; padding: 0; justi
 
 @media (max-width: 820px) {
   body:has(.gm) .toast { bottom: auto; top: calc(var(--header-h) + 14px); }
-  .gm .scena { --b: min(86vw, 42svh); }
-  .gm .gusto h2 { font-size: min(24.5vw, 17svh); top: clamp(38px, 5.5svh, 52px); }
+  .gm .scena { --b: min(84vw, 40svh); }
+  .gm .gusto h2 { font-size: min(24.5vw, 16svh); top: clamp(58px, 8.4svh, 76px); }
   .gm .pane { top: 39.8%; }
   .gm .ombra { top: calc(39.8% + var(--b) * .41); }
   .gm .testo { left: 20px; right: 20px; width: auto; text-align: center; }
@@ -86,10 +94,15 @@ body:has(.gm) .fab { width: auto; aspect-ratio: 1; flex: none; padding: 0; justi
   .gm .pani button[aria-pressed='true'] { font-weight: 500; }
   .gm .pani i { width: 24px; height: 24px; }
   .gm .acq { max-width: none; }
-  .gm .punti { right: 0; top: 38%; }
+  /* pallini sotto il titolo: in basso ci sono ingredienti, pane e pulsante */
+  .gm .punti { bottom: auto; top: clamp(30px, 4.6svh, 40px); }
+  .gm .punti button { width: 26px; height: 32px; }
+  .gm .freccia { top: 39.8%; width: 46px; height: 46px; margin-top: -23px; }
+  .gm .prima { left: 8px; }
+  .gm .dopo { right: 8px; }
 }
 @media (max-width: 820px) and (max-height: 690px) {
-  .gm .scena { --b: min(78vw, 35svh); }
+  .gm .scena { --b: min(76vw, 32.5svh); }
   .gm .pane { top: 37%; }
   .gm .ombra { top: calc(37% + var(--b) * .41); }
   .gm .veg { position: absolute; bottom: 100%; left: 0; margin: 0 0 4px; }
@@ -97,13 +110,11 @@ body:has(.gm) .fab { width: auto; aspect-ratio: 1; flex: none; padding: 0; justi
   .gm .cosa ul { font-size: 18px; padding: 0 16px; }
   .gm .cosa ul:has(li:nth-child(5)) { font-size: 16px; line-height: 1.08; padding: 0 6px; }
   .gm .all-lungo .cosa { bottom: calc(clamp(14px, 2.6svh, 26px) + 198px); }
-  .gm .punti { top: 36.5%; }
-  .gm .punti button { height: 20px; }
-  .gm .punti button[aria-current='true']::before { height: 18px; }
+  .gm .freccia { top: 37%; }
 }
 /* riduci movimento: niente scena fissa */
 @media (prefers-reduced-motion: reduce) {
-  .gm .corsa, .gm .scena { height: auto; }
+  .gm .scena { height: auto; }
   .gm .scena { position: static; overflow: visible; background: none !important; }
   .gm h1 { position: static; padding: 22px; color: var(--ink); }
   .gm .gusto { position: relative; height: calc(100svh - var(--head)); min-height: 600px; overflow: hidden; background: var(--fondo); visibility: visible; scroll-margin-top: var(--head); }
