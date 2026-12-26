@@ -17,7 +17,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
         <div class="semi" aria-hidden="true"></div>
         <h1>Bottoncini gourmet</h1>
         {GOURMET.map((g, k) => (
-          <article class:list={['gusto', { scuro: g.scuro, nascosto: k > 0 }]} id={g.slug} data-c={g.c.join()} data-base={u(`/gourmet/${g.slug}-`)} style={`--fondo:rgb(${g.c})`}>
+          <article class:list={['gusto', { 'all-lungo': g.item.all.join(', ').length > 55, scuro: g.scuro, nascosto: k > 0 }]} id={g.slug} data-c={g.c.join()} data-base={u(`/gourmet/${g.slug}-`)} style={`--fondo:rgb(${g.c})`}>
             <h2>{g.n}</h2>
             <div class="ombra"></div>
             <div class="pane"><img class="su" data-p={g.pane} src={im(g, g.pane, 1200)} srcset={`${im(g, g.pane, 700)} 700w, ${im(g, g.pane, 1200)} 1200w`} decoding="async" sizes="(max-width: 820px) 55vw, 45vw" alt={g.item.n} width="1200" height="1200" loading={k ? 'lazy' : 'eager'} fetchpriority={k ? undefined : 'high'} draggable="false" /></div>
@@ -126,6 +126,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
     .gm .ombra { top: calc(39.8% + var(--b) * .41); }
     .gm .testo { left: 20px; right: 20px; width: auto; text-align: center; }
     .gm .cosa { bottom: calc(clamp(14px, 2.6svh, 26px) + 182px); }
+    .gm .all-lungo .cosa { bottom: calc(clamp(14px, 2.6svh, 26px) + 202px); }
     .gm .cosa ul { font-size: clamp(20px, 5.6vw, 25px); line-height: 1.15; }
     .gm .cosa li { display: inline; }
     .gm .cosa li + li::before { content: ', '; }
@@ -151,6 +152,7 @@ const N = GOURMET.length, P = GOURMET[0].item.p;
     .gm .cosa { bottom: calc(clamp(14px, 2.6svh, 26px) + 179px); }
     .gm .cosa ul { font-size: 18px; padding: 0 16px; }
     .gm .cosa ul:has(li:nth-child(5)) { font-size: 16px; line-height: 1.08; padding: 0 6px; }
+    .gm .all-lungo .cosa { bottom: calc(clamp(14px, 2.6svh, 26px) + 198px); }
     .gm .punti { top: 36.5%; }
     .gm .punti button { height: 20px; }
     .gm .punti button[aria-current='true']::before { height: 18px; }

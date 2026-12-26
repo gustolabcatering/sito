@@ -1,20 +1,20 @@
 // Testi e allergeni dei menu buffet (i prezzi e le voci vengono da catalogo.json, come nel preventivo).
 export const INTRO_GRUPPI = {
-  'Menu Buffet Classico': { id: 'classico', slug: 'buffet-classico', titolo: 'Buffet Classico salato e dolce', descrizione: 'Menu Buffet Classico GustoLab: salato e dolce fatti in casa per 20, 30 o 40 persone, a prezzo fisso. Rustici, pizzette, bottoncini, tramezzini e dolci.', testo: 'Salato e dolce insieme: il buffet più richiesto per compleanni e feste in casa. Tre formati, a prezzo fisso.', allergeni: 'glutine, latte, uova; pesce in alcuni tramezzini (se preferisci evitarlo, scrivilo nelle note)' },
-  'Menu Buffet Salato': { id: 'salato', slug: 'buffet-salato', titolo: 'Buffet Salato per aperitivi ed eventi', descrizione: 'Menu Buffet Salato GustoLab per 20, 30 o 40 persone, a prezzo fisso: rustici, pizzette, bottoncini, tramezzini, plumcake salato e torta rustica.', testo: 'Solo salato, con plumcake e torta rustica al posto dei dolci. Ideale per aperitivi ed eventi di lavoro.', allergeni: 'glutine, latte, uova; pesce in alcuni tramezzini (se preferisci evitarlo, scrivilo nelle note)' },
+  'Menu Buffet Classico': { id: 'classico', slug: 'buffet-classico', titolo: 'Buffet Classico salato e dolce', descrizione: 'Menu Buffet Classico GustoLab: salato e dolce fatti in casa per 20, 30 o 40 persone, a prezzo fisso. Rustici, pizzette, bottoncini, tramezzini e dolci.', testo: 'Salato e dolce insieme: il buffet più richiesto per compleanni e feste in casa. Tre formati, a prezzo fisso.', allergeni: 'glutine, latte, uova; pesce in alcuni tramezzini (se preferisci evitarlo, scrivilo nelle note). Frutta a guscio: può essere nella mortadella.' },
+  'Menu Buffet Salato': { id: 'salato', slug: 'buffet-salato', titolo: 'Buffet Salato per aperitivi ed eventi', descrizione: 'Menu Buffet Salato GustoLab per 20, 30 o 40 persone, a prezzo fisso: rustici, pizzette, bottoncini, tramezzini, plumcake salato e torta rustica.', testo: 'Solo salato, con plumcake e torta rustica al posto dei dolci. Ideale per aperitivi ed eventi di lavoro.', allergeni: 'glutine, latte, uova; pesce in alcuni tramezzini (se preferisci evitarlo, scrivilo nelle note). Frutta a guscio: può essere nella mortadella.' },
   'Menu Apericena': { id: 'apericena', slug: 'apericena', titolo: 'Apericena Summer e Winter', descrizione: 'Apericena GustoLab a 15 € a persona, in versione estiva o invernale, per almeno 10 persone: un aperitivo rinforzato fatto in casa.', testo: 'Un aperitivo rinforzato, in versione estiva o invernale. Prezzo a persona, per almeno 10 persone.', allergeni: null },
 };
 
 export const ALLERGENI_MENU = {
-  'ap-su': 'glutine, latte, uova, sesamo, senape, soia; frutta a guscio nei bottoncini Genovese e Nobile',
-  'ap-wi': 'glutine, latte, uova, sesamo, sedano, soia; frutta a guscio nei bottoncini Genovese e Nobile',
+  'ap-su': 'glutine, latte, uova, sesamo, senape, soia; frutta a guscio nei bottoncini Genovese e Nobile, può essere anche nella mortadella del Regina',
+  'ap-wi': 'glutine, latte, uova, sesamo, sedano, soia; frutta a guscio nei bottoncini Genovese e Nobile, può essere anche nella mortadella del Regina',
 };
 
 // Gli stessi allergeni in elenco, per gli avvisi sui menu consigliati (chiave = inizio dell'id; ap-su e ap-wi interi).
 // null = non ancora confermati: il sito invita a chiederli. Se cambi i testi qui sopra, aggiorna anche questi.
 export const ALL_MENU_ELENCO = {
-  cl: ['glutine', 'latte', 'uova', 'pesce'],
-  sa: ['glutine', 'latte', 'uova', 'pesce'],
+  cl: ['glutine', 'latte', 'uova', 'pesce', 'frutta a guscio'],
+  sa: ['glutine', 'latte', 'uova', 'pesce', 'frutta a guscio'],
   'ap-su': ['glutine', 'latte', 'uova', 'sesamo', 'senape', 'soia', 'frutta a guscio'],
   'ap-wi': ['glutine', 'latte', 'uova', 'sesamo', 'sedano', 'soia', 'frutta a guscio'],
   cd: null,

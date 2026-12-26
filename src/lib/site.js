@@ -59,14 +59,14 @@ export const GA_ID = 'G-5R994JNE5Q';
 const ALL_B = ['glutine', 'latte', 'uova'];
 const GOURMET_VEG = ['Mediterraneo', 'Bosco', 'Nobile', 'Vesuvio'];
 const ALL_G = [...ALL_B, 'sesamo']; // tutti i gourmet hanno il sesamo
-const EXTRA_AL = { Genovese: ['frutta a guscio'], Nobile: ['frutta a guscio'] };
+const EXTRA_AL = { Genovese: ['frutta a guscio'], Nobile: ['frutta a guscio'], Regina: ['frutta a guscio (può essere nella mortadella)'] };
 
 export const BOTTONCINI = [
   {
     t: 'Bottoncini classici e gourmet',
     items: [
       {
-        n: 'Bottoncini classici', p: 1, u: 'pz', step: 1, all: ALL_B, foto: 'classico',
+        n: 'Bottoncini classici', p: 1, u: 'pz', step: 1, all: [...ALL_B, 'frutta a guscio (può essere nella mortadella)'], foto: 'classico',
         desc: 'Possono essere farciti con mortadella, salame o prosciutto cotto. Indica la farcitura nelle note.',
       },
       ...catalogo.gourmet.gusti.map(([g, ing]) => ({
@@ -155,7 +155,7 @@ const ORDINE_ALL = ['glutine', 'latte', 'uova', 'frutta a guscio', 'pesce', 'cro
 /** Allergeni di un prodotto per il filtro ("pesce in alcuni gusti" vale come pesce). */
 export function allFiltro(item) {
   return [...new Set([...(item.all ?? []).map((a) => {
-    const x = ORDINE_ALL.find((o) => a === o || a.startsWith(o + ' in '));
+    const x = ORDINE_ALL.find((o) => a === o || a.startsWith(o + ' in ') || a.startsWith(o + ' ('));
     if (!x) throw new Error(`Allergene "${a}" (${item.n}) sconosciuto: aggiungilo in ORDINE_ALL (site.js) e in SINONIMI (evento.ts)`);
     return x;
   }), ...(DA_CONFERMARE[item.n] ?? [])])];
