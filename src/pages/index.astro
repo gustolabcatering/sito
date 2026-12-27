@@ -1,4 +1,5 @@
 ---
+import ComeFunziona from '../components/ComeFunziona.astro';
 import Base from '../layouts/Base.astro';
 import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
@@ -44,10 +45,10 @@ const promo = [
   const persona = p.g.menu[0].tipo === 'persona';
   return { ...p, prezzo: persona ? `${euro(min)} a persona` : `da ${euro(min)} il pacchetto` };
 });
-const passi = [
-  ['lista', 'Scegli', 'Un menu già pronto oppure i prodotti del listino, salati e dolci.'],
-  ['invia', 'Ordina', 'Invia la richiesta su WhatsApp o via email: ti confermiamo tutti i dettagli.'],
-  ['furgone', 'Ritira o ricevi', 'In sede a Guidonia oppure a domicilio, gratis entro 5 km.'],
+const testiCome = [
+  'Un menu già pronto oppure i prodotti del listino, salati e dolci.',
+  'Invia la richiesta su WhatsApp o via email: ti confermiamo tutti i dettagli.',
+  'In sede a Guidonia oppure a domicilio, gratis entro 5 km.',
 ];
 const insta = [
   ['pizzette-miste-di-pasta-di-pizza-2', 'Pizzette miste'], ['nobile', 'Bottoncini gourmet Nobile'], ['tiramisu', 'Tiramisù'],
@@ -139,9 +140,7 @@ const insta = [
 
   <section class="wrap section">
     <h2 class="section-title">Come funziona</h2>
-    <ol class="grid grid-3 passi">
-      {passi.map(([ic, t, d], i) => <li class="card"><Icona nome={ic} size={40} sottile class="ic-passo" /><span class="n">{i + 1}</span><h3>{t}</h3><p class="small muted">{d}</p></li>)}
-    </ol>
+    <ComeFunziona testi={testiCome} />
     <p class="small muted nota">Organizziamo il catering per compleanni, anniversari, lauree, battesimi, comunioni, cene aziendali e inaugurazioni.</p>
   </section>
 
@@ -243,12 +242,7 @@ const insta = [
   .promo .btn { align-self: flex-start; margin-top: auto; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .nota { margin-top: 12px; }
-  .passi { list-style: none; padding: 0; }
   .punti :global(.ic-punto) { color: var(--brand-strong); margin-bottom: 8px; }
-  .passi :global(.ic-passo) { position: absolute; top: 20px; right: 20px; color: var(--brand-strong); }
-  .passi li { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
-  .passi .n { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
-  .passi h3 { font-size: 28px; }
   .carosello { position: relative; }
   .car-track { list-style: none; padding: 0 0 6px; margin: 0; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .car-track::-webkit-scrollbar { display: none; }
