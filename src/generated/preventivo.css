@@ -224,6 +224,7 @@
 .prev-app .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}
 .prev-app .send a.wa{background:var(--terra);color:#fff}
 .prev-app .send a.em{border:1px solid var(--terra);color:var(--terra-d)}
+.prev-app .send a.tel{gap:8px;color:var(--terra-d);background:var(--tl)}
 .prev-app .back{border:0;background:none;color:var(--muted);text-decoration:underline;margin-top:12px;padding:0}
 .prev-app .persn{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .prev-app .persn input{width:56px;text-align:center;border:0;background:none;font-weight:600;font-size:16px}
