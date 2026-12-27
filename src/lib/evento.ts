@@ -3,7 +3,7 @@
 // li ritrova già compilati: nPers = numero di persone, F.int = intolleranze o allergie.
 // F.evento = tipo di evento (stesse voci del passo "I tuoi dati", vedi TIPI in site.js).
 // F.al = intolleranze dichiarate, F.altro = scritte a mano, F.alN = per quante persone. Non nascondono prodotti:
-// arrivano nella richiesta e per loro si prepara un menu a parte (scelta di Simone, 24/12/2026). F.soloVeg filtra.
+// arrivano nella richiesta e per loro si propone un'alternativa dopo la richiesta (scelta di Simone, 27/12/2026: niente filtri né interruttori in Specialità). F.soloVeg filtra.
 
 export type Evento = { persone: number; tipo: string; al: string[]; altro: string[]; quanti: number; veg: boolean };
 

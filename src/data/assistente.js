@@ -16,8 +16,8 @@ export const BENVENUTO = 'Ciao, sono Gustino! Scegli un argomento qui sotto oppu
 export const NON_CAPITO = 'Su questo non ho una risposta pronta, ma ti rispondiamo noi volentieri. Scrivici su WhatsApp: la tua domanda è già nel messaggio.';
 
 export const ARGOMENTI = [
-  // guida: true = l'assistente fa le due domande del preventivo (Contatti.astro) invece di dare una risposta
-  { id: 'guidato', t: 'Calcola preventivo', guida: true, k: ['calcola', 'calcolare', 'fare un preventivo', 'vorrei un preventivo', 'preventivo per'], r: '', a: [] },
+  // guida: true = apre il percorso "Organizza il tuo evento" (Evento.astro), lo stesso di Home e pagina del preventivo
+  { id: 'guidato', t: 'Organizza il tuo evento', guida: true, k: ['calcola', 'calcolare', 'organizza', 'organizzare', 'fare un preventivo', 'vorrei un preventivo', 'preventivo per'], r: '', a: [] },
   {
     id: 'menu', t: 'Menu buffet',
     k: ['menu', 'buffet', 'pacchetto', 'pacchetti', 'small', 'medium', 'large', 'apericena', 'aperitivo', 'formato', 'persone'],
@@ -34,7 +34,7 @@ export const ARGOMENTI = [
     id: 'preventivo', t: 'Come ordinare',
     k: ['ordinare', 'ordina', 'si ordina', 'ordine', 'preventivo', 'prenotare', 'prenotazione', 'come funziona', 'richiesta', 'carrello'],
     r: 'Scegli i prodotti o un menu buffet e aggiungili al preventivo: vedi subito il totale. Poi inserisci i dati dell’evento e ci invii la richiesta su WhatsApp o via email. Ti confermiamo noi tutti i dettagli.',
-    a: [['Calcola preventivo', CONTATTI.inizia]],
+    a: [['Organizza il tuo evento', CONTATTI.inizia]],
   },
   {
     id: 'anticipo', t: 'Quanto prima ordinare',
@@ -52,13 +52,13 @@ export const ARGOMENTI = [
     // solo per chi lo scrive: nessun pulsante tra gli argomenti (nascosto)
     id: 'celiachia', t: 'Celiachia', nascosto: true, peso: 10, // passa davanti a "ordinare", "menu"…
     k: ['glutin', 'gluten', 'celiac', 'celiachi', 'senza glutine', 'gluten free'],
-    r: 'Le nostre preparazioni non sono adatte in caso di celiachia. Per altre intolleranze, per esempio al lattosio, prepariamo un <strong>menu a parte</strong>: indicale nella richiesta e lo definiamo insieme.',
+    r: 'Le nostre preparazioni non sono adatte in caso di celiachia. Per altre intolleranze, per esempio al lattosio, prepariamo un <strong>menu ad hoc</strong>: indicale nella richiesta e lo definiamo insieme.',
     a: [],
   },
   {
     id: 'allergeni', t: 'Allergeni e intolleranze', peso: 2,
     k: ['allergeni', 'allergia', 'allergie', 'intolleranza', 'intolleranze', 'lattosio', 'latte', 'uova', 'frutta a guscio', 'noci', 'vegetariano', 'vegetariani', 'vegano', 'vegani'],
-    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Per chi ha intolleranze, anche al lattosio, prepariamo un <strong>menu a parte</strong>: indicale nella richiesta e lo definiamo insieme. Potrebbe essere applicato un piccolo sovrapprezzo. Le nostre preparazioni non sono adatte in caso di celiachia.',
+    r: 'Ogni prodotto riporta gli allergeni principali e nelle specialità trovi il filtro <strong>Vegetariano</strong>. Per chi ha intolleranze, anche al lattosio, prepariamo un <strong>menu ad hoc</strong>: indicale nella richiesta e lo definiamo insieme. Potrebbe essere applicato un piccolo sovrapprezzo. Le nostre preparazioni non sono adatte in caso di celiachia.',
     a: [['Scopri le specialità', u('/specialita/')], ['Chiedici su WhatsApp', CONTATTI.whatsapp]],
   },
   {

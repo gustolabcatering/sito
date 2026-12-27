@@ -1,5 +1,6 @@
 ---
 import { u, img, CATEGORIE, CONTATTI } from '../lib/site.js';
+import scontrino from './scontrino.svg?raw'; // il segno del preventivo, uguale su telefono e computer (Simone, 27/12/2026)
 import { RICETTE } from '../data/ricette.js';
 // Voce "Novità dal listino": con una sola novità porta alla sua pagina, con più novità alla sezione della Home.
 const nov = RICETTE.filter((r) => r.novita);
@@ -51,12 +52,11 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
       ))}
     </nav>
 
-    <a href={CONTATTI.inizia} class="btn btn-primary btn-sm cta-desk" data-cta>Calcola preventivo</a>
-
-    <!-- Mobile/tablet: il preventivo come conto, con il numero dei prodotti (niente totale: scelta di Simone) -->
-    <a href={CONTATTI.inizia} class="lista" data-lista aria-label="Il tuo preventivo">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6L6 21V3Z"/><path d="M9 8h6M9 12h6"/></svg>
+    <!-- Il preventivo come conto, solo icona anche su computer, con il numero dei prodotti (niente totale: scelte di Simone) -->
+    <a href={CONTATTI.preventivo} class="lista" data-lista aria-label="Il tuo preventivo" aria-current={current === 'preventivo' ? 'page' : undefined}>
+      <Fragment set:html={scontrino} />
       <span class="cnt-l" hidden></span>
+      <span class="nome-l" aria-hidden="true">Il tuo preventivo</span>
     </a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Apri il menu">
       <svg class="ic-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -74,7 +74,8 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
     </div>
     <a href={u('/menu-buffet/')} class:list={{ on: current === 'menu-buffet' }}>Menu buffet</a>
     {voci.map((v) => <a href={v.href} class:list={{ on: current === v.id }}>{v.label}</a>)}
-    <a href={CONTATTI.inizia} class="btn btn-primary cta-menu" data-cta>Calcola preventivo</a>
+    <a href={CONTATTI.inizia} class="btn btn-primary">Organizza il tuo evento</a>
+    <a href={CONTATTI.preventivo} class="btn btn-secondary cta-menu" data-cta aria-current={current === 'preventivo' ? 'page' : undefined}><Fragment set:html={scontrino} />Il tuo preventivo<span class="cnt" hidden></span></a>
     <p class="payoff">il gusto che sa di casa</p>
   </nav>
 </header>
@@ -122,21 +123,35 @@ const chevron = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
   .nav-mob .sub .sub-nov { background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
   .nav-mob .sub .sub-listino { grid-column: span 2; text-align: center; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
   .nav-mob .btn { margin-top: 14px; }
+  .nav-mob .btn + .btn { margin-top: 10px; }
   .nav-mob .payoff { text-align: center; font-size: 18px; margin-top: 14px; }
-  .top, .cta-desk { white-space: nowrap; }
+  .top { white-space: nowrap; }
   @media (min-width: 1024px) and (max-width: 1179px) {
     .bar { gap: 16px; }
     .nav-desk { gap: 14px; font-size: 14.5px; }
     .logo img { height: 48px; }
   }
   @media (max-width: 1023px) {
-    .nav-desk, .cta-desk { display: none; }
+    .nav-desk { display: none; }
     .burger { display: inline-flex; margin-left: 0; }
     .logo img { height: 46px; }
   }
-  .lista { display: none; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-card); color: var(--ink); place-items: center; margin-left: auto; margin-right: -16px; text-decoration: none; }
+  .lista { display: grid; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-card); color: var(--ink); place-items: center; margin-left: auto; margin-right: -16px; text-decoration: none; }
   .lista:hover { color: var(--brand-strong); border-color: var(--brand); }
+  [data-cta] { gap: 8px; }
+  [data-cta] :global(svg) { flex: none; width: 20px; height: 20px; }
+  .cnt { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface-card); color: var(--brand-strong); font-size: 13px; font-weight: 700; line-height: 1; display: inline-grid; place-items: center; }
+  .cnt[hidden] { display: none; }
+  .cta-menu .cnt { background: var(--brand); color: var(--on-brand); }
+  /* pagina della richiesta: il pulsante resta al suo posto, segnato come pagina attiva */
+  .lista[aria-current] { background: var(--surface-tint); border-color: var(--brand); color: var(--brand-strong); box-shadow: none; }
   .cnt-l { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   .cnt-l[hidden] { display: none; }
-  @media (max-width: 1023px) { .lista { display: grid; } }
+  /* computer: passando sull'icona compare il nome */
+  .nome-l { display: none; }
+  @media (min-width: 1024px) {
+    .lista { flex: none; margin: 0; }
+    .nome-l { display: block; position: absolute; top: calc(100% + 8px); right: 0; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+    .lista:hover .nome-l, .lista:focus-visible .nome-l { opacity: 1; }
+  }
 </style>

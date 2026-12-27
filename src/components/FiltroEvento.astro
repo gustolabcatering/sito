@@ -4,11 +4,10 @@ import { TIPI, CATEGORIE } from '../lib/site.js';
 ---
 <div class="filtro-evento" id="filtro-evento" data-tipi={JSON.stringify(TIPI.map((t) => [t.v, t.t]))} data-cat={JSON.stringify(Object.fromEntries([['menu', 'Menu'], ...CATEGORIE.map((c) => [c.slug, c.nome])]))}>
   <div class="attivi" role="group" aria-label="Filtri accesi" hidden></div>
-  <p class="avviso" hidden><span class="f-int"></span> Prepariamo un menu a parte, da definire insieme. <button type="button" data-intolleranze>Modifica</button></p>
 </div>
 
 <script>
-  import { leggiEvento, salvaEvento, testoAllergeni, esc } from '../lib/evento';
+  import { leggiEvento, salvaEvento, esc } from '../lib/evento';
   import { vista, scelte, mostra } from '../lib/scelte';
   const el = document.getElementById('filtro-evento')!;
   const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
@@ -43,8 +42,6 @@ import { TIPI, CATEGORIE } from '../lib/site.js';
     if (nf) { nf.hidden = !n; nf.textContent = String(n); }
     btn?.setAttribute('aria-label', n ? `Filtri, ${n} accesi` : 'Filtri');
     veg?.setAttribute('aria-pressed', String(e.veg));
-    $('.avviso').hidden = !(e.al.length || e.altro.length);
-$('.f-int').textContent = `Intolleranze segnalate: ${testoAllergeni(e)}.`;
   };
   veg?.addEventListener('click', () => { const e = leggiEvento(); e.veg = !e.veg; salvaEvento(e); });
   el.addEventListener('click', (ev) => {
@@ -73,6 +70,4 @@ $('.f-int').textContent = `Intolleranze segnalate: ${testoAllergeni(e)}.`;
   .attivi :global(.chip) { min-height: 40px; gap: 8px; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); font-weight: 500; }
   .attivi :global(.chip:hover) { border-color: var(--brand); }
   .attivi :global(.azzera) { min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--brand-strong); font: 500 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .avviso { margin-top: 10px; font-size: 14px; color: var(--ink-muted); }
-  .avviso button { padding: 6px 4px; border: 0; background: none; color: var(--brand-strong); font: 500 14px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 </style>

@@ -44,7 +44,7 @@ cambia('<div class="wrap">', '<div class="pwrap">');
 cambia('<div class="grid">', '<div class="pgrid">', true);
 cambia('<header><div class="hin">', '<div class="prev-head"><div class="hin">');
 // Nel sito questa pagina è solo riepilogo e invio: i prodotti si scelgono nelle pagine Specialità e Menu buffet
-cambia('<h1>Calcola preventivo</h1>', '<p class="altri"><a href="../specialita/">← Aggiungi altri prodotti</a></p><p class="occhiello">La tua richiesta</p><h1>Il tuo preventivo</h1>');
+cambia('<h1>Calcola preventivo</h1>', '<p class="altri"><a href="../specialita/">← Aggiungi altri prodotti</a></p><h1>La tua richiesta di preventivo</h1>');
 cambia('<p>Scegli i prodotti, noi prepariamo tutto in casa per il tuo evento.</p>',
   '<p class="sotto">Controlla prodotti e quantità, poi inserisci i dati del tuo evento e inviaci la richiesta.</p>');
 // Prodotti e menu aggiunti dalle pagine del sito (chiave "gl-sito"): entrano nel carrello del preventivo
@@ -108,7 +108,7 @@ const extra = `
 .prev-app .prev-head .sotto{color:var(--muted)!important;font-size:16px}
 .prev-app .prev-head .altri a{color:var(--ink);font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
 .prev-app .prev-head .occhiello{color:var(--terra);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
-.prev-app .prev-head h1{font-size:clamp(44px,8vw,64px);color:var(--ink)!important;line-height:1}
+.prev-app .prev-head h1{font-size:46px;color:var(--ink)!important;line-height:1}
 /* riepilogo leggero: righe pulite, quantità in un riquadro, cestino al posto di "Rimuovi" */
 .prev-app aside.cart{border:1px solid var(--linea);border-radius:4px;box-shadow:none;padding:0}
 .prev-app aside.cart>h2{display:none}

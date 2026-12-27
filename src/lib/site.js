@@ -10,7 +10,7 @@ export const CONTATTI = {
   instagramNome: '@gustolab_catering',
   form: 'https://forms.gle/5XBZp2mbBDvximnRA',
   preventivo: u('/preventivo/'), // riepilogo e invio (dentro il sito)
-  inizia: u('/specialita/#inizia'), // "Calcola il tuo preventivo" quando il carrello è vuoto: si parte dai prodotti
+  inizia: u('/specialita/#inizia'), // "Organizza il tuo evento": apre sempre il percorso con Gustino (Evento.astro)
   preventivoOnline: 'https://preventivi.gustolab.it',
   indirizzo: 'Via Capoterra 1, Guidonia',
   maps: 'https://maps.google.com/?cid=4542292457395254358',

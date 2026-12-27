@@ -3,11 +3,71 @@
 // (generati da scripts/sync-dati.mjs in src/generated/). Qui solo header e footer del sito.
 import Base from '../layouts/Base.astro';
 import html from '../generated/preventivo.html?raw';
+import { CONTATTI, u } from '../lib/site.js';
+import { gustino } from '../lib/gustino-disegno.js';
 import css from '../generated/preventivo.css?raw';
+// Gustino con il conto ancora vuoto: lo stesso scontrino dell'icona in testata
+const F = 'fill="none" stroke-width="7"';
+const conto = gustino('<path d="M130 534Q104 552 96 540" ' + F + '/><circle cx="94" cy="538" r="10" fill="#fff"/>',
+  '<path d="M250 536Q268 546 276 526" ' + F + '/><path d="M244 424H312V522L300.7 513L289.3 522L278 513L266.7 522L255.3 513L244 522Z" fill="#fff"/><path d="M257 444H299M257 461H299M257 478H280" fill="none" stroke="#d9b9a6" stroke-dasharray="1 8"/><circle cx="279" cy="522" r="10" fill="#fff"/>');
 ---
 <Base title="Calcola preventivo" description="Calcola il preventivo per il tuo evento con GustoLab Catering Homemade: scegli prodotti e menu, poi invia la richiesta su WhatsApp o via email." current="preventivo" rapidi={false}>
   <style is:inline set:html={css}></style>
-  <!-- qui si è già nel riepilogo: niente pulsante "Calcola preventivo" in testata e nel menu, e la finestra delle domande non c'è (Base.astro) -->
-  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } #contenuto { padding: 0; } .site-header a[data-cta], .site-header a[data-lista] { display: none !important; } .site-header .burger { margin-left: auto; margin-right: 0; }</style>
+  <!-- in testata "Il tuo preventivo" resta visibile, segnato come pagina attiva (Header.astro) -->
+  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } #contenuto { padding: 0; }</style>
+  {/* preventivo vuoto o azzerato: la pagina spiega a cosa serve e da dove si parte. Si vede quando lo script del preventivo scrive .vuotoc */}
+  <section class="wrap prev-vuoto" aria-labelledby="pv-t">
+    <span class="posa" set:html={conto} />
+    <div class="testo">
+      <h1 id="pv-t">La tua richiesta di preventivo</h1>
+      <p class="lead">Qui troverai il riepilogo del tuo evento: piatti, quantità e totale, pronti da inviarci. Per ora è vuoto: da dove vuoi partire?</p>
+    </div>
+    <div class="strade">
+      <div class="strada">
+        <h2>Ti aiuta Gustino</h2>
+        <p>Quattro domande sul tuo evento e ti mostra le proposte più adatte.</p>
+        <a href={CONTATTI.inizia} class="btn btn-primary">Organizza il tuo evento</a>
+      </div>
+      <div class="strada">
+        <h2>Sai già cosa vuoi?</h2>
+        <p>Guarda tutti i prodotti e i menu e aggiungi quello che ti piace.</p>
+        <a href={u('/specialita/')} class="btn btn-secondary">Vedi le nostre specialità</a>
+      </div>
+    </div>
+  </section>
   <div class="prev-app"><Fragment set:html={html} /></div>
+  <script is:inline>addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); }); // tornando indietro il preventivo può essere cambiato
+  // dopo "Azzera preventivo" si torna in cima, alla pagina vuota
+  addEventListener('click', function (e) { if (e.target.id === 'azz') requestAnimationFrame(function () { if (document.querySelector('.prev-app .vuotoc')) scrollTo(0, 0); }); });</script>
+  <script>
+    // numero dei prodotti in testata: qui non c'è Carrello.astro, si legge il preventivo salvato quando la pagina si ridisegna
+    import { segnaConto } from '../lib/conto';
+    const conta = () => {
+      try { const s = JSON.parse(localStorage.getItem('gl-prev') || '{}'); segnaConto([...Object.values(s.qty || {}), ...Object.values(s.mq || {})].filter((q) => +(q as number) > 0).length); } catch { /* niente numero */ }
+    };
+    const cart = document.querySelector('.prev-app .cart');
+    if (cart) new MutationObserver(conta).observe(cart, { childList: true, subtree: true });
+    conta();
+  </script>
 </Base>
+
+<style>
+  .prev-vuoto { display: none; }
+  :global(#contenuto:has(.prev-app .vuotoc)) .prev-vuoto { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px 40px; align-items: center; max-width: 920px; padding-top: 48px; padding-bottom: 88px; }
+  :global(#contenuto:has(.prev-app .vuotoc) .prev-app) { display: none; }
+  .posa :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  h1 { font-size: 46px; line-height: 1; }
+  .lead { margin-top: 14px; }
+  .strade { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .strada { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-card); }
+  .strada h2 { font-size: 30px; }
+  .strada .btn { margin-top: auto; }
+  .strada p { margin-bottom: 12px; color: var(--ink-muted); }
+  @media (max-width: 719px) {
+    :global(#contenuto:has(.prev-app .vuotoc)) .prev-vuoto { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 20px; padding-bottom: 72px; }
+    .posa { width: 128px; }
+    h1 { font-size: 44px; }
+    .strade { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .strada { padding: 18px; }
+  }
+</style>

@@ -4,7 +4,7 @@
 // quindi la pagina /preventivo/ (riepilogo e invio) lo ritrova identico.
 // - [data-acq]: zona "Aggiungi" di una scheda → diventa − quantità + quando il prodotto è nel carrello
 // - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
-// - pulsanti "Calcola preventivo": numerino; barra mobile: totale
+// - pulsanti "Il tuo preventivo": numerino; barra mobile: totale
 import { u, CARRELLO } from '../lib/site.js';
 const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti, v: CARRELLO.varianti.map((x) => [x.id, x.n, x.p, x.ord]), pan: { n: CARRELLO.pan.item.n, p: CARRELLO.pan.item.p, o: CARRELLO.pan.ord, g: CARRELLO.pan.gusti.map((g) => g.t.toLowerCase()) } });
 const tr = CARRELLO.tramezzini;
@@ -32,6 +32,7 @@ const tr = CARRELLO.tramezzini;
 )}
 
 <script>
+  import { segnaConto } from '../lib/conto';
   import { spruzzo, rimbalzo, vola } from '../lib/volo';
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
@@ -201,22 +202,7 @@ const tr = CARRELLO.tramezzini;
       el.querySelector('.totale')!.textContent = eur(totale);
       el.querySelector<HTMLAnchorElement>('.vai')!.classList.toggle('off', !rr.length);
     });
-    // pulsanti di testata, menu mobile e barra in basso: carrello vuoto → "Calcola preventivo" (si parte dai
-    // prodotti); con prodotti → "Il tuo preventivo" con il numero, verso riepilogo e invio
-    document.querySelectorAll<HTMLAnchorElement>('a[data-cta]').forEach((a) => {
-      if (!a.dataset.orig) { a.dataset.orig = a.textContent ?? ''; a.dataset.vuoto = a.getAttribute('href') ?? ''; }
-      a.textContent = rr.length ? 'Il tuo preventivo ' : a.dataset.orig!;
-      a.setAttribute('href', rr.length ? PREV : a.dataset.vuoto!);
-      if (rr.length) { const b = document.createElement('span'); b.className = 'cnt'; b.textContent = String(rr.length); a.append(b); }
-    });
-    // icona "lista" in testata (mobile/tablet): numero dei prodotti; vuota → Specialità, piena → riepilogo
-    document.querySelectorAll<HTMLAnchorElement>('a[data-lista]').forEach((a) => {
-      if (!a.dataset.vuoto) a.dataset.vuoto = a.getAttribute('href') ?? '';
-      a.setAttribute('href', rr.length ? PREV : a.dataset.vuoto);
-      a.setAttribute('aria-label', rr.length ? `Il tuo preventivo: ${rr.length} ${rr.length === 1 ? 'prodotto' : 'prodotti'}, ${eur(totale)}` : 'Il tuo preventivo');
-      const c = a.querySelector<HTMLElement>('.cnt-l');
-      if (c) { c.textContent = String(rr.length); c.hidden = !rr.length; }
-    });
+    segnaConto(rr.length, eur(totale)); // testata e menu: sempre "Il tuo preventivo", con il numero dei prodotti
   }
 
   document.addEventListener('click', (e) => {
@@ -248,7 +234,7 @@ const tr = CARRELLO.tramezzini;
     const b = el.getBoundingClientRect();
     return b.width > 0 && b.bottom > 0 && b.top < innerHeight;
   };
-  // telefono e tablet: icona in testata; computer: pulsante "Il tuo preventivo"
+  // icona in testata
   const iconaVisibile = () => [...document.querySelectorAll('header a[data-lista], header a[data-cta]')].find(inVista);
   function anima(z: HTMLElement, daBtn: DOMRect) {
     const finestra = z.closest('dialog');
@@ -345,8 +331,7 @@ const tr = CARRELLO.tramezzini;
   @media (max-width: 719px) { .toast { width: calc(100vw - 24px); justify-content: space-between; } }
   @media (min-width: 720px) { .toast { bottom: 32px; } }
   /* elementi creati dallo script: stili globali */
-  :global(.btn .cnt) { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--surface-card); color: var(--brand-strong); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
-  :global(.btn .cnt[hidden]), :global([data-acq] .add[hidden]) { display: none; }
+  :global([data-acq] .add[hidden]) { display: none; }
   :global(.stp) { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--brand-strong); font-weight: 600; padding: 0 4px; }
   :global(.stp button) { width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--brand-strong); font-size: 22px; line-height: 1; cursor: pointer; }
   :global(.stp button:hover) { background: var(--surface-card); }

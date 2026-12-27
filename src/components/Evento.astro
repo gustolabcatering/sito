@@ -1,11 +1,12 @@
 ---
-// Finestra "Partiamo dal tuo evento": si apre da "Calcola preventivo" quando il carrello è vuoto
-// Percorso guidato da Gustino, una domanda alla volta: persone, evento, cosa piacerebbe, intolleranze.
+// Finestra "Partiamo dal tuo evento": si apre da "Organizza il tuo evento", anche dalla pagina del preventivo vuota
+// Percorso guidato da Gustino, una domanda alla volta: persone, evento, cosa piacerebbe, intolleranze; poi la chiusura "Ci siamo!".
 // Alla fine si arriva in Specialità già sulle proposte scelte. "Filtri" è la stessa finestra, senza percorso.
 // (tutti i link a /specialita/#inizia) e da "Modifica" nel riquadro dei filtri ([data-evento]).
 // Senza JavaScript i link portano come prima alle Specialità.
 import { u, ALLERGENI, CONTATTI, TIPI, CATEGORIE, MENU, NO_CELIACHIA } from '../lib/site.js';
 import gustino from './gustino.svg?raw';
+import scontrino from './scontrino.svg?raw';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
 // caselle di "Filtri": categorie con le loro sottocategorie (le stesse foglie di src/lib/scelte.ts)
 // terza domanda, anche più scelte insieme: cosa mostrare in Specialità (inizio delle foglie; vuoto = tutto).
@@ -99,11 +100,8 @@ const RAMI = [
 
     {/* Intolleranze: componente identico a quello di "I tuoi dati" (src.html del preventivo, #dInt): testi, stile e comportamento si cambiano insieme */}
     <div class="blocco-int" data-passo="3">
-      <details class="intol">
-        <summary><span>Qualcuno ha intolleranze o allergie?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="dentro">
-          <div class="hint" id="ev-hi">Per chi ha intolleranze prepariamo un menu a parte, da definire insieme. Puoi scegliere più voci.</div>
-          <div class="voci" role="group" aria-label="Intolleranze o allergie" aria-describedby="ev-hi">
+      <div class="intol">
+          <div class="voci" role="group" aria-label="Intolleranze o allergie">
             {ALLERGENI.filter((a) => a !== 'glutine').map((a) => <button type="button" class="chip" data-ev-al={a} aria-pressed="false">{cap(a)}</button>)}
             <span class="extra"></span>
             <button type="button" class="chip" data-ev-altro aria-pressed="false" aria-controls="ev-ba">Altro</button>
@@ -112,6 +110,8 @@ const RAMI = [
             <label class="lab" for="ev-altro">Scrivi qui le altre intolleranze o allergie</label>
             <input class="campo" id="ev-altro" type="text" placeholder="Es. noci, arachidi" autocomplete="off" />
           </div>
+          {/* sempre in vista, subito sotto le scelte (Simone, 27/12/2026) */}
+          <div class="no-cel" role="note"><p>{NO_CELIACHIA}</p></div>
           <div class="per-chi" hidden>
             <div class="lab" id="ev-pc">Quante persone hanno intolleranze?</div>
             <div class="conta" role="group" aria-labelledby="ev-pc">
@@ -120,11 +120,16 @@ const RAMI = [
               <button type="button" data-ev-i="1" aria-label="Più persone con intolleranze">+</button>
             </div>
           </div>
-        </div>
-      </details>
-      <div class="hint">{NO_CELIACHIA}</div>
+      </div>
     </div>
 
+    {/* chiusura, dopo le domande: cosa succede adesso. Il segno del preventivo è quello della testata: lo scontrino */}
+    <ol class="dopo" data-passo="4" hidden>
+      <li><span class="n">1</span><span>Scegli quello che ti piace e tocca <strong>Aggiungi</strong>.</span></li>
+      <li><span class="n">2</span><span>Lo ritrovi in alto, in <strong>Il tuo preventivo</strong>.
+        <span class="segno" aria-hidden="true"><span class="tondo" set:html={scontrino} /></span></span></li>
+      <li><span class="n">3</span><span>Quando è pronto, <strong>ce lo invii</strong> e ti confermiamo tutto noi.</span></li>
+    </ol>
     <div class="azioni">
       <div class="coppia">
         <button type="button" class="btn btn-secondary" data-ev-indietro hidden>Indietro</button>
@@ -138,7 +143,7 @@ const RAMI = [
 
 <script>
   import { anima } from '../lib/gustino';
-  import { preventivoIniziato, leggiEvento, salvaEvento, esc, adatto, filtra, type Evento } from '../lib/evento';
+  import { leggiEvento, salvaEvento, esc, adatto, filtra, type Evento } from '../lib/evento';
   import { vista, siVede, scelte, mostra } from '../lib/scelte';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
   const $ = <T extends HTMLElement>(s: string) => d.querySelector<T>(s)!;
@@ -188,12 +193,11 @@ const RAMI = [
     $('[data-ev-altro]').setAttribute('aria-pressed', String(altroOn)); $('#ev-ba').hidden = !altroOn;
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
     const q = e.al.length + e.altro.length; if (!q && e.quanti) { e.quanti = 0; numI.value = '0'; }
-    $('.quante').textContent = q ? `${q} ${q === 1 ? 'segnalata' : 'segnalate'}` : '';
     $('.per-chi').hidden = !q;
     d.querySelectorAll<HTMLElement>('[data-ev-gusto]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evGusto === 'veg' ? e.veg : gusti.includes(b.dataset.evGusto!))));
-    const ok = $('[data-ev-ok]'), risposta = [e.persone, e.tipo, gusti.length || e.veg, 1][passo];
+    const ok = $('[data-ev-ok]'), risposta = [e.persone, e.tipo, gusti.length || e.veg, 1, 1][passo];
     ok.classList.toggle('salta', modo === 'guida' && !risposta);
-    ok.textContent = modo === 'filtri' ? risultati() : modo === 'int' ? 'Fatto' : passo === 3 ? 'Vedi le proposte' : risposta ? 'Avanti' : 'Salta';
+    ok.textContent = modo === 'filtri' ? risultati() : modo === 'int' ? 'Fatto' : passo === 4 ? 'Vedi le proposte' : risposta ? 'Avanti' : 'Salta';
   }
   // ---- percorso guidato: una domanda alla volta. Gustino commenta la risposta appena data e fa la domanda dopo ----
   anima(d.querySelector('.gustino svg'), 5000);
@@ -202,7 +206,9 @@ const RAMI = [
     ['Partiamo dal tuo evento', 'Per consigliarti al meglio, mi piacerebbe sapere quante persone saranno.'],
     ['Che occasione è?', 'Così ti mostro prima i piatti più adatti.'],
     ['Che cosa ti piacerebbe?', 'Puoi scegliere anche più di una cosa.'],
-    ['Un’ultima cosa', 'Se tra gli ospiti c’è chi ha intolleranze o allergie, puoi segnalarlo qui.'],
+    // il cliente sceglie quello che vuole: all'alternativa pensa GustoLab dopo la richiesta. Stesso testo in "I tuoi dati" (src.html)
+    ['A chi è intollerante pensiamo noi', 'Scegli pure quello che ti piace e segnalaci intolleranze o allergie: ti proporremo un’alternativa.'],
+    ['Ci siamo!', 'Adesso ti mostro le proposte per il tuo evento.'], // chiusura, non è una domanda
   ];
   const FESTA: Record<string, string> = {
     'Compleanno / festa': 'Una festa? Che bello!',
@@ -227,10 +233,10 @@ const RAMI = [
   function vai(n: number, verso = 1) {
     passo = n;
     d.querySelectorAll<HTMLElement>('[data-passo]').forEach((x) => { x.hidden = +x.dataset.passo! !== n; });
-    const [h, s] = modo === 'int' ? ['Intolleranze e allergie', DOMANDE[3][1]] : DOMANDE[n], c = modo === 'int' ? '' : commento();
+    const [h, s] = DOMANDE[n], c = modo === 'int' ? '' : commento();
     titolo.textContent = h; reagisce.textContent = c; reagisce.hidden = !c;
     sotto.innerHTML = s.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ');
-    $('.a-che').textContent = `Domanda ${n + 1} di 4`;
+    $('.a-che').textContent = n < 4 ? `Domanda ${n + 1} di 4` : 'Tutto pronto';
     d.querySelectorAll('.avanzamento i').forEach((x, i) => x.classList.toggle('fatto', i <= n));
     $('.avanzamento').hidden = modo === 'int';
     $('[data-ev-indietro]').hidden = !n || modo === 'int'; $('.modulo').hidden = n > 0;
@@ -250,8 +256,7 @@ const RAMI = [
     $('.cosa').hidden = !modifica || !v; $('.veg').hidden = $('.azzera').hidden = !modifica;
     d.classList.toggle('filtri', modifica); d.classList.remove('parla');
     disegna();
-    // le intolleranze non sono un filtro: si chiedono solo in "Partiamo dal tuo evento"
-    const all = $<HTMLDetailsElement>('.intol'), blocco = $('.blocco-int'); blocco.hidden = modifica; all.open = intolleranze || e.al.length + e.altro.length > 0;
+    // le intolleranze non sono un filtro: si chiedono solo nel percorso e in "I tuoi dati"
     // da "Filtri" è la stessa finestra, senza presentazione e con le caselle di categorie e vegetariani
     if (modifica) {
       titolo.textContent = 'Filtri';
@@ -277,13 +282,14 @@ const RAMI = [
       location.href = vai + '#filtro-evento';
     }
   }
+  let origine = 'finestra'; // da dove parte il percorso, per le statistiche
+  addEventListener('gl-organizza', (ev) => { apri(false); origine = (ev as CustomEvent).detail; });
   document.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
     const link = t.closest<HTMLAnchorElement>('a[href$="#inizia"]');
     if (link && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
       ev.preventDefault();
-      // preventivo vuoto o azzerato: si parte dalle domande; già iniziato: si va al riepilogo
-      if (preventivoIniziato()) location.href = d.dataset.prev!; else apri(false);
+      apri(false); origine = 'finestra'; // sempre il percorso: al riepilogo si va da "Il tuo preventivo"
       return;
     }
     if (t.closest('[data-evento]')) apri(true);
@@ -306,7 +312,12 @@ const RAMI = [
     }
     else if ('evAzzera' in k) { e = { ...e, persone: 0, tipo: '', veg: false }; rami.flatMap(foglieDi).forEach((i) => { i.checked = false; }); }
     else if (b.classList.contains('espandi')) { espandi(b.closest('.ramo')!, b.getAttribute('aria-expanded') !== 'true'); return; }
-    else if (k.evAl) e.al = e.al.includes(k.evAl) ? e.al.filter((x) => x !== k.evAl) : [...e.al, k.evAl];
+    else if (k.evAl) {
+      const prima = !e.al.length && !e.altro.length;
+      e.al = e.al.includes(k.evAl) ? e.al.filter((x) => x !== k.evAl) : [...e.al, k.evAl];
+      // alla prima scelta compaiono box e numero di persone, spesso sotto il bordo: ci si scorre
+      if (prima) requestAnimationFrame(() => $('.per-chi').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    }
     else if ('evAltro' in k) { altroOn = !altroOn; if (!altroOn) e.altro = []; disegna(); if (altroOn) altro.focus(); return; }
     else return;
     disegna();
@@ -322,7 +333,7 @@ const RAMI = [
   });
   num.addEventListener('input', () => { e.persone = parseInt(num.value.replace(/\D/g, ''), 10) || 0; disegna(false); });
   altro.addEventListener('input', () => { e.altro = altro.value.split(',').map((x) => x.trim()).filter(Boolean); disegna(false); });
-  numI.addEventListener('input', () => { e.quanti = parseInt(numI.value.replace(/\D/g, ''), 10) || 0; });
+  numI.addEventListener('input', () => { e.quanti = parseInt(numI.value.replace(/\D/g, ''), 10) || 0; disegna(false); });
   numI.addEventListener('change', () => { if (e.persone) e.quanti = Math.min(e.quanti, e.persone); disegna(); });
   [num, numI].forEach((n) => n.addEventListener('focus', () => n.select()));
   // Invio nel numero chiude la tastiera; non manda avanti per sbaglio
@@ -334,7 +345,7 @@ const RAMI = [
   $('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (e.persone) e.quanti = Math.min(e.quanti, e.persone);
-    if (modo === 'guida' && passo < 3) { vai(passo + 1); return; }
+    if (modo === 'guida' && passo < 4) { vai(passo + 1); return; }
     salvaEvento(e); d.close();
     if (modo === 'filtri' && vista()) {
       // tutto o niente = pagina intera; una sola categoria completa = come toccare la sua chip
@@ -345,7 +356,7 @@ const RAMI = [
       if (inizio && inizio.getBoundingClientRect().top < 0) inizio.scrollIntoView({ block: 'start' });
     }
     // niente allergeni nelle statistiche: sono dati sulla salute
-    if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine: 'finestra', proposta: gusti.join(',') || 'nessuna' });
+    if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine, proposta: gusti.join(',') || 'nessuna' });
     if (!resta) vaiSpecialita();
   });
 </script>
@@ -354,7 +365,7 @@ const RAMI = [
   .evento { width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 0; color: var(--ink); background: var(--surface-card); box-shadow: var(--shadow-float); }
   .evento::backdrop { background: rgba(59, 42, 32, 0.45); }
   form { padding: 26px 26px 0; position: relative; }
-  .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+  .x { position: absolute; z-index: 1; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
   .x:hover { background: var(--surface-tint); }
   h2 { font-size: 36px; padding-right: 40px; }
   .guida-g { display: flex; align-items: flex-end; gap: 18px; margin: 0 0 0 -6px; }
@@ -378,6 +389,14 @@ const RAMI = [
   .avanzamento i { flex: 1; max-width: 56px; height: 5px; border-radius: 3px; background: var(--line); transition: background 0.25s; }
   .avanzamento i.fatto { background: var(--brand); }
   .a-che { margin-right: 6px; font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
+  .dopo { list-style: none; padding: 0; display: grid; gap: 18px; font-size: 17px; line-height: 1.4; }
+  .dopo[hidden] { display: none; }
+  .evento:not(.filtri) .dopo { margin: 22px 0; }
+  .dopo li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .dopo li > span:last-child { padding-top: 5px; }
+  .dopo .n { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); font-weight: 600; }
+  .segno { display: block; margin-top: 10px; }
+  .tondo { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface-card); }
   .coppia { display: flex; gap: 10px; width: 100%; }
   .azioni .coppia .btn { flex: 1; width: auto; min-width: 0; } .azioni .coppia [data-ev-indietro] { flex: 0 0 auto; padding-inline: 20px; }
   /* domanda ancora senza risposta: "Salta" non deve attirare più delle scelte */
@@ -430,15 +449,12 @@ const RAMI = [
   .pers, .scelte, .extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .pers { margin-top: 10px; }
   .tipi { margin-top: 10px; }
-  /* intolleranze: stesse misure di .intol, .scelte e .stp.pers in src.html del preventivo */
-  .intol { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-bg); line-height: 1.5; }
-  .intol summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px; font-size: 15px; font-weight: 500; cursor: pointer; list-style: none; }
-  .intol summary::-webkit-details-marker { display: none; }
-  .intol summary svg { flex: none; color: var(--brand-strong); transition: transform 0.15s; }
-  .intol[open] summary svg { transform: rotate(180deg); }
-  .quante { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--ink-muted); white-space: nowrap; }
+  /* intolleranze: stesse misure di .no-cel, .scelte e .stp.pers in src.html del preventivo */
+  .intol { margin-top: 16px; }
+  .no-cel { margin-top: 18px; padding: 12px 14px; border: 1.5px solid var(--brand); border-radius: 10px; background: var(--surface-tint); color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.4; }
+  .no-cel p { margin: 0; }
+  .per-chi { scroll-margin-bottom: 96px; }
   .hint { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
-  .dentro { padding: 0 12px 14px; } .dentro .hint { margin-top: 0; }
   .voci { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .evento .tipi .chip, .evento .voci :global(.chip) { min-height: 44px; padding: 8px 16px; border-radius: 22px; font-size: 16px; line-height: normal; }
   .lab { display: block; margin: 12px 0 4px; font-size: 14px; font-weight: 500; }

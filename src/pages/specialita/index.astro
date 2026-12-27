@@ -1,4 +1,5 @@
 ---
+import { POSE } from '../../lib/gustino-disegno.js';
 import Base from '../../layouts/Base.astro';
 import Catnav from '../../components/Catnav.astro';
 import FiltroEvento from '../../components/FiltroEvento.astro';
@@ -20,7 +21,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   <section class="wrap page-head testa">
     <p class="eyebrow grande">Specialità homemade</p>
     <h1>Le nostre specialità</h1>
-    <p class="lead">Tutto preparato in casa, con gli allergeni indicati prodotto per prodotto.<span class="grande"> I prezzi sono quelli del listino: nel preventivo online vedi subito il totale. Per molti prodotti al kg trovi anche la resa: quanti pezzi, fette o porzioni vengono.</span></p>
+    <p class="lead grande">I prezzi sono quelli del listino: nel preventivo online vedi subito il totale. Per molti prodotti al kg trovi anche la resa: quanti pezzi, fette o porzioni vengono.</p>
     <Cerca />
   </section>
 
@@ -55,8 +56,15 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     </div>
     <CarrelloPannello />
     </div>
-    <p class="small muted" style="margin-top:22px">Cerchi piatti senza carne né pesce? Tocca "Vegetariani" in alto.</p>
-    <p class="small muted" style="margin-top:10px">Gli allergeni indicati sono quelli principali di ogni ricetta. Per chi ha intolleranze prepariamo un menu a parte, da definire insieme: potrebbe essere applicato un piccolo sovrapprezzo. {NO_CELIACHIA}</p>
+    {/* lo dice Gustino (Simone, 27/12/2026). Pulsante e non "tocca in alto": su telefono la chip Vegetariani non c'è, sta in "Filtri" */}
+    <div class="gus-veg" hidden>
+      <span class="posa" set:html={POSE.etichetta} />
+      <div class="fumetto">
+        <p>Cerchi piatti senza carne né pesce?</p>
+        <button type="button" class="btn btn-secondary btn-sm">Vedi i piatti vegetariani</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Gli allergeni indicati sono quelli principali di ogni ricetta. Per chi ha intolleranze sarà nostra cura proporre un’alternativa: potrebbe essere applicato un piccolo sovrapprezzo. {NO_CELIACHIA}</p>
   </section>
 
   <DettaglioProdotto />
@@ -64,12 +72,19 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 </Base>
 
 <script>
-  import { leggiEvento, adatto, filtra } from '../../lib/evento';
-  import { vista, scelte, siVede, cercato, trova } from '../../lib/scelte';
+  import { leggiEvento, salvaEvento, adatto, filtra } from '../../lib/evento';
+  import { vista, scelte, siVede, cercato, trova, mostra } from '../../lib/scelte';
   const neg = document.querySelector<HTMLElement>('.negozio')!, box = document.querySelector<HTMLElement>('.tutti-prodotti')!;
   const ORDINE = JSON.parse(neg.dataset.ordine!) as Record<string, string[]>;
   const reparti = [...box.querySelectorAll<HTMLElement>('.reparto')], feste = box.querySelector<HTMLElement>('.feste')!;
   const $ = (s: string) => box.querySelector<HTMLElement>(s)!;
+  const gusVeg = document.querySelector<HTMLElement>('.gus-veg')!;
+  gusVeg.querySelector('button')!.addEventListener('click', () => {
+    mostra('tutti'); salvaEvento({ ...leggiEvento(), veg: true }); // su tutto il catalogo: in una sola categoria potrebbero non essercene
+    const t = $('.testa-p h2'); t.tabIndex = -1; t.focus({ preventScroll: true });
+    // dopo il ridisegno della pagina, che si accorcia: si arriva a "Tutti i prodotti, 35 adatti su 91"
+    setTimeout(() => $('.testa-p').scrollIntoView({ block: 'start', behavior: 'instant' }), 60);
+  });
   const nomi = (n: number) => `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
   // "Tutti": menu e tutte le categorie. Altrimenti solo la scelta.
   function applica() {
@@ -96,6 +111,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
     $('.testa-p').hidden = cat !== 'tutti' || !vis;
     $('.testa-p h2').textContent = q ? `Risultati per "${q}"` : 'Tutti i prodotti';
     $('.n-tot').textContent = q ? nomi(vis) : attivo ? `${vis} ${vis === 1 ? 'adatto' : 'adatti'} su ${tot}` : nomi(tot);
+    gusVeg.hidden = e.veg; // già accesi: non serve più
     feste.hidden = cat !== 'tutti' || !!q;
     $('.dolci-veg').hidden = !!q || !e.veg || cat !== 'tutti' || !!box.querySelector('[data-slug="dolci"] .pcard[data-veg="si"]');
     $('.nessuno').hidden = soloMenu ? !senzaMenu : vis > 0 || (!!q && !document.querySelector<HTMLElement>('.consigliati')!.hidden);
@@ -117,7 +133,7 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   .tutti-prodotti { margin-top: 36px; }
   .tutti-prodotti[hidden], .tutti-prodotti [hidden] { display: none; }
   .negozio:not([data-vista='tutti']) .tutti-prodotti { margin-top: 28px; }
-  .testa-p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-bottom: 14px; }
+  .testa-p { scroll-margin-top: 164px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-bottom: 14px; }
   h2 { font-size: 36px; color: var(--ink); }
   .reparto { margin-bottom: 44px; }
   .reparto > h2 { color: var(--brand-strong); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
@@ -128,6 +144,16 @@ const arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
   :global(.pcard[hidden]) { display: none; }
   .nessuno { padding: 24px; border: 1px dashed var(--brand); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   .nessuno h3 { font-size: 28px; }
+  .gus-veg { display: flex; align-items: flex-end; gap: 18px; margin: 28px 0 18px; }
+  .gus-veg[hidden] { display: none; }
+  .gus-veg .posa { flex: none; width: 104px; }
+  .gus-veg .posa :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  /* stesso fumetto del percorso guidato (Evento.astro) */
+  .gus-veg .fumetto { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 18px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-bg); }
+  .gus-veg .fumetto::before { content: ''; position: absolute; left: -9px; bottom: 34px; width: 16px; height: 16px; border: solid var(--line); border-width: 0 0 1px 1px; background: inherit; transform: rotate(45deg); }
+  .gus-veg p { font: 600 24px/1.1 var(--font-display); text-wrap: balance; }
+  .testa-p h2:focus { outline: none; }
+  @media (max-width: 719px) { .gus-veg { gap: 14px; } .gus-veg .posa { width: 84px; } }
   .dolci-veg { margin-bottom: 24px; }
   .feste { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 0; border-block: 1px solid var(--line); text-decoration: none; color: var(--ink); }
   .feste strong { font-family: var(--font-display); font-size: 24px; color: var(--brand-strong); }
