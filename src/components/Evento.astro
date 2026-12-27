@@ -1,10 +1,29 @@
 ---
 // Finestra "Partiamo dal tuo evento": si apre da "Calcola preventivo" quando il carrello è vuoto
+// Percorso guidato da Gustino, una domanda alla volta: persone, evento, cosa piacerebbe, intolleranze.
+// Alla fine si arriva in Specialità già sulle proposte scelte. "Filtri" è la stessa finestra, senza percorso.
 // (tutti i link a /specialita/#inizia) e da "Modifica" nel riquadro dei filtri ([data-evento]).
 // Senza JavaScript i link portano come prima alle Specialità.
 import { u, ALLERGENI, CONTATTI, TIPI, CATEGORIE, MENU, NO_CELIACHIA } from '../lib/site.js';
+import gustino from './gustino.svg?raw';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
 // caselle di "Filtri": categorie con le loro sottocategorie (le stesse foglie di src/lib/scelte.ts)
+// terza domanda, anche più scelte insieme: cosa mostrare in Specialità (inizio delle foglie; vuoto = tutto).
+// Con una scelta di salato si vede anche il Buffet Salato, così i menu in promozione restano in vista.
+const GUSTI = [
+  { v: 'menu', t: 'Menu in promozione', mostra: ['menu/cl', 'menu/sa', 'menu/ap'] },
+  { v: 'capodanno', t: 'Menu di Capodanno', mostra: ['menu/cd'], dal: '12-01', al: '12-28' }, // solo quando si può ordinare
+  { v: 'bottoncini', t: 'Bottoncini', mostra: ['salato/Bottoncini', 'menu/sa'] },
+  { v: 'tramezzini', t: 'Tramezzini', mostra: ['salato/Tramezzini', 'menu/sa'] },
+  { v: 'panettone', t: 'Panettone gastronomico', mostra: ['salato/Panettone'] },
+  { v: 'pizze', t: 'Pizze e rustici', mostra: ['salato/Pizze', 'menu/sa'] },
+  { v: 'fritti', t: 'Fritti', mostra: ['salato/Fritti', 'menu/sa'] },
+  { v: 'primi', t: 'Primi piatti', mostra: ['primi-piatti/'] },
+  { v: 'secondi', t: 'Secondi e contorni', mostra: ['secondi-piatti/', 'contorni/'] },
+  { v: 'torte', t: 'Torte e crostate', mostra: ['dolci/Torte', 'dolci/Crostate'] },
+  { v: 'dolcetti', t: 'Dolcetti', mostra: ['dolci/Monoporzioni'] },
+  { v: 'misto', t: 'Un po’ di tutto', mostra: [] },
+];
 const RAMI = [
   { slug: 'menu', nome: 'Menu in promozione', foglie: MENU.map((g) => {
     const k = g.menu[0].id.split('-')[0];
@@ -16,8 +35,16 @@ const RAMI = [
 <dialog class="evento" aria-labelledby="ev-t" data-vai={u('/specialita/')} data-prev={u('/preventivo/')}>
   <form novalidate>
     <button type="button" class="x" data-ev-chiudi aria-label="Chiudi">×</button>
-    <h2 id="ev-t">Partiamo dal tuo evento</h2>
-    <p class="sotto">Per consigliarti al meglio, ci piacerebbe sapere quante persone saranno al tuo evento e di che occasione si tratta. Ti accompagniamo noi nella scelta dei piatti.</p>
+    <div class="avanzamento" role="group" aria-label="Avanzamento"><span class="a-che"></span><i></i><i></i><i></i><i></i></div>
+    {/* Gustino presenta la finestra e reagisce alle risposte; in "Filtri" resta solo il titolo */}
+    <div class="guida-g">
+      <span class="gustino" set:html={gustino} />
+      <div class="fumetto">
+        <p class="reagisce" hidden></p>
+        <h2 id="ev-t" tabindex="-1">Partiamo dal tuo evento</h2>
+        <p class="sotto"></p>
+      </div>
+    </div>
 
     <fieldset class="cosa" aria-label="Categorie da mostrare" hidden>
       {RAMI.map((r) => (
@@ -43,7 +70,7 @@ const RAMI = [
     </fieldset>
     <label class="chk veg" hidden><span>Solo vegetariani</span><input type="checkbox" role="switch" data-ev-veg /></label>
 
-    <fieldset>
+    <fieldset data-passo="0">
       <legend>Per quante persone?</legend>
       <div class="pers">
         <div class="conta" role="group" aria-label="Numero di persone">
@@ -55,15 +82,22 @@ const RAMI = [
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset data-passo="1">
       <legend id="ev-tl">Che tipo di evento è?</legend>
       <div class="scelte tipi">
         {TIPI.map((t) => <button type="button" class="chip" data-ev-tipo={t.v} aria-pressed="false">{t.t}</button>)}
       </div>
     </fieldset>
 
+    <fieldset data-passo="2">
+      <legend>Che cosa ti piacerebbe?</legend>
+      <div class="scelte tipi">
+        {GUSTI.map((g) => <button type="button" class="chip" data-ev-gusto={g.v} data-foglie={JSON.stringify(g.mostra)} data-mostra-dal={g.dal} data-mostra-al={g.al} aria-pressed="false">{g.t}</button>)}
+      </div>
+    </fieldset>
+
     {/* Intolleranze: componente identico a quello di "I tuoi dati" (src.html del preventivo, #dInt): testi, stile e comportamento si cambiano insieme */}
-    <div class="blocco-int">
+    <div class="blocco-int" data-passo="3">
       <details class="intol">
         <summary><span>Qualcuno ha intolleranze o allergie?</span><span class="quante"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="dentro">
@@ -91,7 +125,10 @@ const RAMI = [
     </div>
 
     <div class="azioni">
-      <button class="btn btn-primary">Vedi le nostre proposte</button>
+      <div class="coppia">
+        <button type="button" class="btn btn-secondary" data-ev-indietro hidden>Indietro</button>
+        <button class="btn btn-primary" data-ev-ok>Avanti</button>
+      </div>
       <button type="button" class="azzera" data-ev-azzera hidden>Azzera filtri</button>
       <p class="modulo">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a></p>
     </div>
@@ -99,6 +136,7 @@ const RAMI = [
 </dialog>
 
 <script>
+  import { anima } from '../lib/gustino';
   import { preventivoIniziato, leggiEvento, salvaEvento, esc, adatto, filtra, type Evento } from '../lib/evento';
   import { vista, siVede, scelte, mostra } from '../lib/scelte';
   const d = document.querySelector<HTMLDialogElement>('dialog.evento')!;
@@ -106,7 +144,9 @@ const RAMI = [
   const num = $<HTMLInputElement>('#ev-n'), numI = $<HTMLInputElement>('#ev-i'), altro = $<HTMLInputElement>('#ev-altro');
   let altroOn = false; // chip "Altro" accesa
   let e: Evento = leggiEvento();
-  let resta = false; // aperta da "Modifica": si rimane sulla pagina
+  let resta = false; // aperta da "Filtri" o da "Modifica": si rimane sulla pagina
+  let modo: 'guida' | 'filtri' | 'int' = 'guida'; // percorso guidato, "Filtri", solo intolleranze
+  let passo = 0, gusti: string[] = [];
 
   // ---- caselle "Cosa vuoi vedere?" (solo nella pagina Specialità) ----
   const rami = [...d.querySelectorAll<HTMLElement>('.ramo')];
@@ -149,31 +189,91 @@ const RAMI = [
     const q = e.al.length + e.altro.length; if (!q && e.quanti) { e.quanti = 0; numI.value = '0'; }
     $('.quante').textContent = q ? `${q} ${q === 1 ? 'segnalata' : 'segnalate'}` : '';
     $('.per-chi').hidden = !q;
-    $('.azioni .btn').textContent = resta ? risultati() : 'Vedi le nostre proposte';
+    d.querySelectorAll<HTMLElement>('[data-ev-gusto]').forEach((b) => b.setAttribute('aria-pressed', String(gusti.includes(b.dataset.evGusto!))));
+    const ok = $('[data-ev-ok]'), risposta = [e.persone, e.tipo, gusti.length, 1][passo];
+    ok.classList.toggle('salta', modo === 'guida' && !risposta);
+    ok.textContent = modo === 'filtri' ? risultati() : modo === 'int' ? 'Fatto' : passo === 3 ? 'Vedi le proposte' : risposta ? 'Avanti' : 'Salta';
+  }
+  // ---- percorso guidato: una domanda alla volta. Gustino commenta la risposta appena data e fa la domanda dopo ----
+  anima(d.querySelector('.gustino svg'), 5000);
+  const gus = $('.gustino'), sotto = $('.sotto'), reagisce = $('.reagisce'), titolo = $('h2');
+  const DOMANDE: [string, string][] = [
+    ['Partiamo dal tuo evento', 'Per consigliarti al meglio, mi piacerebbe sapere quante persone saranno.'],
+    ['Che occasione è?', 'Così ti mostro prima i piatti più adatti.'],
+    ['Che cosa ti piacerebbe?', 'Puoi scegliere anche più di una cosa.'],
+    ['Un’ultima cosa', 'Se tra gli ospiti c’è chi ha intolleranze o allergie, puoi segnalarlo qui.'],
+  ];
+  const FESTA: Record<string, string> = {
+    'Compleanno / festa': 'Una festa? Che bello!',
+    'Aperitivo / buffet': 'Un assaggio tira l’altro!',
+    'Pranzo o cena in famiglia': 'Tutti a tavola, allora!',
+    'Cerimonia (comunione, battesimo, laurea…)': 'Un giorno importante: ci teniamo anche noi.',
+    'Evento aziendale': 'Facciamo bella figura!',
+    Altro: 'Un’occasione tutta tua: mi piace!',
+  };
+  const PIACE: Record<string, string> = {
+    menu: 'Ottima idea: è già tutto pensato!', misto: 'Così accontenti tutti!', bottoncini: 'Bottoncini: uno tira l’altro!',
+    tramezzini: 'Tramezzini: un classico!', capodanno: 'Capodanno a tavola: che festa!', panettone: 'Il panettone gastronomico: che bella idea!', pizze: 'Pizze e rustici: vanno sempre a ruba!', fritti: 'Fritti: che profumino!',
+    primi: 'Un bel primo, come a casa!', secondi: 'Secondi e contorni: si fa sul serio!',
+    torte: 'Una torta ci sta sempre bene!', dolcetti: 'I dolcetti? Il mio debole!',
+  };
+  function commento() { // sulla risposta precedente; mai sulle intolleranze
+    const n = e.persone, q = `${n} ${n === 1 ? 'persona' : 'persone'}`;
+    if (passo === 1 && n) return n < 10 ? `${q}: pochi ma buoni!` : n < 30 ? `${q}: che bella compagnia!` : `${q}: sarà una gran festa!`;
+    return (passo === 2 && FESTA[e.tipo]) || (passo === 3 && (gusti.length > 1 ? 'Che bella tavola!' : PIACE[gusti[0]])) || '';
+  }
+  const muovi = (c: string) => { gus.classList.remove('entra', 'salta'); void gus.offsetWidth; gus.classList.add(c); };
+  function vai(n: number, verso = 1) {
+    passo = n;
+    d.querySelectorAll<HTMLElement>('[data-passo]').forEach((x) => { x.hidden = +x.dataset.passo! !== n; });
+    const [h, s] = modo === 'int' ? ['Intolleranze e allergie', DOMANDE[3][1]] : DOMANDE[n], c = modo === 'int' ? '' : commento();
+    titolo.textContent = h; reagisce.textContent = c; reagisce.hidden = !c;
+    sotto.innerHTML = s.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ');
+    $('.a-che').textContent = `Domanda ${n + 1} di 4`;
+    d.querySelectorAll('.avanzamento i').forEach((x, i) => x.classList.toggle('fatto', i <= n));
+    $('.avanzamento').hidden = modo === 'int';
+    $('[data-ev-indietro]').hidden = !n || modo === 'int'; $('.modulo').hidden = n > 0;
+    disegna();
+    d.classList.remove('parla'); d.style.setProperty('--verso', String(verso)); void d.offsetWidth; d.classList.add('parla');
+    muovi(n || !verso ? 'salta' : 'entra');
+    d.scrollTop = 0; titolo.focus({ preventScroll: true });
   }
   function apri(modifica: boolean, intolleranze = false) {
-    resta = modifica; e = leggiEvento(); altroOn = e.altro.length > 0; $('.extra').innerHTML = '';
+    modo = intolleranze ? 'int' : modifica ? 'filtri' : 'guida'; resta = modo !== 'guida'; gusti = []; passo = 0;
+    e = leggiEvento(); altroOn = e.altro.length > 0; $('.extra').innerHTML = '';
     const v = vista(), s = scelte();
     for (const r of rami) {
       foglieDi(r).forEach((i) => { i.checked = v !== 'tutti' && v !== '' && siVede(i.dataset.foglia!, v, s); });
       espandi(r, foglieDi(r).some((i) => i.checked));
     }
     $('.cosa').hidden = !modifica || !v; $('.veg').hidden = $('.azzera').hidden = !modifica;
-    d.classList.toggle('filtri', modifica);
+    d.classList.toggle('filtri', modifica); d.classList.remove('parla');
     disegna();
     // le intolleranze non sono un filtro: si chiedono solo in "Partiamo dal tuo evento"
     const all = $<HTMLDetailsElement>('.intol'), blocco = $('.blocco-int'); blocco.hidden = modifica; all.open = intolleranze || e.al.length + e.altro.length > 0;
     // da "Filtri" è la stessa finestra, senza presentazione e con le caselle di categorie e vegetariani
-    $('h2').textContent = modifica ? 'Filtri' : 'Partiamo dal tuo evento';
-    $('.sotto').hidden = $('.modulo').hidden = modifica;
-    d.showModal(); d.scrollTop = 0;
-    if (intolleranze) blocco.scrollIntoView({ block: 'start' });
+    if (modifica) {
+      titolo.textContent = 'Filtri';
+      d.querySelectorAll<HTMLElement>('[data-passo]').forEach((x) => { x.hidden = +x.dataset.passo! > 1; });
+      sotto.hidden = reagisce.hidden = $('.avanzamento').hidden = $('.modulo').hidden = $('[data-ev-indietro]').hidden = true;
+      d.showModal(); d.scrollTop = 0; return;
+    }
+    sotto.hidden = false;
+    d.showModal(); vai(intolleranze ? 3 : 0);
   }
 
   function vaiSpecialita() {
     const vai = d.dataset.vai!;
-    if (location.pathname === new URL(vai, location.href).pathname) document.getElementById('filtro-evento')?.scrollIntoView({ block: 'start' });
-    else location.href = vai + '#filtro-evento';
+    const radici = gusti.flatMap((g) => JSON.parse(d.querySelector<HTMLElement>(`[data-ev-gusto="${g}"]`)!.dataset.foglie!) as string[]);
+    const f = rami.flatMap(foglieDi).map((i) => i.dataset.foglia!).filter((x) => radici.some((k) => x.startsWith(k)));
+    // una sola categoria, intera = come toccare la sua chip; altrimenti come le caselle di "Filtri"
+    const intera = rami.map(foglieDi).find((r) => r.length === f.length && r.every((i) => f.includes(i.dataset.foglia!)));
+    const cat = !f.length ? 'tutti' : intera ? f[0].split('/')[0] : 'scelte';
+    if (location.pathname === new URL(vai, location.href).pathname) { mostra(cat, cat === 'scelte' ? f : []); document.getElementById('filtro-evento')?.scrollIntoView({ block: 'start' }); }
+    else {
+      try { sessionStorage.setItem('gl-proposte', JSON.stringify([cat, cat === 'scelte' ? f : []])); } catch { /* si vede tutto */ }
+      location.href = vai + '#filtro-evento';
+    }
   }
   document.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
@@ -192,16 +292,23 @@ const RAMI = [
     if (t === d || t.closest('[data-ev-chiudi]')) { d.close(); return; }
     const b = t.closest<HTMLElement>('button'); if (!b) return;
     const k = b.dataset;
+    if ('evIndietro' in k) { vai(passo - 1, -1); return; }
     if (k.evP) { e.persone = Math.min(999, Math.max(0, e.persone + +k.evP)); if (e.persone) e.quanti = Math.min(e.quanti, e.persone); }
     else if (k.evI) e.quanti = Math.min(e.persone || 999, Math.max(0, e.quanti + +k.evI));
     else if (k.evN) e.persone = e.persone === +k.evN ? 0 : +k.evN;
     else if (k.evTipo) e.tipo = e.tipo === k.evTipo ? '' : k.evTipo;
+    else if (k.evGusto) { // "Un po' di tutto" sta da solo; le altre si sommano
+      const g = k.evGusto;
+      gusti = gusti.includes(g) ? gusti.filter((x) => x !== g) : g === 'misto' ? [g] : [...gusti.filter((x) => x !== 'misto'), g];
+    }
     else if ('evAzzera' in k) { e = { ...e, persone: 0, tipo: '', veg: false }; rami.flatMap(foglieDi).forEach((i) => { i.checked = false; }); }
     else if (b.classList.contains('espandi')) { espandi(b.closest('.ramo')!, b.getAttribute('aria-expanded') !== 'true'); return; }
     else if (k.evAl) e.al = e.al.includes(k.evAl) ? e.al.filter((x) => x !== k.evAl) : [...e.al, k.evAl];
     else if ('evAltro' in k) { altroOn = !altroOn; if (!altroOn) e.altro = []; disegna(); if (altroOn) altro.focus(); return; }
     else return;
     disegna();
+    // si va avanti solo con "Avanti" (scelta di Simone, 27/12/2026): toccando una scelta Gustino fa solo un saltello, mai sulle intolleranze
+    if (modo === 'guida' && passo < 3 && b.getAttribute('aria-pressed') === 'true') muovi('salta');
   });
   d.addEventListener('change', (ev) => {
     const i = ev.target as HTMLInputElement; if (i.type !== 'checkbox') return;
@@ -224,8 +331,9 @@ const RAMI = [
   $('form').addEventListener('submit', (ev) => {
     ev.preventDefault();
     if (e.persone) e.quanti = Math.min(e.quanti, e.persone);
+    if (modo === 'guida' && passo < 3) { vai(passo + 1); return; }
     salvaEvento(e); d.close();
-    if (resta && vista()) {
+    if (modo === 'filtri' && vista()) {
       // tutto o niente = pagina intera; una sola categoria completa = come toccare la sua chip
       const s = spuntate(), piene = rami.filter((r) => foglieDi(r).every((i) => i.checked));
       const una = piene.length === 1 && s.length === foglieDi(piene[0]).length;
@@ -234,7 +342,7 @@ const RAMI = [
       if (inizio && inizio.getBoundingClientRect().top < 0) inizio.scrollIntoView({ block: 'start' });
     }
     // niente allergeni nelle statistiche: sono dati sulla salute
-    if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine: 'finestra' });
+    if (!resta) (window as any).glTrack?.('preventivo_guidato', { origine: 'finestra', proposta: gusti.join(',') || 'nessuna' });
     if (!resta) vaiSpecialita();
   });
 </script>
@@ -246,7 +354,74 @@ const RAMI = [
   .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
   .x:hover { background: var(--surface-tint); }
   h2 { font-size: 36px; padding-right: 40px; }
-  .sotto { margin-top: 8px; color: var(--ink-muted); }
+  .guida-g { display: flex; align-items: flex-end; gap: 18px; margin: 0 0 0 -6px; }
+  .gustino { flex: none; width: 116px; }
+  .gustino :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  .fumetto { position: relative; flex: 1; min-width: 0; padding: 14px 18px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-bg); }
+  .fumetto::before { content: ''; position: absolute; left: -9px; bottom: 34px; width: 16px; height: 16px; border: solid var(--line); border-width: 0 0 1px 1px; background: inherit; transform: rotate(45deg); }
+  .fumetto h2 { font-size: 30px; line-height: 1.1; padding: 0; }
+  .fumetto h2:focus { outline: none; }
+  .sotto { margin: 6px 0 0; line-height: 1.4; color: var(--ink-muted); }
+  .reagisce { margin: 0 0 4px; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--brand-strong); }
+  /* percorso guidato: altezza fissa, così passando da una domanda all'altra la finestra e i pulsanti non si spostano */
+  .evento:not(.filtri) { height: min(684px, calc(100dvh - 24px)); }
+  @media (min-width: 720px) { .evento:not(.filtri) { height: min(620px, calc(100dvh - 24px)); } }
+  .evento:not(.filtri) form { min-height: 100%; display: flex; flex-direction: column; }
+  .evento:not(.filtri) .azioni { margin-top: auto; }
+  .evento:not(.filtri) legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .evento:not(.filtri) .tipi .chip { flex: 1 0 calc(50% - 4px); justify-content: center; min-height: 52px; border-radius: 26px; }
+  .evento:not(.filtri) .blocco-int { padding-bottom: 14px; }
+  .avanzamento { display: flex; align-items: center; gap: 6px; min-height: 24px; margin: -6px 48px 16px 0; }
+  .avanzamento i { flex: 1; max-width: 56px; height: 5px; border-radius: 3px; background: var(--line); transition: background 0.25s; }
+  .avanzamento i.fatto { background: var(--brand); }
+  .a-che { margin-right: 6px; font-size: 14px; color: var(--ink-muted); white-space: nowrap; }
+  .coppia { display: flex; gap: 10px; width: 100%; }
+  .azioni .coppia .btn { flex: 1; width: auto; min-width: 0; } .azioni .coppia [data-ev-indietro] { flex: 0 0 auto; padding-inline: 20px; }
+  /* domanda ancora senza risposta: "Salta" non deve attirare più delle scelte */
+  .coppia .salta { background: none; border-color: var(--brand); color: var(--brand-strong); }
+  .coppia .salta:hover { background: var(--surface-tint); }
+  .evento:not(.filtri) .pers .conta { flex: 1 0 100%; justify-content: space-between; min-height: 60px; margin: 0; padding: 0 8px; border-radius: 30px; }
+  .evento:not(.filtri) .pers .conta button { width: 48px; height: 48px; font-size: 24px; }
+  .evento:not(.filtri) .pers .conta input { height: 40px; font-size: 22px; }
+  .evento:not(.filtri) .pers .chip { flex: 1; min-height: 52px; border-radius: 26px; font-size: 17px; }
+  .evento:not(.filtri) .tipi { align-items: stretch; }
+  .evento:not(.filtri) .tipi .chip { padding-inline: 8px; }
+  .evento:not(.filtri) [data-passo='2'] .chip { min-height: 46px; padding-inline: 4px; line-height: 1.15; } .evento [data-ev-gusto][hidden] { display: none; } .evento:not(.filtri) [data-passo] { margin-top: 16px; }
+  .filtri .guida-g { display: block; margin: 0; }
+  .filtri .gustino, .filtri .fumetto::before { display: none; }
+  .filtri .fumetto { padding: 0 40px 0 0; border: 0; background: none; }
+  .filtri .fumetto h2 { font-size: 36px; line-height: inherit; }
+  @media (max-width: 560px) {
+    .guida-g { flex-direction: column; align-items: stretch; gap: 8px; margin: -4px -8px 0; }
+    .gustino { width: 88px; margin-left: 10px; }
+    .fumetto { padding: 12px 16px 14px; }
+    .fumetto::before { left: 46px; top: -9px; bottom: auto; border-width: 1px 0 0 1px; }
+    .fumetto h2 { font-size: 28px; }
+  }
+  .gustino :global(.braccio), .gustino :global(.occhi) { transform-box: view-box; }
+  .gustino :global(.dx) { transform-origin: 250px 534px; } .gustino :global(.sx) { transform-origin: 130px 534px; }
+  .gustino :global(.occhi) { transform-origin: 190px 520px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .parla .fumetto { animation: apre 0.35s 0.1s cubic-bezier(0.2, 1.3, 0.4, 1) both; transform-origin: 0 80%; }
+    .parla .sotto :global(span) { animation: parola 0.25s calc(0.35s + var(--i) * 40ms) both; }
+    .gustino.entra { animation: arriva 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+    .gustino.entra :global(.dx) { animation: saluta 0.45s 0.5s ease-in-out 3; }
+    .gustino.entra :global(.occhi) { animation: occhiolino 0.25s 1.9s; }
+    .gustino.salta { animation: salta 0.5s ease-out; }
+    .gustino.salta :global(.dx) { animation: su-dx 0.5s ease-out; } .gustino.salta :global(.sx) { animation: su-sx 0.5s ease-out; }
+    .parla [data-passo] { animation: passa 0.3s 0.1s ease-out both; }
+    @media (max-width: 560px) { .parla .fumetto { transform-origin: 60px 0; } }
+  }
+  @keyframes passa { from { opacity: 0; transform: translateX(calc(var(--verso, 1) * 28px)); } }
+  @keyframes arriva { from { opacity: 0; transform: translateY(46px) rotate(-10deg) scale(0.7); } }
+  @keyframes apre { from { opacity: 0; transform: scale(0.8); } }
+  @keyframes parola { from { opacity: 0; transform: translateY(5px); } }
+  .sotto :global(span) { display: inline-block; }
+  @keyframes saluta { 50% { transform: rotate(20deg); } }
+  @keyframes occhiolino { 50% { transform: scaleY(0.1); } }
+  @keyframes salta { 30% { transform: translateY(-14px); } 60% { transform: none; } 78% { transform: translateY(-5px); } }
+  @keyframes su-dx { 35% { transform: rotate(-16deg); } }
+  @keyframes su-sx { 35% { transform: rotate(16deg); } }
   fieldset { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
   legend { font-weight: 600; font-size: 18px; padding: 0; }
   .pers, .scelte, .extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

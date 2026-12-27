@@ -51,8 +51,12 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
   });
   if (qui) {
     addEventListener('gl-categoria', segna); addEventListener('gl-cerca', segna);
+    // proposte scelte nel percorso guidato (Evento.astro): valgono una volta sola, poi la pagina torna intera
+    let proposte: [string, string[]] | null = null;
+    try { proposte = JSON.parse(sessionStorage.getItem('gl-proposte') || 'null'); sessionStorage.removeItem('gl-proposte'); } catch { /* si vede tutto */ }
     const parti = () => { const c = daIndirizzo(); if (c !== 'tutti') mostra(c); else segna(); };
-    parti();
+    if (proposte && location.hash === '#filtro-evento') { mostra(...proposte); segna(); addEventListener('load', () => document.getElementById('filtro-evento')!.scrollIntoView({ block: 'start' })); }
+    else parti();
     addEventListener('hashchange', parti);
     if (daIndirizzo() !== 'tutti') addEventListener('load', () => document.getElementById('filtro-evento')!.scrollIntoView({ block: 'start' }));
   } else inVista(riga.querySelector<HTMLElement>('[aria-current]') ?? undefined);

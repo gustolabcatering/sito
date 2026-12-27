@@ -12,7 +12,7 @@ const apericena = g('Menu Apericena');
 const minBuffet = Math.min(...buffet.menu.map((m) => m.prezzo));
 const prezzoApericena = Math.min(...apericena.menu.map((m) => m.prezzo));
 
-export const BENVENUTO = 'Ciao! Sono l’assistente di GustoLab. Scegli un argomento qui sotto oppure scrivimi una domanda.';
+export const BENVENUTO = 'Ciao, sono Gustino! Scegli un argomento qui sotto oppure scrivimi una domanda.';
 export const NON_CAPITO = 'Su questo non ho una risposta pronta, ma ti rispondiamo noi volentieri. Scrivici su WhatsApp: la tua domanda è già nel messaggio.';
 
 export const ARGOMENTI = [
