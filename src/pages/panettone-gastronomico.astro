@@ -2,6 +2,7 @@
 // Panettone gastronomico da comporre: si apre sullo strato scelto e il gusto cambia sotto gli occhi.
 // Ogni combinazione dei tre strati è un prodotto a sé nel preventivo (id in src/lib/site.js, CARRELLO.pan).
 import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
 import '../styles/panettone.css';
 import { u, euro, NO_CELIACHIA } from '../lib/site.js';
 import { PANETTONE, GUSTI, POSTI, CLASSICO, BASE } from '../data/panettone.js';
@@ -34,7 +35,7 @@ const g0 = GUSTI[CLASSICO[0]];
         <p class="all"><b>Allergeni del panettone:</b> <span></span></p>
         <button class="torna" type="button">Torna al nostro classico</button>
         <div class="compra">
-          <p class="prezzo">{euro(PANETTONE.p)} <small>{PANETTONE.nota}</small></p>
+          <p class="prezzo">{euro(PANETTONE.p)} <small><Icona nome="bilancia" size={16} />{PANETTONE.nota}</small></p>
           <div class="acq" data-acq data-t="p" data-i=""><button type="button" class="add">Aggiungi al preventivo</button></div>
         </div>
       </div>

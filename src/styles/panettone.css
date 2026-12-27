@@ -59,7 +59,7 @@
 .pg .compra { position:sticky;bottom:0;z-index:5;margin:0 -16px -18px;padding:8px 16px calc(12px + env(safe-area-inset-bottom));background:var(--c);transition:background-color .55s }
 .pg .prezzo { font-size:38px }
 }
-.pg .prezzo small { display: block; font: 500 15px/1.3 var(--font-sans); }
+.pg .prezzo small { display: flex; align-items: center; gap: 5px; font: 500 15px/1.3 var(--font-sans); }
 .pg .acq { flex: 1; }
 .pg .acq .add { width: 100%; cursor: pointer; font: 600 17px var(--font-sans); }
 .pg .acq .add[hidden] { display: none; }

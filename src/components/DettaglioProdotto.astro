@@ -32,7 +32,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
     $('h2').textContent = scheda.querySelector('.body > h3')!.textContent;
     $('.prezzo').textContent = scheda.querySelector('.price')!.textContent;
     const resa = scheda.querySelector('.resa');
-    $('.resa').hidden = !resa; $('.resa').textContent = resa ? 'Resa: ' + resa.textContent!.trim() : '';
+    $('.resa').hidden = !resa; $('.resa').replaceChildren(...(resa ? [...resa.cloneNode(true).childNodes] : [])); // bilancia e testo, come nella scheda
     $('.testo').replaceChildren(...[...scheda.querySelector('.det')!.cloneNode(true).childNodes]);
     const pani = scheda.querySelector('.pani'); if (pani) $('.testo').prepend(pani.cloneNode(true));
     // stessa zona "Aggiungi" della scheda: la gestisce Carrello.astro
@@ -57,7 +57,8 @@ import { NO_CELIACHIA } from '../lib/site.js';
   h2 { font-size: 32px; padding-right: 44px; color: var(--brand-strong); }
   .foto:not([hidden]) + .corpo h2 { padding-right: 0; }
   .prezzo { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
-  .resa { align-self: flex-start; padding: 5px 10px; border-radius: 8px; background: var(--surface-tint); color: var(--brand-strong); font-size: 15px; }
+  .resa { display: flex; align-items: center; gap: 6px; align-self: flex-start; padding: 5px 10px; border-radius: 8px; background: var(--surface-tint); color: var(--brand-strong); font-size: 15px; }
+  .resa :global(svg) { flex: none; }
   .testo { display: flex; flex-direction: column; gap: 10px; }
   .testo :global(h3) { margin-top: 4px; font: 600 17px var(--font-sans); }
   .testo :global(.tag) { display: flex; flex-wrap: wrap; gap: 6px; }
