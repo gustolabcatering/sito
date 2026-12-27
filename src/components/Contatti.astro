@@ -5,6 +5,7 @@ import { CONTATTI, ALLERGENI, NO_CELIACHIA, u } from '../lib/site.js';
 import { ARGOMENTI, BENVENUTO, NON_CAPITO } from '../data/assistente.js';
 // l'assistente è Gustino, la mascotte: solo il viso, perché in piccolo la figura intera non si legge
 import emblema from './gustino-viso.svg?raw';
+import figura from './gustino-saluta.svg?raw';
 const datiAss = JSON.stringify({ ARGOMENTI, NON_CAPITO, wa: CONTATTI.whatsapp, ALLERGENI, NO_CEL: NO_CELIACHIA, spec: u('/specialita/') });
 const ic = {
   wa: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
@@ -43,9 +44,12 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     </form>
     <script type="application/json" id="ass-dati" set:html={datiAss} />
   </section>
-  <div class="saluto" hidden>
-    <button type="button" class="testo" data-saluto-apri><strong>Ciao, sono Gustino!</strong> Come ti aiuto?</button>
-    <button type="button" class="via" data-saluto-via aria-label="Chiudi il saluto">×</button>
+  <div class="ciao" hidden>
+    <div class="saluto">
+      <button type="button" class="testo" data-saluto-apri><strong>Ciao, sono Gustino!</strong> Come ti aiuto?</button>
+      <button type="button" class="via" data-saluto-via aria-label="Chiudi il saluto">×</button>
+    </div>
+    <div class="figura" aria-hidden="true" set:html={figura} />
   </div>
   <div class="fondo">
     <ul class="rapidi" id="rapidi" aria-label="Contatti rapidi" hidden>
@@ -69,19 +73,37 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   const panel = document.getElementById('pannello-contatti');
   const toggles = document.querySelectorAll<HTMLButtonElement>('.contatti-rapidi .toggle');
   anima(document.querySelector('.contatti-rapidi .fab .i-apri svg')); anima(document.querySelector('.contatti-rapidi .avatar svg'));
-  // saluto di Gustino: una volta sola per visitatore, dopo la scelta sui cookie, mai sopra una finestra
-  const saluto = document.querySelector<HTMLElement>('.contatti-rapidi .saluto')!;
-  const viaSaluto = () => { saluto.hidden = true; };
-  const mem = (v?: string) => { try { if (v) localStorage.setItem('gl-gustino', v); return localStorage.getItem('gl-gustino'); } catch { return null; } };
+  // saluto di Gustino: esce dal pulsante e agita la mano, una volta per visita. Il fumetto solo la prima volta in assoluto.
+  // Sempre dopo la scelta sui cookie, mai sopra una finestra né con il pulsante nascosto (pagine da comporre).
+  const box = document.querySelector<HTMLElement>('.contatti-rapidi')!;
+  const ciao = box.querySelector<HTMLElement>('.ciao')!, saluto = ciao.querySelector<HTMLElement>('.saluto')!;
+  const fab = box.querySelector<HTMLElement>('.fab')!;
+  let fineSaluto = 0;
+  const viaSaluto = () => {
+    clearTimeout(fineSaluto);
+    if (ciao.hidden || ciao.classList.contains('rientra')) return;
+    ciao.classList.add('rientra'); box.classList.remove('fuori');
+    setTimeout(() => { ciao.hidden = true; ciao.classList.remove('rientra'); }, 320);
+  };
+  const mem = (dove: 'localStorage' | 'sessionStorage', v?: string) => { try { if (v) window[dove].setItem('gl-gustino', v); return window[dove].getItem('gl-gustino'); } catch { return '1'; } };
+  const segui = () => { ciao.style.translate = fab.style.translate; }; // su telefono il pulsante si sposta: Gustino con lui
+  new MutationObserver(segui).observe(fab, { attributes: true, attributeFilter: ['style'] });
+  const daSalutare = () => {
+    if (!mem('localStorage')) return true;
+    return !mem('sessionStorage') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.pathname.startsWith('/preventivo');
+  };
   function saluta() {
-    if (mem()) return;
+    if (!daSalutare()) return;
     const c = document.getElementById('consenso');
-    if (document.hidden || (c && !c.hidden) || document.querySelector('dialog[open]') || !panel?.hidden) { setTimeout(saluta, 1500); return; }
-    mem('1'); saluto.hidden = false; setTimeout(viaSaluto, 9000);
+    if (document.hidden || (c && !c.hidden) || document.querySelector('dialog[open]') || !panel?.hidden || getComputedStyle(box).visibility === 'hidden') { setTimeout(saluta, 1500); return; }
+    const prima = !mem('localStorage');
+    mem('localStorage', '1'); mem('sessionStorage', '1');
+    saluto.hidden = !prima; segui(); ciao.hidden = false; box.classList.add('fuori');
+    fineSaluto = window.setTimeout(viaSaluto, prima ? 9000 : 4200);
   }
-  if (!mem()) setTimeout(saluta, 2500);
+  if (daSalutare()) setTimeout(saluta, 2500);
   saluto.querySelector('[data-saluto-via]')!.addEventListener('click', viaSaluto);
-  saluto.querySelector('[data-saluto-apri]')!.addEventListener('click', () => { set(true); (window as any).glTrack?.('apri_assistente'); });
+  ciao.querySelectorAll('[data-saluto-apri], .figura').forEach((x) => x.addEventListener('click', () => { set(true); (window as any).glTrack?.('apri_assistente'); }));
   const set = (open: boolean) => {
     if (panel) panel.hidden = !open;
     if (open) viaSaluto();
@@ -194,12 +216,28 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   .fab :global(.occhi) { transform-box: fill-box; transform-origin: center; }
   .fab:hover :global(.occhi) { animation: occhiolino 0.35s ease; }
   @keyframes occhiolino { 50% { transform: scaleY(0.1); } }
+  /* Gustino sta in piedi sul bordo del pulsante: quello che resta sotto è tagliato, così sembra uscire da lì */
+  .ciao { display: flex; align-items: flex-end; gap: 4px; margin-bottom: -18px; }
+  .ciao[hidden] { display: none; }
+  .ciao .figura { flex: none; width: 124px; clip-path: inset(-30px -30px 0 -30px); }
+  .ciao .figura :global(svg) { display: block; width: 100%; pointer-events: auto; cursor: pointer; transform-origin: 50% 100%; animation: esce 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  .ciao .figura :global(.mano) { transform-box: fill-box; transform-origin: 100% 100%; animation: mano 0.42s ease-in-out 0.55s 6 alternate; }
+  .ciao .figura :global(.bocca) { animation: g-sorriso 2.6s ease 0.5s; }
+  .ciao .figura :global(.occhio-dx) { animation: g-occhiolino 0.9s ease 3s; }
+  .ciao .saluto { margin-bottom: 44px; }
+  .ciao.rientra .figura :global(svg) { animation: rientra 0.3s ease-in forwards; }
+  .ciao.rientra .saluto { opacity: 0; transition: opacity 0.2s; }
+  .fab .i-apri :global(svg) { transition: transform 0.35s ease; }
+  .fuori .fab .i-apri :global(svg) { transform: translateY(105%); animation: none !important; } /* il viso è uscito: niente gesti nel tondo */
+  @keyframes esce { from { transform: translateY(105%) scaleY(0.85); } }
+  @keyframes rientra { to { transform: translateY(105%); } }
+  @keyframes mano { from { transform: rotate(-14deg); } to { transform: rotate(20deg); } }
   .saluto { pointer-events: auto; position: relative; display: flex; align-items: center; max-width: 270px; background: var(--surface-card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px 16px 4px 16px; box-shadow: var(--shadow-float); animation: comparsa 0.25s ease; }
   .saluto[hidden] { display: none; }
   .saluto .testo { padding: 12px 0 12px 16px; border: 0; background: none; color: inherit; font: 400 16px/1.35 var(--font-sans); text-align: left; cursor: pointer; }
   .saluto .testo strong { display: block; font-weight: 600; }
   .saluto .via { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ink-muted); font-size: 22px; line-height: 1; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) { .saluto, .fab:hover :global(.occhi) { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .saluto, .fab:hover :global(.occhi), .ciao .figura :global(*), .ciao.rientra .figura :global(svg) { animation: none; } }
   .nome { display: flex; flex-direction: column; line-height: 1.1; flex: 1; }
   .nome strong { font: 600 22px var(--font-display); }
   .nome small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
@@ -250,6 +288,8 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     .panel { width: auto; height: min(560px, calc(100dvh - 110px)); }
     .contatti-rapidi { left: auto; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); align-items: flex-end; gap: 10px; }
     .panel { position: fixed; left: 8px; right: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; }
+    .ciao { margin: 0 -14px -14px 0; }
+    .ciao .figura { width: 90px; }
     .fab { width: 60px; height: 60px; padding: 0; justify-content: center; border-radius: 50%; }
     .fab .fab-t { display: none !important; }
     .fab .i-apri { width: 52px; height: 52px; }
