@@ -235,8 +235,8 @@ export const CARRELLO = (() => {
   // Panettone gastronomico: ogni combinazione è un prodotto a sé, fuori dalla numerazione degli altri.
   // id = 3000 + gusto in alto × 100 + al centro × 10 + in basso (uguale in src.html del preventivo). Le combinazioni le crea Carrello.astro.
   const item = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)).find((i) => i.comp);
-  const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)), prima = tutti[tutti.indexOf(item) - 1]; // sta dopo il prodotto che lo precede nel listino
-  const panOrd = p.findIndex((x) => x.n === prima.n) + 0.5;
+  const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)), dopo = tutti.slice(tutti.indexOf(item) + 1).find((x) => !x.comp); // sta prima del prodotto che lo segue nel listino, come in src.html del preventivo
+  const panOrd = p.findIndex((x) => x.n === dopo.n) - 0.5;
   return { p: p.map((x, id) => ({ id, ...x })), m, pan: { ...catalogo.panettone, item, ord: panOrd, id: 3000 + catalogo.panettone.classico.reduce((a, x) => a * 10 + x, 0) }, conGusti, tramezzini: tr ?? null, varianti, pani, paniTramezzini };
 })();
 const ID_PER_NOME = { ...Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id])), [CARRELLO.pan.item.n]: CARRELLO.pan.id };
