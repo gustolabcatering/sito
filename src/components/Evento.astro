@@ -110,8 +110,8 @@ const RAMI = [
             <label class="lab" for="ev-altro">Scrivi qui le altre intolleranze o allergie</label>
             <input class="campo" id="ev-altro" type="text" placeholder="Es. noci, arachidi" autocomplete="off" />
           </div>
-          {/* sempre in vista, subito sotto le scelte (Simone, 27/12/2026) */}
-          <div class="no-cel" role="note"><p>{NO_CELIACHIA}</p></div>
+          {/* qui non è sempre in vista (Simone, 27/12/2026): compare se in "Altro" si scrive celiachia o glutine. In "I tuoi dati" resta fissa */}
+          <div class="no-cel" role="status" hidden><p>{NO_CELIACHIA}</p></div>
           <div class="per-chi" hidden>
             <div class="lab" id="ev-pc">Quante persone hanno intolleranze?</div>
             <div class="conta" role="group" aria-labelledby="ev-pc">
@@ -193,6 +193,9 @@ const RAMI = [
     $('[data-ev-altro]').setAttribute('aria-pressed', String(altroOn)); $('#ev-ba').hidden = !altroOn;
     d.querySelectorAll<HTMLElement>('[data-ev-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evTipo === e.tipo)));
     const q = e.al.length + e.altro.length; if (!q && e.quanti) { e.quanti = 0; numI.value = '0'; }
+    const cel = $('.no-cel'), eraNascosto = cel.hidden;
+    cel.hidden = !/celiac|gluten|glutin/i.test(e.altro.join(' '));
+    if (eraNascosto && !cel.hidden && d.open) requestAnimationFrame(() => cel.scrollIntoView({ block: 'end' })); // su telefono comparirebbe sotto il bordo
     $('.per-chi').hidden = !q;
     d.querySelectorAll<HTMLElement>('[data-ev-gusto]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evGusto === 'veg' ? e.veg : gusti.includes(b.dataset.evGusto!))));
     const ok = $('[data-ev-ok]'), risposta = [e.persone, e.tipo, gusti.length || e.veg, 1, 1][passo];
@@ -452,7 +455,7 @@ const RAMI = [
   /* intolleranze: stesse misure di .no-cel, .scelte e .stp.pers in src.html del preventivo */
   .intol { margin-top: 16px; }
   .no-cel { margin-top: 18px; padding: 12px 14px; border: 1.5px solid var(--brand); border-radius: 10px; background: var(--surface-tint); color: var(--ink); font-size: 16px; font-weight: 500; line-height: 1.4; }
-  .no-cel p { margin: 0; }
+  .no-cel { scroll-margin-bottom: 96px; } .no-cel p { margin: 0; } .no-cel[hidden] { display: none; }
   .per-chi { scroll-margin-bottom: 96px; }
   .hint { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
   .voci { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
