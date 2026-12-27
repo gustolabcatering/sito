@@ -74,7 +74,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   const toggles = document.querySelectorAll<HTMLButtonElement>('.contatti-rapidi .toggle');
   anima(document.querySelector('.contatti-rapidi .fab .i-apri svg')); anima(document.querySelector('.contatti-rapidi .avatar svg'));
   // saluto di Gustino: agita la mano da dentro il tondo del pulsante, una volta per visita. Il fumetto solo la prima volta in assoluto.
-  // Sempre dopo la scelta sui cookie, mai sopra una finestra né con il pulsante nascosto (pagine da comporre).
+  // La mano non aspetta la scelta sui cookie; il fumetto sì, solo perché finirebbe sopra l'avviso. Mai sopra una finestra né con il pulsante nascosto (pagine da comporre).
   const box = document.querySelector<HTMLElement>('.contatti-rapidi')!;
   const ciao = box.querySelector<HTMLElement>('.ciao')!, saluto = ciao.querySelector<HTMLElement>('.saluto')!;
   const fab = box.querySelector<HTMLElement>('.fab')!;
@@ -88,20 +88,20 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
   const mem = (dove: 'localStorage' | 'sessionStorage', v?: string) => { try { if (v) window[dove].setItem('gl-gustino', v); return window[dove].getItem('gl-gustino'); } catch { return '1'; } };
   const segui = () => { ciao.style.translate = fab.style.translate; }; // su telefono il pulsante si sposta: il fumetto con lui
   new MutationObserver(segui).observe(fab, { attributes: true, attributeFilter: ['style'] });
-  const daSalutare = () => {
-    if (!mem('localStorage')) return true;
-    return !mem('sessionStorage') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.pathname.startsWith('/preventivo');
-  };
+  const avviso = () => { const c = document.getElementById('consenso'); return !!c && !c.hidden; };
+  const conFumetto = () => !mem('localStorage') && !avviso();
+  const soloMano = () => !mem('sessionStorage') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.pathname.startsWith('/preventivo');
   function saluta() {
-    if (!daSalutare()) return;
-    const c = document.getElementById('consenso');
-    if (document.hidden || (c && !c.hidden) || document.querySelector('dialog[open]') || !panel?.hidden || getComputedStyle(box).visibility === 'hidden') { setTimeout(saluta, 1500); return; }
-    const prima = !mem('localStorage');
-    mem('localStorage', '1'); mem('sessionStorage', '1');
-    saluto.hidden = !prima; segui(); ciao.hidden = false; box.classList.add('saluta');
-    fineSaluto = window.setTimeout(viaSaluto, prima ? 9000 : 4200);
+    const fumetto = conFumetto();
+    if (!fumetto && !soloMano()) { if (!mem('localStorage')) setTimeout(saluta, 1500); return; } // il fumetto arriva dopo la scelta sui cookie
+    if (document.hidden || document.querySelector('dialog[open]') || !panel?.hidden || !ciao.hidden || getComputedStyle(box).visibility === 'hidden') { setTimeout(saluta, 1500); return; }
+    if (fumetto) mem('localStorage', '1');
+    mem('sessionStorage', '1');
+    saluto.hidden = !fumetto; segui(); ciao.hidden = false; box.classList.add('saluta');
+    fineSaluto = window.setTimeout(viaSaluto, fumetto ? 9000 : 4200);
+    if (!mem('localStorage')) setTimeout(saluta, 5500);
   }
-  if (daSalutare()) setTimeout(saluta, 2500);
+  if (conFumetto() || soloMano() || !mem('localStorage')) setTimeout(saluta, 1500);
   saluto.querySelector('[data-saluto-via]')!.addEventListener('click', viaSaluto);
   saluto.querySelector('[data-saluto-apri]')!.addEventListener('click', () => { set(true); (window as any).glTrack?.('apri_assistente'); });
   const set = (open: boolean) => {
