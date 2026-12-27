@@ -22,6 +22,7 @@ const GUSTI = [
   { v: 'secondi', t: 'Secondi e contorni', mostra: ['secondi-piatti/', 'contorni/'] },
   { v: 'torte', t: 'Torte e crostate', mostra: ['dolci/Torte', 'dolci/Crostate'] },
   { v: 'dolcetti', t: 'Dolcetti', mostra: ['dolci/Monoporzioni'] },
+  { v: 'veg', t: 'Piatti vegetariani', mostra: [] }, // non è una categoria: accende "Solo vegetariani" e si somma alle altre scelte
   { v: 'misto', t: 'Un po’ di tutto', mostra: [] },
 ];
 const RAMI = [
@@ -189,8 +190,8 @@ const RAMI = [
     const q = e.al.length + e.altro.length; if (!q && e.quanti) { e.quanti = 0; numI.value = '0'; }
     $('.quante').textContent = q ? `${q} ${q === 1 ? 'segnalata' : 'segnalate'}` : '';
     $('.per-chi').hidden = !q;
-    d.querySelectorAll<HTMLElement>('[data-ev-gusto]').forEach((b) => b.setAttribute('aria-pressed', String(gusti.includes(b.dataset.evGusto!))));
-    const ok = $('[data-ev-ok]'), risposta = [e.persone, e.tipo, gusti.length, 1][passo];
+    d.querySelectorAll<HTMLElement>('[data-ev-gusto]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evGusto === 'veg' ? e.veg : gusti.includes(b.dataset.evGusto!))));
+    const ok = $('[data-ev-ok]'), risposta = [e.persone, e.tipo, gusti.length || e.veg, 1][passo];
     ok.classList.toggle('salta', modo === 'guida' && !risposta);
     ok.textContent = modo === 'filtri' ? risultati() : modo === 'int' ? 'Fatto' : passo === 3 ? 'Vedi le proposte' : risposta ? 'Avanti' : 'Salta';
   }
@@ -215,12 +216,12 @@ const RAMI = [
     menu: 'Ottima idea: è già tutto pensato!', misto: 'Così accontenti tutti!', bottoncini: 'Bottoncini: uno tira l’altro!',
     tramezzini: 'Tramezzini: un classico!', capodanno: 'Capodanno a tavola: che festa!', panettone: 'Il panettone gastronomico: che bella idea!', pizze: 'Pizze e rustici: vanno sempre a ruba!', fritti: 'Fritti: che profumino!',
     primi: 'Un bel primo, come a casa!', secondi: 'Secondi e contorni: si fa sul serio!',
-    torte: 'Una torta ci sta sempre bene!', dolcetti: 'I dolcetti? Il mio debole!',
+    torte: 'Una torta ci sta sempre bene!', dolcetti: 'I dolcetti? Il mio debole!', veg: 'Vegetariani: tanti sapori dell’orto!',
   };
   function commento() { // sulla risposta precedente; mai sulle intolleranze
     const n = e.persone, q = `${n} ${n === 1 ? 'persona' : 'persone'}`;
     if (passo === 1 && n) return n < 10 ? `${q}: pochi ma buoni!` : n < 30 ? `${q}: che bella compagnia!` : `${q}: sarà una gran festa!`;
-    return (passo === 2 && FESTA[e.tipo]) || (passo === 3 && (gusti.length > 1 ? 'Che bella tavola!' : PIACE[gusti[0]])) || '';
+    return (passo === 2 && FESTA[e.tipo]) || (passo === 3 && (gusti.length + +e.veg > 1 ? 'Che bella tavola!' : PIACE[e.veg ? 'veg' : gusti[0]])) || '';
   }
   const muovi = (c: string) => { gus.classList.remove('entra', 'salta'); void gus.offsetWidth; gus.classList.add(c); };
   function vai(n: number, verso = 1) {
@@ -264,7 +265,8 @@ const RAMI = [
 
   function vaiSpecialita() {
     const vai = d.dataset.vai!;
-    const radici = gusti.flatMap((g) => JSON.parse(d.querySelector<HTMLElement>(`[data-ev-gusto="${g}"]`)!.dataset.foglie!) as string[]);
+    const radici = gusti.flatMap((g) => JSON.parse(d.querySelector<HTMLElement>(`[data-ev-gusto="${g}"]`)!.dataset.foglie!) as string[])
+      .filter((k) => !(e.veg && k === 'menu/sa' && !gusti.includes('menu'))); // il Buffet Salato non è vegetariano: non si aggiunge da solo
     const f = rami.flatMap(foglieDi).map((i) => i.dataset.foglia!).filter((x) => radici.some((k) => x.startsWith(k)));
     // una sola categoria, intera = come toccare la sua chip; altrimenti come le caselle di "Filtri"
     const intera = rami.map(foglieDi).find((r) => r.length === f.length && r.every((i) => f.includes(i.dataset.foglia!)));
@@ -297,6 +299,7 @@ const RAMI = [
     else if (k.evI) e.quanti = Math.min(e.persone || 999, Math.max(0, e.quanti + +k.evI));
     else if (k.evN) e.persone = e.persone === +k.evN ? 0 : +k.evN;
     else if (k.evTipo) e.tipo = e.tipo === k.evTipo ? '' : k.evTipo;
+    else if (k.evGusto === 'veg') e.veg = !e.veg;
     else if (k.evGusto) { // "Un po' di tutto" sta da solo; le altre si sommano
       const g = k.evGusto;
       gusti = gusti.includes(g) ? gusti.filter((x) => x !== g) : g === 'misto' ? [g] : [...gusti.filter((x) => x !== 'misto'), g];
@@ -364,8 +367,8 @@ const RAMI = [
   .sotto { margin: 6px 0 0; line-height: 1.4; color: var(--ink-muted); }
   .reagisce { margin: 0 0 4px; font-size: 17px; font-weight: 500; line-height: 1.3; color: var(--brand-strong); }
   /* percorso guidato: altezza fissa, così passando da una domanda all'altra la finestra e i pulsanti non si spostano */
-  .evento:not(.filtri) { height: min(684px, calc(100dvh - 24px)); }
-  @media (min-width: 720px) { .evento:not(.filtri) { height: min(620px, calc(100dvh - 24px)); } }
+  .evento:not(.filtri) { height: min(708px, calc(100dvh - 24px)); }
+  @media (min-width: 720px) { .evento:not(.filtri) { height: min(650px, calc(100dvh - 24px)); } }
   .evento:not(.filtri) form { min-height: 100%; display: flex; flex-direction: column; }
   .evento:not(.filtri) .azioni { margin-top: auto; }
   .evento:not(.filtri) legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
