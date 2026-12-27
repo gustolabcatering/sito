@@ -42,22 +42,22 @@ export const RICETTE = [
     // `usa`: gruppo di ingredienti della fase (richiamato su mobile). `video`: nome del file in public/video/ricette/ senza
     // estensione (servono .mp4 16:9 senza audio e .webp come copertina); senza `video` la fase mostra solo il testo.
     procedimento: [
-      { video: 'brookies-1-v2', fase: 'L\'impasto cookie', usa: 'Copertura cookie', passi: [
+      { video: 'brookies-1-v3', fase: 'L\'impasto cookie', usa: 'Copertura cookie', passi: [
         'Lavora con una spatola il burro morbido con lo zucchero di canna e quello semolato, finché il composto è liscio.',
         'Aggiungi l\'uovo e la vaniglia e mescola bene.',
         'Unisci farina e lievito fino ad avere un impasto compatto, poi incorpora le gocce di cioccolato. Tienilo da parte.',
       ] },
-      { video: 'brookies-2-v2', fase: 'La base brownie', usa: 'Base brownie', passi: [
+      { video: 'brookies-2-v3', fase: 'La base brownie', usa: 'Base brownie', passi: [
         'Sciogli il cioccolato fondente a bagnomaria; quando inizia a fondere aggiungi il burro a pezzetti e mescola finché è tutto liscio.',
         'In un\'altra ciotola sbatti con la frusta le uova con i due zuccheri e la vaniglia, poi versa il cioccolato fuso.',
         'Setaccia farina e cacao nella ciotola, mescola fino a un impasto omogeneo e aggiungi le gocce di cioccolato.',
       ] },
-      { video: 'brookies-3-v2', fase: 'In teglia', usa: 'In superficie', passi: [
+      { video: 'brookies-3-v3', fase: 'In teglia', usa: 'In superficie', passi: [
         'Fodera la teglia 22×32 con carta forno, versa il brownie e livellalo.',
         'Distribuisci sopra l\'impasto cookie a piccoli pezzi, senza preoccuparti di coprire tutto in modo regolare.',
         'Cospargi la superficie con 85\u00a0g di gocce di cioccolato fondente.',
       ] },
-      { video: 'brookies-4-v3', fase: 'Cottura e taglio', passi: [
+      { video: 'brookies-4-v4', fase: 'Cottura e taglio', passi: [
         'Cuoci in forno ventilato già caldo a 170\u00a0°C per 40 minuti.',
         'Lascia raffreddare del tutto nella teglia prima di tagliare: così i quadrotti restano compatti.',
         'Taglia a quadrotti.',
