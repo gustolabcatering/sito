@@ -1,4 +1,5 @@
 ---
+import { POSE } from '../lib/gustino-disegno.js';
 import ComeFunziona from '../components/ComeFunziona.astro';
 import Base from '../layouts/Base.astro';
 import Recensioni from '../components/Recensioni.astro';
@@ -13,10 +14,10 @@ import { u, img, foto, euro, CONTATTI, MENU } from '../lib/site.js';
 const punti = [
   // i tre messaggi che ci distinguono: famiglia e tradizione, fatto in casa, trasparenza
   ['libro', 'Ricette di famiglia', 'Le ricette della tradizione, tramandate in famiglia e preparate come una volta.'],
-  ['casa', 'Fatto in casa', 'Impasti a lunga lievitazione, frolle e lievitati: tutto preparato in casa.'],
-  ['etichetta', 'Prezzi trasparenti', 'Tutto il listino è online: componi il preventivo e vedi il totale prima di ordinare.'],
-  ['foglia', 'Allergeni indicati', 'Allergeni su ogni prodotto, menu adattati alle intolleranze e tante proposte vegetariane.'],
-  ['bilancia', 'Sai quanto ordinare', 'Per molti prodotti ti diciamo quanti pezzi, fette o porzioni vengono in 1 kg.'],
+  ['mattarello', 'Fatto in casa', 'Impasti a lunga lievitazione, frolle e lievitati: tutto preparato in casa.'],
+  ['cartellino', 'Prezzi trasparenti', 'Tutto il listino è online: componi il preventivo e vedi il totale prima di ordinare.'],
+  ['etichetta', 'Allergeni indicati', 'Allergeni su ogni prodotto, menu adattati alle intolleranze e tante proposte vegetariane.'],
+  ['bilancia', 'Sai quanto ordinare', 'Per molti prodotti ti diciamo quanti pezzi, fette o porzioni vengono in 1 kg.'],
 ];
 const specialita = [
   { t: 'Bottoncini gourmet', d: 'Dieci gusti e quattro tipi di pane: componi il tuo.', img: img('cat-bottoncini.webp'), alt: 'Bottoncini gourmet colorati con semi, su vassoio', href: u('/bottoncini-gourmet/') },
@@ -84,7 +85,7 @@ const insta = [
 
   <section class="punti">
     <div class="wrap grid punti-g">
-      {punti.map(([ic, t, d]) => <div><Icona nome={ic} size={34} sottile class="ic-punto" /><h2>{t}</h2><p class="small muted">{d}</p></div>)}
+      {punti.map(([ic, t, d]) => <div><span class="posa" set:html={POSE[ic]} /><div><h2>{t}</h2><p class="small muted">{d}</p></div></div>)}
     </div>
   </section>
 
@@ -242,7 +243,9 @@ const insta = [
   .promo .btn { align-self: flex-start; margin-top: auto; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .nota { margin-top: 12px; }
-  .punti :global(.ic-punto) { color: var(--brand-strong); margin-bottom: 8px; }
+  /* Gustino in cinque pose ferme, una per punto (src/lib/gustino-disegno.js) */
+  .posa { display: block; width: 124px; margin: 0 0 12px -6px; }
+  .posa :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
   .carosello { position: relative; }
   .car-track { list-style: none; padding: 0 0 6px; margin: 0; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .car-track::-webkit-scrollbar { display: none; }
@@ -282,7 +285,9 @@ const insta = [
     .hero .payoff { font-size: 26px; }
     .btns { flex-direction: column; }
     .punti .grid { grid-template-columns: 1fr 1fr; gap: 18px; }
-    .punti-g > :last-child { grid-column: 1 / -1; }
+    .posa { width: 112px; }
+    .punti-g > :last-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 22px; }
+    .punti-g > :last-child .posa { flex: none; margin-bottom: 0; }
     .punti h2 { font-size: 22px; }
     .spec h3 { font-size: 24px; }
     .famiglia { grid-template-columns: 1fr; gap: 18px; }
