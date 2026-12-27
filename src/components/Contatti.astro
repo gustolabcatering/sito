@@ -98,7 +98,7 @@ const svg = (p: string, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0
     if (fumetto) mem('localStorage', '1');
     mem('sessionStorage', '1');
     saluto.hidden = !fumetto; segui(); ciao.hidden = false; box.classList.add('saluta');
-    fineSaluto = window.setTimeout(viaSaluto, fumetto ? 9000 : 4200);
+    fineSaluto = window.setTimeout(viaSaluto, fumetto ? 5000 : 4200);
     if (!mem('localStorage')) setTimeout(saluta, 5500);
   }
   if (conFumetto() || soloMano() || !mem('localStorage')) setTimeout(saluta, 1500);
