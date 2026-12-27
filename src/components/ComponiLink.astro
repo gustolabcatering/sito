@@ -1,0 +1,11 @@
+---
+// Riga di testo sopra i bottoncini in Specialità: porta alla pagina animata dei gourmet.
+// Tramezzini e panettone hanno già il link "scegli i gusti" sulla loro scheda. I riquadri grandi (Invito.astro) stanno solo in Home.
+import { u, PANI } from '../lib/site.js';
+import { GOURMET } from '../data/gourmet.js';
+const parola = (n) => ({ 4: 'quattro', 10: 'dieci' })[n] ?? n;
+---
+<p>I gourmet hanno {parola(GOURMET.length)} gusti e {parola(PANI.length)} tipi di pane: <a href={u('/bottoncini-gourmet/')}>scegli i gusti</a></p>
+<style>
+  p { margin: 0 0 14px; font-size: 16px; line-height: 1.4; }
+</style>
