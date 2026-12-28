@@ -132,5 +132,10 @@ const { attuale } = Astro.props; // slug della categoria; vuoto = pagina Special
   .nf[hidden] { display: none; }
   .cat-riga { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-left: 12px; border-left: 1px solid var(--line); }
   .cat-riga::-webkit-scrollbar { display: none; }
-  @media (max-width: 719px) { .lungo { display: none; } .chip-veg { padding-inline: 12px; } .catnav { margin: 10px 0 18px; padding: 10px 0; } .wrap { gap: 10px; padding-right: 0; } .cat-riga { padding: 0 16px 0 10px; } .sotto { margin-bottom: -10px; } .sotto .wrap { gap: 20px; padding-right: 16px; } .catnav.unica .chip-veg, .catnav.unica .sotto { display: none; } }
+  @media (max-width: 719px) { .lungo { display: none; } .chip-veg { padding-inline: 12px; } .catnav { margin: 10px 0 18px; padding: 10px 0; } .wrap { gap: 10px; padding-right: 0; } .cat-riga { padding: 0 16px 0 10px; } .sotto { margin-bottom: -10px; } .sotto .wrap { gap: 20px; padding-right: 16px; } .catnav.unica .chip-veg, .catnav.unica .sotto { display: none; }
+    /* in Specialità la barra arriva scorrendo, quando le categorie con la foto (CategorieFoto.astro) sono uscite */
+    .catnav.unica { position: fixed; left: 0; right: 0; margin: 0; visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s, visibility .18s; }
+    .catnav.unica.su { visibility: visible; opacity: 1; transform: none; }
+  }
+  @media (max-width: 719px) and (prefers-reduced-motion: reduce) { .catnav.unica { transition: none; } }
 </style>
