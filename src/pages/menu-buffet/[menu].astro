@@ -29,8 +29,6 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
       }
       return sezioni;
     };
-    // la portata che c'è solo in questo menu (es. orata al cartoccio) si evidenzia
-    const soloQui = (x, v) => g.menu.length > 1 && !g.menu.every((y) => y.voci.includes(v)) && x.voci.includes(v);
     return (
       <>
         <section class="wrap page-head">
@@ -64,7 +62,7 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
                 {portate(x.voci).map((s) => (
                   <div class="portata">
                     {s.t && <h4>{s.t}</h4>}
-                    <ul>{s.voci.map((v) => <li class:list={{ solo: soloQui(x, v) }}>{v}</li>)}</ul>
+                    <ul>{s.voci.map((v) => <li>{v}</li>)}</ul>
                   </div>
                 ))}
                 <div class="acq" data-acq data-t="m" data-i={x.id} data-mostra-dal={MENU_FESTE.dal} data-mostra-al={MENU_FESTE.al}>
@@ -146,7 +144,6 @@ const nota = g.stagionale ? 'Per gli allergeni di questo menu scrivici: te li in
   .portata { border-top: 1px solid var(--line); padding-top: 12px; }
   .portata h4 { font: 600 24px var(--font-display); color: var(--brand-strong); margin: 0 0 6px; }
   .portata ul { list-style: none; padding: 0; display: grid; gap: 5px; line-height: 1.45; }
-  .portata .solo { font-weight: 600; color: var(--brand-strong); }
   .uno-cd .acq { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; align-items: flex-start; }
   .uno-cd .acq[hidden] { display: none; }
   .uno-cd .acq :global(.stp) { min-width: 240px; }
