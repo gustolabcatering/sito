@@ -21,6 +21,7 @@ const rimandiSenzaNoindex = {
 // SITO PUBBLICO su https://www.gustolab.it (dal 21 dicembre 2026).
 // Il dominio è impostato in GitHub → Settings → Pages → Custom domain (e in public/CNAME).
 export default defineConfig({
+  prefetch: true, // solo i link con data-astro-prefetch (icona del preventivo): la pagina si apre subito
   site: 'https://www.gustolab.it',
   base: '/',
   trailingSlash: 'ignore',
