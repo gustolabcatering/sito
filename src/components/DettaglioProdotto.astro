@@ -6,7 +6,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
   <button type="button" class="x" data-dp-x aria-label="Chiudi">×</button>
   <div class="foto" tabindex="0" aria-label="Foto del prodotto"></div>
   <div class="corpo">
-    <h2 id="dp-t"></h2>
+    <h2 id="dp-t" tabindex="-1" autofocus></h2>
     <p class="prezzo"></p>
     <p class="resa"></p>
     <div class="testo"></div>
@@ -55,6 +55,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
   .foto :global(img:not(:only-child)) { flex-basis: 92%; }
   .corpo { padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 8px; }
   h2 { font-size: 32px; padding-right: 44px; color: var(--brand-strong); }
+  h2:focus { outline: none; }
   .foto:not([hidden]) + .corpo h2 { padding-right: 0; }
   .prezzo { font-size: 22px; font-weight: 600; color: var(--brand-strong); }
   .resa { display: flex; align-items: center; gap: 6px; align-self: flex-start; padding: 5px 10px; border-radius: 8px; background: var(--surface-tint); color: var(--brand-strong); font-size: 15px; }

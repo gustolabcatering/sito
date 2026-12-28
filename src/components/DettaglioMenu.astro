@@ -1,68 +1,146 @@
 ---
-// Finestra "Mostra menu": contenuto completo, allergeni e "Aggiungi". Una per menu, si apre da qualunque
-// pulsante con data-dentro="<id del menu>" (Specialità e Menu buffet). Va messa una volta sola nella pagina.
+// Finestra dei menu: una per gruppo, con il menu intero di ogni formato e uno slider per passare dall'uno all'altro
+// (Simone, 28/12/2026). Si apre sul formato giusto da qualunque pulsante con data-dentro="<id del menu>"
+// (Specialità e Menu buffet). Va messa una volta sola nella pagina.
+import Icona from './Icona.astro';
 import { img, euro, MENU } from '../lib/site.js';
 import { INTRO_GRUPPI, ALL_MENU_ELENCO, ALLERGENI_MENU } from '../data/menu-extra.js';
 const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', 'ap-su': 'menu-summer.webp', 'ap-wi': 'menu-winter.webp', cd: 'capodanno-scaloppine.svg', 'cd-pe': 'capodanno-pesce.svg' };
-const schede = MENU.flatMap((g) => g.menu.map((m) => {
-  const chiave = m.id in ALL_MENU_ELENCO ? m.id : m.id.split('-')[0];
+const LINGUETTA = { cd: 'Con scaloppine', 'cd-pe': 'Di pesce' }; // nomi brevi; gli altri usano il nome del formato
+const gruppi = MENU.map((g) => {
+  const k = g.menu[0].id.split('-')[0];
   return {
-    m, foto: FOTO[m.id] ?? FOTO[chiave], all: ALL_MENU_ELENCO[chiave]?.join('|') ?? '?',
-    nome: m.lungo ? m.lungo : `${g.gruppo.replace('Menu ', '')} ${m.nome}`,
-    allergeni: ALLERGENI_MENU[m.id] ?? INTRO_GRUPPI[g.gruppo]?.allergeni ?? null,
+    k, nome: k === 'cd' ? 'Menu di Capodanno' : g.gruppo, corto: g.gruppo.replace('Menu ', '').replace('Buffet ', ''),
+    formati: g.menu.map((m) => {
+      const chiave = m.id in ALL_MENU_ELENCO ? m.id : k, altri = g.menu.filter((x) => x !== m).flatMap((x) => x.voci);
+      return {
+        m, foto: FOTO[m.id] ?? FOTO[chiave], t: LINGUETTA[m.id] ?? m.nome,
+        allergeni: ALLERGENI_MENU[m.id] ?? INTRO_GRUPPI[g.gruppo]?.allergeni ?? null,
+        voci: m.voci.map((v) => {
+          if (v.startsWith('§')) return { sez: v.slice(1) };
+          // buffet: "1 kg di Pizzette di sfoglia (≈ 50 pz)" → quantità, nome e resa separati
+          const p = m.tipo === 'fisso' && v.match(/^([\d½,.]+(?: kg)?) (?:di )?(.+?)(?: \((≈ [^)]+)\))?$/);
+          // Capodanno: tra i due menu cambia un piatto solo, si evidenzia
+          return p ? { q: p[1], n: p[2], resa: p[3] } : { n: v, solo: k === 'cd' && !altri.includes(v) };
+        }),
+      };
+    }),
   };
-}));
+});
 ---
-{schede.map((s) => (
-  <dialog class="dett" data-all={s.all} data-tipo={s.m.tipo} data-prezzo={s.m.prezzo} data-sott={s.m.sott} id={`dett-${s.m.id}`} aria-labelledby={`dett-t-${s.m.id}`}>
-    <button type="button" class="x" data-dett-x aria-label="Chiudi">×</button>
-    <img src={img(s.foto)} alt="" loading="lazy" width="600" height="300" />
-    <div class="corpo">
-      <h2 id={`dett-t-${s.m.id}`}>{s.nome}</h2>
-      <p class="prezzo">{euro(s.m.prezzo)} <small>{s.m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
-      <p class="muted d-per"></p>
-      <p class="avv d-avv" hidden></p>
-      <h3>Il menu comprende</h3>
-      <ul class="voci">{s.m.voci.map((v) => v.startsWith('§') ? <li class="sez">{v.slice(1)}</li> : <li>{v}</li>)}</ul>
-      <p class="small muted">{s.allergeni ? `Allergeni: ${s.allergeni}.` : 'Allergeni da confermare: chiedili a noi prima di ordinare.'}</p>
+{gruppi.map((g) => (
+  <dialog class="dett" data-gruppo={g.k} aria-labelledby={`dett-t-${g.k}`}>
+    <div class="cima">
+      <h2 id={`dett-t-${g.k}`} tabindex="-1" autofocus>{g.nome}</h2>
+      <button type="button" class="x" data-dett-x aria-label="Chiudi">×</button>
+      {g.formati.length > 1 && (
+        <div class="linguette" role="tablist" aria-label="Scegli il menu">
+          {g.formati.map(({ m, t }, i) => <button type="button" role="tab" id={`ling-${m.id}`} aria-controls={`menu-${m.id}`} aria-selected={String(i === 0)} tabindex={i ? -1 : 0}>{t}{m.persone && <small>{m.persone} persone</small>}</button>)}
+        </div>
+      )}
     </div>
-    <div class="acq" data-acq data-t="m" data-i={s.m.id}><button type="button" class="btn btn-primary add">Aggiungi al preventivo</button></div>
+    <div class="pista">
+      {g.formati.map(({ m, foto, t, voci, allergeni }) => (
+        <section class="foglio" role="tabpanel" id={`menu-${m.id}`} aria-labelledby={g.formati.length > 1 ? `ling-${m.id}` : undefined} data-id={m.id} data-tipo={m.tipo} data-prezzo={m.prezzo} data-sott={m.sott}>
+          <div class="ph"><img src={img(foto)} alt="" loading="lazy" width="600" height="300" />{g.k !== 'cd' && <span class="label" aria-hidden="true"><small>{g.corto}</small>{t}</span>}</div>
+          <div class="corpo">
+            <p class="prezzo">{euro(m.prezzo)} <small>{m.tipo === 'persona' ? 'a persona' : 'il pacchetto'}</small></p>
+            <p class="muted d-per"></p>
+            <p class="avv d-avv" hidden></p>
+            <h3>Il menu comprende</h3>
+            <ul class="voci">{voci.map((v) => v.sez ? <li class="sez">{v.sez}</li> : (
+              <li class:list={{ quant: v.q, solo: v.solo }}>{v.q && <strong class="q">{v.q}</strong>}<span class="n">{v.n}</span>{v.resa && <span class="resa"><Icona nome="bilancia" size={16} />{v.resa}</span>}</li>
+            ))}</ul>
+            <p class="small muted">{allergeni ? `Allergeni: ${allergeni.replace(/\.$/, '')}.` : 'Allergeni da confermare: chiedili a noi prima di ordinare.'}</p>
+          </div>
+        </section>
+      ))}
+    </div>
+    <div class="piede">
+      {g.formati.map(({ m, t }, i) => <div class="acq" data-acq data-t="m" data-i={m.id} hidden={i > 0}><button type="button" class="btn btn-primary add">{g.formati.length > 1 && g.k !== 'cd' ? `Aggiungi ${t} al preventivo` : 'Aggiungi al preventivo'}</button></div>)}
+    </div>
   </dialog>
 ))}
 
 <script>
   import { leggiEvento, avvisiMenu } from '../lib/evento';
   const eur = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const fogliDi = (d: Element) => [...d.querySelectorAll<HTMLElement>('.foglio')];
+  // il formato in vista: linguetta accesa e il suo "Aggiungi" in basso
+  function segna(d: Element, n: number) {
+    d.querySelectorAll('[role=tab]').forEach((b, i) => { b.setAttribute('aria-selected', String(i === n)); (b as HTMLElement).tabIndex = i === n ? 0 : -1; });
+    d.querySelectorAll<HTMLElement>('.piede > .acq').forEach((a, i) => { a.hidden = i !== n; });
+    fogliDi(d).forEach((f, i) => f.setAttribute('aria-hidden', String(i !== n)));
+  }
+  function vai(d: Element, n: number, piano = true) {
+    const p = d.querySelector<HTMLElement>('.pista')!;
+    p.scrollTo({ left: n * p.clientWidth, behavior: piano && !calmo.matches ? 'smooth' : 'instant' });
+  }
+  document.querySelectorAll<HTMLDialogElement>('dialog.dett').forEach((d) => {
+    const p = d.querySelector<HTMLElement>('.pista')!, tab = [...d.querySelectorAll<HTMLElement>('[role=tab]')];
+    p.addEventListener('scroll', () => { if (p.clientWidth) segna(d, Math.round(p.scrollLeft / p.clientWidth)); }, { passive: true });
+    tab.forEach((b, i) => {
+      b.addEventListener('click', () => vai(d, i));
+      b.addEventListener('keydown', (ev) => {
+        const n = i + (ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0);
+        if (n !== i && tab[n]) { ev.preventDefault(); tab[n].focus({ preventScroll: true }); vai(d, n); }
+      });
+    });
+  });
   document.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-dentro]');
     if (b) {
-      const d = document.getElementById('dett-' + b.dataset.dentro) as HTMLDialogElement, k = d.dataset, e = leggiEvento();
-      d.querySelector('.d-per')!.textContent = k.tipo !== 'persona' ? k.sott! : e.persone >= 10 ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone' + (e.persone ? `: ${eur(+k.prezzo! * 10)}` : '');
-      const a = d.querySelector<HTMLElement>('.d-avv')!, parti = avvisiMenu(e);
-      a.hidden = !parti.length; a.textContent = '';
-      if (parti.length) { const f = document.createElement('strong'); f.textContent = parti.join(' '); a.append(f, ' Scrivici prima di ordinare: vediamo insieme come adattarlo.'); }
-      d.showModal(); d.scrollTop = 0;
+      const f = document.getElementById('menu-' + b.dataset.dentro)!, d = f.closest('dialog')!, e = leggiEvento(), fogli = fogliDi(d);
+      for (const x of fogli) {
+        const k = x.dataset;
+        x.querySelector('.d-per')!.textContent = k.tipo !== 'persona' ? k.sott! : e.persone >= 10 ? `${eur(+k.prezzo! * e.persone)} per ${e.persone} persone` : 'Ordine per almeno 10 persone' + (e.persone ? `: ${eur(+k.prezzo! * 10)}` : '');
+        const a = x.querySelector<HTMLElement>('.d-avv')!, parti = avvisiMenu(e);
+        a.hidden = !parti.length; a.textContent = '';
+        if (parti.length) { const g = document.createElement('strong'); g.textContent = parti.join(' '); a.append(g, ' Scrivici prima di ordinare: vediamo insieme come adattarlo.'); }
+      }
+      d.showModal();
+      fogli.forEach((x) => { x.scrollTop = 0; });
+      vai(d, fogli.indexOf(f), false); segna(d, fogli.indexOf(f));
     } else if (t.matches('dialog.dett') || t.closest('[data-dett-x]')) t.closest('dialog')!.close();
   });
 </script>
 
 <style>
-  h2 { font-size: 34px; color: var(--brand-strong); }
-  .prezzo { font-size: 24px; font-weight: 600; color: var(--brand-strong); line-height: 1.2; }
-  .prezzo small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
-  .avv { padding: 8px 12px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
-  .avv[hidden] { display: none; }
-  .dett { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 0; background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-float); }
+  .dett { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: hidden; border: 0; border-radius: var(--radius-md); padding: 0; background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-float); }
+  .dett[open] { display: flex; flex-direction: column; }
   .dett::backdrop { background: rgba(59, 42, 32, 0.45); }
-  .dett img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; }
-  .dett .x { position: sticky; top: 10px; z-index: 1; float: right; margin: 10px 10px -54px 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-card); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-float); }
-  .corpo { padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 4px; }
-  .corpo h3 { margin-top: 12px; font: 600 18px var(--font-sans); }
-  .voci { list-style: none; margin: 0 0 10px; padding: 0; }
-  .voci li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .cima { flex: none; position: relative; padding: 16px 20px 14px; }
+  h2 { font-size: 32px; line-height: 44px; padding-right: 52px; color: var(--brand-strong); }
+  h2:focus { outline: none; }
+  .x { position: absolute; top: 16px; right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-tint); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+  .linguette { display: flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 16px; background: var(--surface-tint); }
+  .linguette button { flex: 1; min-width: 0; min-height: 48px; padding: 4px 6px; border: 0; border-radius: 12px; background: none; color: var(--brand-strong); font: 600 16px/1.2 var(--font-sans); cursor: pointer; transition: background-color .15s, color .15s; }
+  .linguette small { display: block; margin-top: 1px; font-size: 13px; font-weight: 400; }
+  .linguette [aria-selected='true'] { background: var(--brand); color: var(--on-brand); }
+  .pista { flex: 1 1 auto; min-height: 0; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pista::-webkit-scrollbar { display: none; }
+  .foglio { flex: 0 0 100%; min-width: 0; overflow: hidden auto; scroll-snap-align: start; scroll-snap-stop: always; }
+  .ph { position: relative; }
+  .ph img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; background: var(--surface-tint); }
+  .label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(250, 244, 232, 0.94); border-radius: var(--radius-pill); padding: 6px 20px 8px; text-align: center; font: italic 600 26px/1 var(--font-display); color: var(--brand-strong); }
+  .label small { display: block; margin-bottom: 2px; font: 500 10px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .corpo { padding: 14px 20px 16px; }
+  .prezzo { font-size: 26px; font-weight: 600; color: var(--brand-strong); line-height: 1.2; }
+  .prezzo small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
+  .avv { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--brand); border-radius: var(--radius-sm); font-size: 15px; }
+  .avv[hidden], .acq[hidden] { display: none; }
+  h3 { margin-top: 12px; font: 600 17px var(--font-sans); }
+  .voci { list-style: none; margin: 2px 0 12px; padding: 0; }
+  .voci li { padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.35; }
   .voci .sez { padding-top: 14px; font-weight: 600; color: var(--brand-strong); }
-  .dett .acq { position: sticky; bottom: 0; margin: 0; padding: 12px 22px 14px; background: var(--surface-card); border-top: 1px solid var(--line); }
-  .dett .acq .btn { min-height: 48px; }
-  .dett .acq .add { width: 100%; }
-  @media (max-width: 719px) { h2 { font-size: 30px; } }
+  .voci .quant { display: flex; align-items: center; gap: 10px; }
+  .q { flex: 0 0 58px; font-weight: 600; color: var(--brand-strong); white-space: nowrap; }
+  .n { flex: 1; min-width: 0; }
+  .resa { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--brand-strong); }
+  .voci .solo { margin: 4px -10px; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--surface-tint); font-weight: 600; }
+  .piede { flex: none; padding: 12px 20px 14px; border-top: 1px solid var(--line); background: var(--surface-card); }
+  .piede .add { width: 100%; min-height: 48px; }
+  .piede :global(.stp) { min-height: 48px; }
+  @media (max-width: 719px) { h2 { font-size: 28px; } }
 </style>

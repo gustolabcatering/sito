@@ -1,15 +1,13 @@
 ---
 // Solo telefono, in Specialità (Simone, 28/12/2026): i menu in promozione in una riga, una card per menu.
-// Un tocco apre la scelta del formato, con "Mostra menu" (DettaglioMenu.astro) e "Aggiungi" (Carrello.astro).
+// Un tocco apre il menu intero (DettaglioMenu.astro), dove si passa da un formato all'altro.
 // Si vede solo senza scelte: con persone, evento, filtri o ricerca parla Consigliati.astro, che sa cosa consigliare.
 import { img, euro, MENU } from '../lib/site.js';
-import { INTRO_GRUPPI, MENU_FESTE } from '../data/menu-extra.js';
 const FOTO = { cl: 'menu-classico.webp', sa: 'menu-salato.webp', ap: 'menu-winter.webp', cd: 'capodanno-scaloppine.svg' };
 const menu = MENU.map((g) => {
   const k = g.menu[0].id.split('-')[0], min = Math.min(...g.menu.map((m) => m.prezzo)), uguali = g.menu.every((m) => m.prezzo === min), persona = g.menu[0].tipo === 'persona';
-  const testo = k === 'cd' ? MENU_FESTE.testo : INTRO_GRUPPI[g.gruppo]?.testo;
   if (!FOTO[k]) throw new Error(`Menu "${g.gruppo}": aggiungi la foto in MenuCompatti.astro`);
-  return { k, g, testo, persona, nome: k === 'cd' ? 'Menu di Capodanno' : g.gruppo.replace('Menu ', ''), prezzo: `${uguali ? '' : 'da '}${euro(min)}`, per: persona ? 'a persona' : `per ${Math.min(...g.menu.map((m) => m.persone))} persone` };
+  return { k, g, nome: k === 'cd' ? 'Menu di Capodanno' : g.gruppo.replace('Menu ', ''), prezzo: `${uguali ? '' : 'da '}${euro(min)}`, per: persona ? 'a persona' : `per ${Math.min(...g.menu.map((m) => m.persone))} persone` };
 });
 const formati = (n, k) => `${n} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' : 'formati'}`;
 ---
@@ -18,7 +16,7 @@ const formati = (n, k) => `${n} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' 
   <ul>
     {menu.map((m) => (
       <li data-dal={m.g.menu[0].dal} data-al={m.g.menu[0].al}>
-        <button type="button" class="mc" data-formati={m.k} aria-haspopup="dialog">
+        <button type="button" class="mc" data-dentro={m.g.menu[0].id} data-k={m.k} aria-haspopup="dialog">
           <img src={img(FOTO[m.k])} alt="" width="104" height="124" />
           <span class="b"><strong>{m.nome}</strong><span class="p">{m.prezzo}</span><span class="s">{m.per}</span><span class="f">{m.g.menu.length > 1 ? formati(m.g.menu.length, m.k) : 'Vedi'} ›</span></span>
         </button>
@@ -26,22 +24,6 @@ const formati = (n, k) => `${n} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' 
     ))}
   </ul>
 </section>
-{menu.map((m) => (
-  <dialog class="formati" id={`formati-${m.k}`} aria-labelledby={`fo-${m.k}`}>
-    <button type="button" class="x" data-fo-x aria-label="Chiudi">×</button>
-    <h2 id={`fo-${m.k}`}>{m.k === 'cd' ? m.nome : m.g.gruppo}</h2>
-    <p class="muted">{m.testo}</p>
-    <ul>
-      {m.g.menu.map((f) => (
-        <li>
-          <div class="r"><h3>{f.nome}</h3><p class="pr">{euro(f.prezzo)} <small>{m.persona ? 'a persona' : 'il pacchetto'}</small></p></div>
-          <div class="r"><p class="muted">{m.persona ? 'Ordine per almeno 10 persone' : f.sott}</p><button type="button" class="dentro" data-dentro={f.id} aria-haspopup="dialog" aria-label={`Mostra menu: ${m.nome} ${f.nome}`}>Mostra menu</button></div>
-          <div class="acq" data-acq data-t="m" data-i={f.id}><button type="button" class="btn btn-primary btn-sm add">Aggiungi al preventivo</button></div>
-        </li>
-      ))}
-    </ul>
-  </dialog>
-))}
 
 <script>
   import { leggiEvento, filtra } from '../lib/evento';
@@ -50,14 +32,10 @@ const formati = (n, k) => `${n} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' 
   function disegna() {
     const e = leggiEvento(), d = new Date(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     sez.querySelectorAll<HTMLElement>('li').forEach((l) => { l.hidden = !!l.dataset.dal && !(md >= l.dataset.dal && md <= l.dataset.al!); });
+    sez.querySelector<HTMLElement>('[data-k=ap]')!.dataset.dentro = md >= '05-01' && md <= '09-30' ? 'ap-su' : 'ap-wi'; // si apre su quella di stagione
     const si = vista() === 'tutti' && !cercato() && !e.persone && !e.tipo && !filtra(e);
     sez.hidden = !si; neg.classList.toggle('con-compatti', si);
   }
-  document.addEventListener('click', (ev) => {
-    const t = ev.target as HTMLElement, b = t.closest<HTMLElement>('[data-formati]');
-    if (b) { const d = document.getElementById('formati-' + b.dataset.formati) as HTMLDialogElement; d.showModal(); d.scrollTop = 0; }
-    else if (t.matches('dialog.formati') || t.closest('[data-fo-x]')) t.closest('dialog')!.close();
-  });
   sez.querySelector('.tutti')!.addEventListener('click', () => { mostra('menu'); document.getElementById('filtro-evento')!.scrollIntoView({ block: 'start' }); });
   for (const n of ['gl-cerca', 'gl-categoria', 'gl-evento', 'pageshow']) addEventListener(n, disegna);
   disegna();
@@ -72,7 +50,7 @@ const formati = (n, k) => `${n} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' 
   }
   .t { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .t h2 { font-size: 28px; color: var(--brand-strong); }
-  .tutti, .dentro { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .tutti { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand-strong); font: 500 16px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .compatti ul { list-style: none; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; margin: 4px -16px 0; padding: 0 16px 4px; }
   .compatti ul::-webkit-scrollbar { display: none; }
   .compatti li { flex: 0 0 272px; scroll-snap-align: start; } .compatti li[hidden] { display: none; }
@@ -84,14 +62,4 @@ const formati = (n, k) => `${n} ${k === 'ap' ? 'versioni' : k === 'cd' ? 'menu' 
   .mc .p { margin-top: 5px; font-size: 17px; font-weight: 600; color: var(--brand-strong); }
   .mc .s { color: var(--ink-muted); }
   .mc .f { margin-top: auto; font-weight: 500; color: var(--brand-strong); }
-  .formati { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 20px 20px 8px; background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-float); }
-  .formati::backdrop { background: rgba(59, 42, 32, 0.45); }
-  .formati h2 { font-size: 30px; color: var(--brand-strong); padding-right: 48px; }
-  .x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-tint); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
-  .formati ul { list-style: none; margin: 14px 0 0; padding: 0; }
-  .formati li { padding: 12px 0 14px; border-top: 1px solid var(--line); }
-  .r { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
-  .r h3 { font-size: 25px; }
-  .pr { font-size: 20px; font-weight: 600; color: var(--brand-strong); } .pr small { font-size: 15px; font-weight: 400; color: var(--ink-muted); }
-  .formati .acq { display: flex; flex-direction: column; } .formati .acq .add { width: 100%; min-height: 44px; }
 </style>
