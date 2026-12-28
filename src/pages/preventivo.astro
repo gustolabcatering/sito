@@ -14,7 +14,7 @@ const conto = gustino('<path d="M130 534Q104 552 96 540" ' + F + '/><circle cx="
 <Base title="Calcola preventivo" description="Calcola il preventivo per il tuo evento con GustoLab Catering Homemade: scegli prodotti e menu, poi invia la richiesta su WhatsApp o via email." current="preventivo" rapidi={false}>
   <style is:inline set:html={css}></style>
   <!-- in testata "Il tuo preventivo" resta visibile, segnato come pagina attiva (Header.astro) -->
-  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } #contenuto { padding: 0; }</style>
+  <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } .prev-app .fab { transition: opacity .18s ease, visibility .18s, background .15s; } .prev-app .fab.coperto { opacity: 0; visibility: hidden; } #contenuto { padding: 0; }</style>
   {/* preventivo vuoto o azzerato: la pagina spiega a cosa serve e da dove si parte. Si vede quando lo script del preventivo scrive .vuotoc */}
   <section class="wrap prev-vuoto" aria-labelledby="pv-t">
     <span class="posa" set:html={conto} />

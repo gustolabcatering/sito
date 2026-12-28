@@ -128,31 +128,27 @@ const schema = {
     {rapidi && <Contatti />}
     {rapidi && <Carrello />}
     <script>
-      // Su telefono il pulsante dell'assistente si sposta quando coprirebbe un pulsante della pagina
-      // ("Aggiungi", "Avanti: i tuoi dati"…): sopra o sotto, dove serve meno spazio.
+      // Su telefono il pulsante dell'assistente resta sempre alla stessa altezza. Se a pagina ferma coprirebbe
+      // un pulsante ("Aggiungi", "Avanti: i tuoi dati"…) sfuma sul posto e torna appena c'è spazio: non si sposta mai.
       const fab = document.querySelector<HTMLElement>('.contatti-rapidi .fab, .prev-app .fab');
       if (fab) {
         const stretto = matchMedia('(max-width: 719px)');
         const SEL = 'main .btn, main .add, main .acq, main .cta, main .fatto, main .prev-app .tot, main .pcard .pani, main .pcard .mix, main button[type="submit"]';
-        fab.style.transition = 'translate .15s ease, background .15s';
-        let dy = 0, t = 0;
-        const sposta = () => {
-          let nuovo = 0;
-          if (stretto.matches && fab.getAttribute('aria-expanded') !== 'true') {
-            const f = fab.getBoundingClientRect(), su = f.top - dy, giu = f.bottom - dy, M = 8;
-            const ost = [...document.querySelectorAll<HTMLElement>(SEL)].filter((e) => !e.contains(fab) && !fab.contains(e))
-              .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height && r.right > f.left && r.left < f.right);
-            const libero = (d: number) => su + d >= innerHeight / 3 && giu + d <= innerHeight - M && !ost.some((r) => r.bottom > su + d && r.top < giu + d);
-            const prove = [0, ...ost.flatMap((r) => [r.top - M - giu, r.bottom + M - su])].sort((a, b) => Math.abs(a) - Math.abs(b));
-            nuovo = prove.find(libero) ?? 0;
-          }
-          if (Math.abs(nuovo - dy) < 1) return;
-          dy = nuovo; fab.style.translate = dy ? `0 ${Math.round(dy)}px` : '';
+        let t = 0;
+        const controlla = () => {
+          const f = fab.getBoundingClientRect();
+          const copre = stretto.matches && fab.getAttribute('aria-expanded') !== 'true' && !fab.matches(':focus-visible')
+            && [...document.querySelectorAll<HTMLElement>(SEL)].some((e) => {
+              if (e.contains(fab) || fab.contains(e)) return false;
+              const r = e.getBoundingClientRect();
+              return r.width > 0 && r.height > 0 && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom;
+            });
+          (fab.closest('.contatti-rapidi') ?? fab).classList.toggle('coperto', copre);
         };
-        const poi = () => { clearTimeout(t); t = window.setTimeout(sposta, 200); };
+        const poi = () => { clearTimeout(t); t = window.setTimeout(controlla, 200); };
         addEventListener('scroll', poi, { passive: true }); addEventListener('resize', poi); addEventListener('load', poi);
         document.addEventListener('click', poi); addEventListener('gl-voci', poi);
-        document.addEventListener('transitionend', (e) => { if (e.target !== fab) poi(); }); // blocchi che compaiono scorrendo
+        document.addEventListener('transitionend', (e) => { if (!fab.parentElement!.contains(e.target as Node)) poi(); }); // blocchi che compaiono scorrendo
       }
     </script>
     <script>
