@@ -1,6 +1,22 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+
+// Astro mette "noindex" nelle pagine di rimando: lo togliamo, così Google legge solo "la pagina si è spostata qui"
+// (rimando immediato + canonical) e passa alle pagine nuove il valore dei vecchi indirizzi. (Simone, 28/12/2026)
+const rimandiSenzaNoindex = {
+  name: 'rimandi-senza-noindex',
+  hooks: {
+    'astro:build:done': async (/** @type {{ dir: URL }} */ { dir }) => {
+      for (const f of await readdir(dir, { recursive: true })) {
+        if (!f.endsWith('.html')) continue;
+        const file = new URL(f.split(/[\\/]/).map(encodeURIComponent).join('/'), dir), html = await readFile(file, 'utf8');
+        if (html.includes('http-equiv="refresh"')) await writeFile(file, html.replace('<meta name="robots" content="noindex">', ''));
+      }
+    },
+  },
+};
 
 // SITO PUBBLICO su https://www.gustolab.it (dal 21 dicembre 2026).
 // Il dominio è impostato in GitHub → Settings → Pages → Custom domain (e in public/CNAME).
@@ -9,7 +25,7 @@ export default defineConfig({
   base: '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (p) => !/\/preventivo\/$/.test(p) })],
+  integrations: [sitemap({ filter: (p) => !/\/preventivo\/$/.test(p) }), rimandiSenzaNoindex],
   // Vecchi indirizzi del sito su Google Sites → pagine nuove (chi ha i vecchi link o li trova su Google non vede un errore)
   redirects: {
     '/home-page': '/',
