@@ -44,8 +44,8 @@ export const RICETTE = [
         'Aggiungi l\'uovo e mescola bene.',
         'Solo adesso unisci la farina tutta insieme e impasta fino a ottenere un panetto liscio.',
       ] },
-      { brevi: ['Copri il panetto', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
-        'Schiaccia un po\' il panetto e coprilo bene.',
+      { brevi: ['Avvolgi nella pellicola', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
+        'Schiaccia un po\' il panetto e avvolgilo nella pellicola.',
         'Lascialo riposare in frigo per almeno 2 ore. Se vuoi prepararlo in anticipo, si conserva in frigo un paio di giorni.',
         'Tiralo fuori 30-45 minuti prima di iniziare a lavorarlo.',
       ] },
