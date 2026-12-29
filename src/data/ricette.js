@@ -24,7 +24,7 @@ export const RICETTE = [
     ],
     storia: [
       'La pasta frolla è l\'impasto di casa per eccellenza: pochi ingredienti, sempre gli stessi, e un profumo di burro che si sente già dalla porta.',
-      'La nostra è una sola: con lo stesso impasto prepariamo le crostate e i biscotti. Cambiano lo spessore, la forma e il tempo in forno.',
+      'Noi la usiamo per i biscotti e anche per le crostate: l\'impasto è lo stesso, cambia la forma.',
       'Il segreto è non avere fretta. Dopo due ore in frigo il burro torna sodo, la frolla si stende meglio e i biscotti tengono la forma.',
     ],
     dosi: 'Circa 50 biscotti', // ricavato: impasto crudo circa 1,1 kg, 1 kg cotto ≈ 50 pezzi. Da verificare
