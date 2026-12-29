@@ -29,20 +29,20 @@ export const RICETTE = [
     ],
     dosi: 'Circa 25 biscotti', // mezza dose (Simone 29/12): impasto crudo circa 550 g, 1 kg cotto ≈ 50 pezzi. Da verificare
     pezziPerKg: 50, // Simone 21/12
-    prontoIn: '3 ore e 30 minuti', // 2 ore in frigo + 30-45 minuti fuori + 20 di forno + lavorazione stimata. Da confermare
-    facilita: 'Facile', // da confermare
+    prontoIn: '3 ore e 30 minuti', // 2 ore in frigo + 30-45 minuti fuori + 20 di forno + lavorazione. Confermato da Simone 29/12
+    facilita: 'Media',
     stagione: 'Tutte le stagioni',
     forno: 'Ventilato a 170\u00a0°C',
     tempo: '20 minuti',
     ingredienti: [
-      { gruppo: 'Pasta frolla', voci: ['250 g di farina', '125 g di burro', '125 g di zucchero', '1 uovo', '1 puntina di lievito per dolci', 'Scorza di limone o vaniglia'] },
+      { gruppo: 'Pasta frolla', voci: ['250 g di farina', '125 g di burro morbido', '125 g di zucchero', '1 uovo', 'Scorza di limone o vaniglia'] },
     ],
     // Dosi, riposo, spessore e cottura di Simone (28/12/2026). Procedimento di Simone (29/12/2026).
     procedimento: [
-      { brevi: ['Lavora burro e zucchero', 'Aggiungi uovo e aroma', 'Unisci farina e lievito'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
-        'Lavora il burro con lo zucchero, finché sono ben amalgamati.',
-        'Aggiungi l\'uovo e la scorza di limone o la vaniglia e mescola bene.',
-        'Solo adesso unisci la farina tutta insieme, con il lievito, e impasta fino a ottenere un panetto liscio.',
+      { brevi: ['Lavora burro, zucchero e aroma', 'Aggiungi l\'uovo', 'Unisci la farina'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
+        'Lavora il burro morbido con lo zucchero e la scorza di limone o la vaniglia, finché è tutto ben amalgamato.',
+        'Aggiungi l\'uovo e mescola bene.',
+        'Solo adesso unisci la farina tutta insieme e impasta fino a ottenere un panetto liscio.',
       ] },
       { brevi: ['Copri il panetto', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
         'Schiaccia un po\' il panetto e coprilo bene.',
@@ -59,7 +59,7 @@ export const RICETTE = [
         'Lasciali raffreddare sulla teglia: appena sfornati sono fragili.',
       ] },
     ],
-    conservazione: 'Da confermare',
+    conservazione: '3-4 giorni in una scatola di latta ben chiusa. Meglio non congelarli: perdono fragranza',
     recensioni: [],
   },
   {
