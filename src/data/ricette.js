@@ -25,11 +25,11 @@ export const RICETTE = [
     storia: [
       'La pasta frolla è l\'impasto di casa per eccellenza: pochi ingredienti, sempre gli stessi, e un profumo di burro che si sente già dalla porta.',
       'Noi la usiamo per i biscotti e anche per le crostate: l\'impasto è lo stesso, cambia la forma.',
-      'Il segreto è non avere fretta. Dopo due ore in frigo il burro torna sodo, la frolla si stende meglio e i biscotti tengono la forma.',
+      'Il segreto è non avere fretta. La frolla riposa in frigo almeno due ore, poi la tiriamo fuori un po\' prima di stenderla, così torna facile da lavorare.',
     ],
     dosi: 'Circa 50 biscotti', // ricavato: impasto crudo circa 1,1 kg, 1 kg cotto ≈ 50 pezzi. Da verificare
     pezziPerKg: 50, // Simone 21/12
-    prontoIn: '3 ore', // 2 ore di riposo + 20 minuti di forno + lavorazione stimata. Da confermare
+    prontoIn: '3 ore e 30 minuti', // 2 ore in frigo + 30-45 minuti fuori + 20 di forno + lavorazione stimata. Da confermare
     facilita: 'Facile', // da confermare
     stagione: 'Tutte le stagioni',
     forno: 'Ventilato a 170\u00a0°C',
@@ -37,16 +37,17 @@ export const RICETTE = [
     ingredienti: [
       { gruppo: 'Pasta frolla', voci: ['500 g di farina', '250 g di burro', '250 g di zucchero', '2 uova', '1 puntina di lievito per dolci', 'Scorza di limone o vaniglia'] },
     ],
-    // Dosi, riposo, spessore e cottura di Simone (28/12/2026). Ordine dei passaggi da confermare.
+    // Dosi, riposo, spessore e cottura di Simone (28/12/2026). Procedimento di Simone (29/12/2026).
     procedimento: [
-      { brevi: ['Lavora burro, farina e lievito', 'Aggiungi zucchero e aroma', 'Unisci le uova'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
-        'Lavora il burro a pezzetti con la farina e il lievito, finché il composto sembra sabbia grossa.',
-        'Aggiungi lo zucchero e la scorza di limone o la vaniglia.',
-        'Unisci le uova e impasta solo il tempo di ottenere un panetto liscio.',
+      { brevi: ['Lavora burro e zucchero', 'Aggiungi uova e aroma', 'Unisci farina e lievito'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
+        'Lavora il burro con lo zucchero, finché sono ben amalgamati.',
+        'Aggiungi le uova e la scorza di limone o la vaniglia e mescola bene.',
+        'Solo adesso unisci la farina tutta insieme, con il lievito, e impasta fino a ottenere un panetto liscio.',
       ] },
-      { brevi: ['Copri il panetto', 'Lascia riposare in frigo'], fase: 'Il riposo', passi: [
+      { brevi: ['Copri il panetto', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
         'Schiaccia un po\' il panetto e coprilo bene.',
-        'Lascialo riposare in frigo per almeno 2 ore.',
+        'Lascialo riposare in frigo per almeno 2 ore. Se vuoi prepararlo in anticipo, si conserva in frigo un paio di giorni.',
+        'Tiralo fuori 30-45 minuti prima di iniziare a lavorarlo.',
       ] },
       { brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
         'Stendi la frolla con il mattarello, a uno spessore di 5-6\u00a0mm al massimo.',
