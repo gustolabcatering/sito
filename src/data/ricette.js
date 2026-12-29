@@ -10,6 +10,58 @@ import catalogo from './catalogo.json';
 
 export const RICETTE = [
   {
+    slug: 'biscotti-di-pasta-frolla',
+    prodotto: 'Biscotti',
+    titolo: 'Biscotti di pasta frolla',
+    sottotitolo: 'Burro, farina, zucchero e uova: la frolla di casa, da stendere e tagliare nella forma che preferisci.',
+    // Niente `novita`: i biscotti sono già nel listino.
+    cucina: 'Italiana',
+    paroleChiave: ['biscotti di pasta frolla', 'pasta frolla', 'biscotti fatti in casa', 'dolci da buffet'],
+    // pubblicata: data del giorno in cui va online
+    foto: [
+      { file: 'biscotti-frolla-1.webp', t: 'Le nostre forme', alt: 'Biscotti di pasta frolla chiara e al cacao in forme diverse, alcuni farciti e spolverati di zucchero a velo' },
+      { file: 'chi-treccine.webp', t: 'Al lavoro', alt: 'Mani che intrecciano cordoncini di frolla chiara e al cacao su un piano infarinato' },
+    ],
+    storia: [
+      'La pasta frolla è l\'impasto di casa per eccellenza: pochi ingredienti, sempre gli stessi, e un profumo di burro che si sente già dalla porta.',
+      'La nostra è una sola: con lo stesso impasto prepariamo le crostate e i biscotti. Cambiano lo spessore, la forma e il tempo in forno.',
+      'Il segreto è non avere fretta. Dopo due ore in frigo il burro torna sodo, la frolla si stende meglio e i biscotti tengono la forma.',
+    ],
+    dosi: 'Circa 50 biscotti', // ricavato: impasto crudo circa 1,1 kg, 1 kg cotto ≈ 50 pezzi. Da verificare
+    pezziPerKg: 50, // Simone 21/12
+    prontoIn: '3 ore', // 2 ore di riposo + 20 minuti di forno + lavorazione stimata. Da confermare
+    facilita: 'Facile', // da confermare
+    stagione: 'Tutte le stagioni',
+    forno: 'Ventilato a 170\u00a0°C',
+    tempo: '20 minuti',
+    ingredienti: [
+      { gruppo: 'Pasta frolla', voci: ['500 g di farina', '250 g di burro', '250 g di zucchero', '2 uova', '1 puntina di lievito per dolci', 'Scorza di limone o vaniglia'] },
+    ],
+    // Dosi, riposo, spessore e cottura di Simone (28/12/2026). Ordine dei passaggi da confermare.
+    procedimento: [
+      { brevi: ['Lavora burro, farina e lievito', 'Aggiungi zucchero e aroma', 'Unisci le uova'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
+        'Lavora il burro a pezzetti con la farina e il lievito, finché il composto sembra sabbia grossa.',
+        'Aggiungi lo zucchero e la scorza di limone o la vaniglia.',
+        'Unisci le uova e impasta solo il tempo di ottenere un panetto liscio.',
+      ] },
+      { brevi: ['Copri il panetto', 'Lascia riposare in frigo'], fase: 'Il riposo', passi: [
+        'Schiaccia un po\' il panetto e coprilo bene.',
+        'Lascialo riposare in frigo per almeno 2 ore.',
+      ] },
+      { brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
+        'Stendi la frolla con il mattarello, a uno spessore di 5-6\u00a0mm al massimo.',
+        'Taglia i biscotti con le formine. Rimpasta i ritagli e stendili di nuovo.',
+        'Disponili su una teglia con carta forno, un po\' distanziati.',
+      ] },
+      { brevi: ['Cuoci in forno', 'Lascia raffreddare'], fase: 'Cottura', passi: [
+        'Cuoci in forno ventilato già caldo a 170\u00a0°C per 20 minuti. Se i biscotti sono piccoli, controllali qualche minuto prima.',
+        'Lasciali raffreddare sulla teglia: appena sfornati sono fragili.',
+      ] },
+    ],
+    conservazione: 'Da confermare',
+    recensioni: [],
+  },
+  {
     slug: 'brookies',
     prodotto: 'Brookies',
     titolo: 'Brookies',

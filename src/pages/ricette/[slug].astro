@@ -76,6 +76,7 @@ const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
         <div class="acquista card">
           <p class="price">{prezzo(p.p, p.u)}</p>
           {r.personePerKg && <p class="small muted">1 kg ≈ {r.personePerKg} porzioni</p>}
+          {r.pezziPerKg && <p class="small muted">1 kg ≈ {r.pezziPerKg} pezzi</p>}
           <div class="acq" data-acq data-t="p" data-i={idCarrello(p.n)}>
             <button type="button" class="btn btn-primary add">+ Aggiungi al preventivo</button>
           </div>
