@@ -27,7 +27,7 @@ export const RICETTE = [
       'Noi la usiamo per i biscotti e anche per le crostate: l\'impasto è lo stesso, cambia la forma.',
       'Il segreto è non avere fretta. La frolla riposa in frigo almeno due ore, poi la tiriamo fuori un po\' prima di stenderla, così torna facile da lavorare.',
     ],
-    dosi: 'Circa 50 biscotti', // ricavato: impasto crudo circa 1,1 kg, 1 kg cotto ≈ 50 pezzi. Da verificare
+    dosi: 'Circa 25 biscotti', // mezza dose (Simone 29/12): impasto crudo circa 550 g, 1 kg cotto ≈ 50 pezzi. Da verificare
     pezziPerKg: 50, // Simone 21/12
     prontoIn: '3 ore e 30 minuti', // 2 ore in frigo + 30-45 minuti fuori + 20 di forno + lavorazione stimata. Da confermare
     facilita: 'Facile', // da confermare
@@ -35,13 +35,13 @@ export const RICETTE = [
     forno: 'Ventilato a 170\u00a0°C',
     tempo: '20 minuti',
     ingredienti: [
-      { gruppo: 'Pasta frolla', voci: ['500 g di farina', '250 g di burro', '250 g di zucchero', '2 uova', '1 puntina di lievito per dolci', 'Scorza di limone o vaniglia'] },
+      { gruppo: 'Pasta frolla', voci: ['250 g di farina', '125 g di burro', '125 g di zucchero', '1 uovo', '1 puntina di lievito per dolci', 'Scorza di limone o vaniglia'] },
     ],
     // Dosi, riposo, spessore e cottura di Simone (28/12/2026). Procedimento di Simone (29/12/2026).
     procedimento: [
-      { brevi: ['Lavora burro e zucchero', 'Aggiungi uova e aroma', 'Unisci farina e lievito'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
+      { brevi: ['Lavora burro e zucchero', 'Aggiungi uovo e aroma', 'Unisci farina e lievito'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
         'Lavora il burro con lo zucchero, finché sono ben amalgamati.',
-        'Aggiungi le uova e la scorza di limone o la vaniglia e mescola bene.',
+        'Aggiungi l\'uovo e la scorza di limone o la vaniglia e mescola bene.',
         'Solo adesso unisci la farina tutta insieme, con il lievito, e impasta fino a ottenere un panetto liscio.',
       ] },
       { brevi: ['Copri il panetto', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
