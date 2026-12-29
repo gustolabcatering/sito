@@ -19,6 +19,8 @@ export const RICETTE = [
     paroleChiave: ['biscotti di pasta frolla', 'pasta frolla', 'biscotti fatti in casa', 'dolci da buffet'],
     // pubblicata: data del giorno in cui va online
     foto: [
+      { file: 'biscotti-frolla-cioccolato.webp', t: 'Con il cioccolato', alt: 'Biscotti di pasta frolla a cuore, stella e campana, intinti nel cioccolato fondente o decorati a righe' },
+      { file: 'biscotti-frolla-confettura.webp', t: 'Con la confettura', alt: 'Biscotti di pasta frolla a stella farciti con confettura rossa e biscotti al cacao glassati di bianco' },
       { file: 'biscotti-frolla-1.webp', t: 'Le nostre forme', alt: 'Biscotti di pasta frolla chiara e al cacao in forme diverse, alcuni farciti e spolverati di zucchero a velo' },
       { file: 'chi-treccine.webp', t: 'Al lavoro', alt: 'Mani che intrecciano cordoncini di frolla chiara e al cacao su un piano infarinato' },
     ],
@@ -59,6 +61,7 @@ export const RICETTE = [
         'Lasciali raffreddare sulla teglia: appena sfornati sono fragili.',
       ] },
     ],
+    noteAllergeni: 'Se li decori con il cioccolato, controlla l\'etichetta: può contenere soia.',
     conservazione: '3-4 giorni in una scatola di latta ben chiusa. Meglio non congelarli: perdono fragranza',
     recensioni: [],
   },
