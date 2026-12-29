@@ -15,6 +15,11 @@ export const RICETTE = [
     titolo: 'Brookies',
     sottotitolo: 'Metà brownie, metà cookie: due classici del cioccolato in un solo quadrotto.',
     novita: {},
+    // Solo per Google (dati strutturati): cucina, parole chiave, data di pubblicazione, data dei video.
+    cucina: 'Americana',
+    paroleChiave: ['brookies', 'brownie e cookie', 'dolci al cioccolato', 'dolci da buffet'],
+    pubblicata: '2026-12-21',
+    videoDal: '2026-12-27T08:16:08+01:00', // da aggiornare quando si sostituiscono i video
     foto: [
       { file: 'brookies-1.webp', t: 'Il taglio', alt: 'Quadrotti di brookies impilati: base scura di brownie e copertura dorata di cookie con gocce di cioccolato' },
       { file: 'brookies-2.webp', t: 'Appena tagliati', alt: 'Brookies tagliati a quadrotti su un tagliere di legno, con gocce di cioccolato intorno' },
@@ -41,23 +46,24 @@ export const RICETTE = [
     // Procedimento a fasi (adattato alla teglia 22×32 di GustoLab). Ogni fase: titolo e passaggi.
     // `usa`: gruppo di ingredienti della fase (richiamato su mobile). `video`: nome del file in public/video/ricette/ senza
     // estensione (servono .mp4 16:9 senza audio e .webp come copertina); senza `video` la fase mostra solo il testo.
+    // `brevi`: titolo breve di ogni passaggio, nello stesso ordine, e `durataVideo` in secondi: li legge Google.
     procedimento: [
-      { video: 'brookies-1-v3', fase: 'L\'impasto cookie', usa: 'Copertura cookie', passi: [
+      { video: 'brookies-1-v3', durataVideo: 23, brevi: ['Lavora burro e zuccheri', 'Aggiungi uovo e vaniglia', 'Unisci farina, lievito e gocce'], fase: 'L\'impasto cookie', usa: 'Copertura cookie', passi: [
         'Lavora con una spatola il burro morbido con lo zucchero di canna e quello semolato, finché il composto è liscio.',
         'Aggiungi l\'uovo e la vaniglia e mescola bene.',
         'Unisci farina e lievito fino ad avere un impasto compatto, poi incorpora le gocce di cioccolato. Tienilo da parte.',
       ] },
-      { video: 'brookies-2-v3', fase: 'La base brownie', usa: 'Base brownie', passi: [
+      { video: 'brookies-2-v3', durataVideo: 23, brevi: ['Sciogli cioccolato e burro', 'Sbatti le uova con gli zuccheri', 'Unisci farina, cacao e gocce'], fase: 'La base brownie', usa: 'Base brownie', passi: [
         'Sciogli il cioccolato fondente a bagnomaria; quando inizia a fondere aggiungi il burro a pezzetti e mescola finché è tutto liscio.',
         'In un\'altra ciotola sbatti con la frusta le uova con i due zuccheri e la vaniglia, poi versa il cioccolato fuso.',
         'Setaccia farina e cacao nella ciotola, mescola fino a un impasto omogeneo e aggiungi le gocce di cioccolato.',
       ] },
-      { video: 'brookies-3-v3', fase: 'In teglia', usa: 'In superficie', passi: [
+      { video: 'brookies-3-v3', durataVideo: 23, brevi: ['Versa il brownie in teglia', 'Distribuisci l\'impasto cookie', 'Cospargi con le gocce'], fase: 'In teglia', usa: 'In superficie', passi: [
         'Fodera la teglia 22×32 con carta forno, versa il brownie e livellalo.',
         'Distribuisci sopra l\'impasto cookie a piccoli pezzi, senza preoccuparti di coprire tutto in modo regolare.',
         'Cospargi la superficie con 85\u00a0g di gocce di cioccolato fondente.',
       ] },
-      { video: 'brookies-4-v4', fase: 'Cottura e taglio', passi: [
+      { video: 'brookies-4-v4', durataVideo: 19, brevi: ['Cuoci in forno', 'Lascia raffreddare', 'Taglia a quadrotti'], fase: 'Cottura e taglio', passi: [
         'Cuoci in forno ventilato già caldo a 170\u00a0°C per 40 minuti.',
         'Lascia raffreddare del tutto nella teglia prima di tagliare: così i quadrotti restano compatti.',
         'Taglia a quadrotti.',

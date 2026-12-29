@@ -22,6 +22,18 @@ const durata = (t = '') => {
   return h || m ? `PT${h ? h + 'H' : ''}${m ? m + 'M' : ''}` : undefined;
 };
 const pagina = new URL(Astro.url.pathname, Astro.site).href;
+const minuti = (t = '') => +(t.match(/(\d+)\s*or[ae]/)?.[1] ?? 0) * 60 + +(t.match(/(\d+)\s*minut/)?.[1] ?? 0);
+const prep = minuti(r.prontoIn) - minuti(r.tempo); // preparazione = tempo totale meno cottura
+const fileVideo = (nome) => new URL(u(`/video/ricette/${nome}`), Astro.site).href;
+const videoRicetta = r.procedimento.filter((f) => f.video && r.videoDal).map((f) => ({
+  '@type': 'VideoObject',
+  name: `${r.titolo}: ${f.fase}`,
+  description: f.passi.join(' '),
+  thumbnailUrl: fileVideo(`${f.video}.webp`),
+  contentUrl: fileVideo(`${f.video}.mp4`),
+  uploadDate: r.videoDal,
+  duration: f.durataVideo ? `PT${f.durataVideo}S` : undefined,
+}));
 const schemaRicetta = {
   '@context': 'https://schema.org',
   '@type': 'Recipe',
@@ -31,13 +43,18 @@ const schemaRicetta = {
   author: { '@type': 'Organization', name: 'GustoLab Catering Homemade', url: Astro.site?.toString() },
   inLanguage: 'it',
   recipeCategory: categoriaRicetta(r) || undefined,
+  recipeCuisine: r.cucina,
+  keywords: r.paroleChiave?.join(', '),
+  datePublished: r.pubblicata,
   recipeYield: r.dosi ?? undefined,
   totalTime: durata(r.prontoIn),
+  prepTime: r.tempo && prep > 0 ? `PT${prep}M` : undefined,
   cookTime: durata(r.tempo),
+  video: videoRicetta.length ? videoRicetta : undefined,
   recipeIngredient: r.ingredienti.flatMap((g) => g.voci),
   recipeInstructions: r.procedimento.map((f, i) => ({
     '@type': 'HowToSection', name: f.fase,
-    itemListElement: f.passi.map((text) => ({ '@type': 'HowToStep', text, url: `${pagina}#fase-${i + 1}` })),
+    itemListElement: f.passi.map((text, k) => ({ '@type': 'HowToStep', name: f.brevi?.[k], text, url: `${pagina}#fase-${i + 1}` })),
   })),
 };
 const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
