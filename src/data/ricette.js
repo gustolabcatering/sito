@@ -17,7 +17,8 @@ export const RICETTE = [
     // Niente `novita`: i biscotti sono già nel listino.
     cucina: 'Italiana',
     paroleChiave: ['biscotti di pasta frolla', 'pasta frolla', 'biscotti fatti in casa', 'dolci da buffet'],
-    // pubblicata: data del giorno in cui va online
+    pubblicata: '2026-12-30',
+    videoDal: '2026-12-30T07:15:00+01:00',
     foto: [
       { file: 'biscotti-frolla-cioccolato.webp', t: 'Con il cioccolato', alt: 'Biscotti di pasta frolla a cuore, stella e campana, intinti nel cioccolato fondente o decorati a righe' },
       { file: 'biscotti-frolla-confettura.webp', t: 'Con la confettura', alt: 'Biscotti di pasta frolla a stella farciti con confettura rossa e biscotti al cacao glassati di bianco' },
@@ -41,22 +42,22 @@ export const RICETTE = [
     ],
     // Dosi, riposo, spessore e cottura di Simone (28/12/2026). Procedimento di Simone (29/12/2026).
     procedimento: [
-      { brevi: ['Lavora burro, zucchero e aroma', 'Aggiungi l\'uovo', 'Unisci la farina'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
+      { video: 'biscotti-di-pasta-frolla-1', durataVideo: 20, brevi: ['Lavora burro, zucchero e aroma', 'Aggiungi l\'uovo', 'Unisci la farina'], fase: 'L\'impasto', usa: 'Pasta frolla', passi: [
         'Lavora il burro morbido con lo zucchero e la scorza di limone o la vaniglia, finché è tutto ben amalgamato.',
         'Aggiungi l\'uovo e mescola bene.',
         'Solo adesso unisci la farina tutta insieme e impasta fino a ottenere un panetto liscio.',
       ] },
-      { brevi: ['Avvolgi nella pellicola', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
+      { video: 'biscotti-di-pasta-frolla-2', durataVideo: 15, brevi: ['Avvolgi nella pellicola', 'Lascia riposare in frigo', 'Tira fuori la frolla'], fase: 'Il riposo', passi: [
         'Schiaccia un po\' il panetto e avvolgilo nella pellicola.',
         'Lascialo riposare in frigo per almeno 2 ore. Se vuoi prepararlo in anticipo, si conserva in frigo un paio di giorni.',
         'Tiralo fuori 30-45 minuti prima di iniziare a lavorarlo.',
       ] },
-      { brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
+      { video: 'biscotti-di-pasta-frolla-3', durataVideo: 22, brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
         'Stendi la frolla con il mattarello, a uno spessore di 5-6\u00a0mm al massimo.',
         'Taglia i biscotti con le formine. Rimpasta i ritagli e stendili di nuovo.',
         'Disponili su una teglia con carta forno, un po\' distanziati.',
       ] },
-      { brevi: ['Cuoci in forno', 'Lascia raffreddare'], fase: 'Cottura', passi: [
+      { video: 'biscotti-di-pasta-frolla-4', durataVideo: 18, brevi: ['Cuoci in forno', 'Lascia raffreddare'], fase: 'Cottura', passi: [
         'Cuoci in forno ventilato già caldo a 170\u00a0°C per 20 minuti. Se i biscotti sono piccoli, controllali qualche minuto prima.',
         'Lasciali raffreddare sulla teglia: appena sfornati sono fragili.',
       ] },
