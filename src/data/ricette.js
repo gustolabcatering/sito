@@ -25,10 +25,11 @@ export const RICETTE = [
       { file: 'biscotti-frolla-1.webp', t: 'Le nostre forme', alt: 'Biscotti di pasta frolla chiara e al cacao in forme diverse, alcuni farciti e spolverati di zucchero a velo' },
       { file: 'chi-treccine.webp', t: 'Al lavoro', alt: 'Mani che intrecciano cordoncini di frolla chiara e al cacao su un piano infarinato' },
     ],
+    // Fonti (30/12/2026): Artusi n. 589 su Liber Liber, Scappi "Opera" 1570. L'origine a Venezia è tradizione, non documentata: lasciare "si racconta".
     storia: [
-      'La pasta frolla è l\'impasto di casa per eccellenza: pochi ingredienti, sempre gli stessi, e un profumo di burro che si sente già dalla porta.',
-      'Noi la usiamo per i biscotti e anche per le crostate: l\'impasto è lo stesso, cambia la forma.',
-      'Il segreto è non avere fretta. La frolla riposa in frigo almeno due ore, poi la tiriamo fuori un po\' prima di stenderla, così torna facile da lavorare.',
+      'La pasta frolla non ha un inventore né una data di nascita. Si racconta che un impasto simile girasse a Venezia già dopo l\'anno Mille, quando dall\'Oriente cominciò ad arrivare lo zucchero, allora raro e prezioso.',
+      'Nel 1570 Bartolomeo Scappi, cuoco dei papi a Roma, riempì di crostate il suo grande libro di cucina. Tre secoli dopo Pellegrino Artusi portò la frolla nelle case, con tre ricette diverse. Una è quasi la nostra: 250 g di farina, 125 g di burro, poco meno zucchero e un tuorlo in più.',
+      'Noi la usiamo per i biscotti e per le crostate: l\'impasto è lo stesso, cambia la forma. Il segreto è non avere fretta e lasciarla riposare, poi ognuno sceglie la formina che preferisce.',
     ],
     dosi: 'Circa 25 biscotti', // mezza dose (Simone 29/12): impasto crudo circa 550 g, 1 kg cotto ≈ 50 pezzi. Da verificare
     pezziPerKg: 50, // Simone 21/12
