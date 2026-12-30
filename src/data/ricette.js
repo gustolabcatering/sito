@@ -84,10 +84,11 @@ export const RICETTE = [
       { file: 'brookies-3.webp', t: 'Pronti per la festa', alt: 'Brookies visti dall\'alto su un tagliere di legno appoggiato su un tovagliolo di lino' },
       { file: 'brookies-4.webp', t: 'Pronti da portare via', alt: 'Brookies nella scatola bianca per alimenti, avvolti nella pellicola sopra la carta da forno' },
     ],
+    // Fonti (30/12/2026): vedi "Storie vere delle ricette" nel progetto. Palmer House è tradizione, Wakefield 1938 è documentata, l'inventore del brookie è discusso.
     storia: [
-      'Il nome dice tutto: brookie è l\'unione di brownie e cookie, due grandi classici della pasticceria americana. Sotto c\'è il brownie, scuro, umido e intenso di cioccolato fondente e cacao; sopra il cookie, dorato e friabile, pieno di gocce di cioccolato.',
-      'Il brownie ha una storia lunga: secondo la tradizione nasce a Chicago a fine Ottocento. Il brookie è il suo figlio moderno, per chi davanti al vassoio dei dolci non riesce a scegliere tra i due.',
-      'Noi li prepariamo come una torta in teglia: una base di brownie, la copertura di cookie e altro cioccolato fondente in superficie, poi li tagliamo a quadrotti. Si mangiano con le mani e sono perfetti per buffet, compleanni e merende.',
+      'Il brookie ha due genitori famosi. Il primo è il brownie. Si racconta che nel 1893, per la grande Esposizione di Chicago, Bertha Palmer chiese ai pasticceri del suo albergo un dolce nuovo per i cestini del pranzo: più piccolo di una torta e comodo da mangiare con le mani.',
+      'Il secondo è il cookie. Nel 1938 Ruth Wakefield, che gestiva un ristorante nel Massachusetts, pubblicò la ricetta dei suoi biscotti con pezzetti di cioccolato. Si dice che siano nati per sbaglio, ma lei raccontò di averli cercati apposta.',
+      'Chi li abbia messi insieme per primo non si sa con certezza: il brookie è un dolce giovane, diventato popolare negli Stati Uniti in questo secolo. Noi lo prepariamo come una torta in teglia, con il brownie sotto e il cookie sopra, poi lo tagliamo a quadrotti. Così nessuno deve scegliere.',
     ],
     dosi: 'Circa 30 porzioni', // teglia 22×32, circa 1,4 kg, Simone 23/12
     personePerKg: 20, // 30 quadrotti da circa 1,4 kg (arrotondato), Simone 23/12
