@@ -29,7 +29,7 @@ export const RICETTE = [
     storia: [
       'La pasta frolla non ha un inventore né una data di nascita. Si racconta che un impasto simile girasse a Venezia già dopo l\'anno Mille, quando dall\'Oriente cominciò ad arrivare lo zucchero, allora raro e prezioso.',
       'Nel 1570 Bartolomeo Scappi, cuoco dei papi a Roma, riempì di crostate il suo grande libro di cucina. Tre secoli dopo Pellegrino Artusi portò la frolla nelle case, con tre ricette diverse. Una è quasi la nostra: 250 g di farina, 125 g di burro, poco meno zucchero e un tuorlo in più.',
-      'Noi la usiamo per i biscotti e per le crostate: l\'impasto è lo stesso, cambia la forma. Il segreto è non avere fretta e lasciarla riposare, poi ognuno sceglie la formina che preferisce.',
+      'Già Artusi suggeriva di prepararla il giorno prima: la frolla non ama la fretta. Anche la nostra riposa in frigo, almeno due ore, sia per i biscotti sia per le crostate. L\'impasto è lo stesso, cambia la forma.',
     ],
     dosi: 'Circa 25 biscotti', // mezza dose (Simone 29/12): impasto crudo circa 550 g, 1 kg cotto ≈ 50 pezzi. Da verificare
     pezziPerKg: 50, // Simone 21/12
