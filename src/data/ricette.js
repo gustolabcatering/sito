@@ -31,7 +31,7 @@ export const RICETTE = [
       'Nel 1570 Bartolomeo Scappi, cuoco dei papi a Roma, riempì di crostate il suo grande libro di cucina. Tre secoli dopo Pellegrino Artusi portò la frolla nelle case, con tre ricette diverse. Una è quasi la nostra: 250 g di farina, 125 g di burro, poco meno zucchero e un tuorlo in più.',
       'Già Artusi suggeriva di prepararla il giorno prima: la frolla non ama la fretta. Anche la nostra riposa in frigo, almeno due ore, sia per i biscotti sia per le crostate. L\'impasto è lo stesso, cambia la forma.',
     ],
-    dosi: 'Circa 25 biscotti', // mezza dose (Simone 29/12): impasto crudo circa 550 g, 1 kg cotto ≈ 50 pezzi. Da verificare
+    dosi: 'Circa 25 biscotti', // mezza dose (Simone 29/12): impasto crudo circa 550 g, 1 kg cotto ≈ 50 pezzi. Confermato da Simone 30/12
     pezziPerKg: 50, // Simone 21/12
     prontoIn: '3 ore e 30 minuti', // 2 ore in frigo + 30-45 minuti fuori + 20 di forno + lavorazione. Confermato da Simone 29/12
     facilita: 'Media',
@@ -55,7 +55,7 @@ export const RICETTE = [
       ] },
       { video: 'biscotti-di-pasta-frolla-3-v2', durataVideo: 23, brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
         'Stendi la frolla con il mattarello, a uno spessore di 5-6\u00a0mm al massimo.',
-        'Taglia i biscotti con le formine e, se vuoi, decorali con un timbro. Rimpasta i ritagli e stendili di nuovo.',
+        'Taglia i biscotti con le formine. Rimpasta i ritagli e stendili di nuovo.',
         'Disponili su una teglia con carta forno, un po\' distanziati.',
       ] },
       { video: 'biscotti-di-pasta-frolla-4-v2', durataVideo: 20, brevi: ['Cuoci in forno', 'Lascia raffreddare'], fase: 'Cottura', passi: [
