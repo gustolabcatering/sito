@@ -18,7 +18,7 @@ export const RICETTE = [
     cucina: 'Italiana',
     paroleChiave: ['biscotti di pasta frolla', 'pasta frolla', 'biscotti fatti in casa', 'dolci da buffet'],
     pubblicata: '2026-12-30',
-    videoDal: '2026-12-30T07:15:00+01:00',
+    videoDal: '2026-12-30T10:30:00+01:00',
     foto: [
       { file: 'biscotti-frolla-cioccolato.webp', t: 'Con il cioccolato', alt: 'Biscotti di pasta frolla a cuore, stella e campana, intinti nel cioccolato fondente o decorati a righe' },
       { file: 'biscotti-frolla-confettura.webp', t: 'Con la confettura', alt: 'Biscotti di pasta frolla a stella farciti con confettura rossa e biscotti al cacao glassati di bianco' },
@@ -52,12 +52,12 @@ export const RICETTE = [
         'Lascialo riposare in frigo per almeno 2 ore. Se vuoi prepararlo in anticipo, si conserva in frigo un paio di giorni.',
         'Tiralo fuori 30-45 minuti prima di iniziare a lavorarlo.',
       ] },
-      { video: 'biscotti-di-pasta-frolla-3', durataVideo: 22, brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
+      { video: 'biscotti-di-pasta-frolla-3-v2', durataVideo: 23, brevi: ['Stendi la frolla', 'Taglia i biscotti', 'Disponi in teglia'], fase: 'Stendi e taglia', passi: [
         'Stendi la frolla con il mattarello, a uno spessore di 5-6\u00a0mm al massimo.',
-        'Taglia i biscotti con le formine. Rimpasta i ritagli e stendili di nuovo.',
+        'Taglia i biscotti con le formine e, se vuoi, decorali con un timbro. Rimpasta i ritagli e stendili di nuovo.',
         'Disponili su una teglia con carta forno, un po\' distanziati.',
       ] },
-      { video: 'biscotti-di-pasta-frolla-4', durataVideo: 18, brevi: ['Cuoci in forno', 'Lascia raffreddare'], fase: 'Cottura', passi: [
+      { video: 'biscotti-di-pasta-frolla-4-v2', durataVideo: 20, brevi: ['Cuoci in forno', 'Lascia raffreddare'], fase: 'Cottura', passi: [
         'Cuoci in forno ventilato già caldo a 170\u00a0°C per 20 minuti. Se i biscotti sono piccoli, controllali qualche minuto prima.',
         'Lasciali raffreddare sulla teglia: appena sfornati sono fragili.',
       ] },
