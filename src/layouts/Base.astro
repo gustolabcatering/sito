@@ -80,6 +80,19 @@ const schema = {
         // scheda rimasta aperta (o ripresa con "indietro"): se nel frattempo è scaduto, si ricarica pulita
         function torna() { var s = scaduto(); segna(); if (s) location.reload(); }
         scaduto(); segna();
+        // 31/12/2026: "Scaloppine funghi e formaggio" è entrato nel listino alla posizione 77 e i prodotti dopo sono scalati di uno.
+        // Chi aveva già un preventivo salvato deve ritrovare gli stessi prodotti: si aggiorna una volta sola ("gl-num").
+        try {
+          if (!localStorage.getItem('gl-num')) {
+            var p = JSON.parse(localStorage.getItem('gl-prev') || 'null');
+            if (p && p.qty) {
+              var q = {};
+              Object.keys(p.qty).forEach(function (k) { q[+k >= 77 && +k < 1000 ? +k + 1 : k] = p.qty[k]; });
+              p.qty = q; localStorage.setItem('gl-prev', JSON.stringify(p));
+            }
+            localStorage.setItem('gl-num', '1');
+          }
+        } catch (e) {}
         document.addEventListener('visibilitychange', function () { if (document.hidden) segna(); else torna(); });
         addEventListener('pageshow', function (e) { if (e.persisted) torna(); });
       })();
