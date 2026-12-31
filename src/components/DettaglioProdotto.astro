@@ -21,7 +21,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
   document.addEventListener('click', (ev) => {
     const t = ev.target as HTMLElement;
     if (t === d || t.closest('[data-dp-x]')) { d.close(); return; }
-    const scheda = t.closest<HTMLElement>('.pcard');
+    const scheda = t.closest<HTMLElement>('.pcard, [data-scheda]');
     if (!scheda || !(t.closest('[data-det]') || t.matches('img, .ph, .ph *'))) return;
     $('.foto').replaceChildren(...[...scheda.querySelectorAll<HTMLImageElement>('img')].map((i) => { const n = new Image(); n.src = i.currentSrc || i.src; n.alt = i.alt; if ('scont' in i.dataset) { n.dataset.scont = ''; n.src = n.src.replace('-420.', '-700.'); } return n; }));
     // bottoncini gourmet: fondo colorato e scelta del pane, come nella scheda
@@ -29,7 +29,7 @@ import { NO_CELIACHIA } from '../lib/site.js';
     $('.foto').classList.toggle('scont', !!sc); $('.foto').classList.toggle('mini', !!sc?.classList.contains('mini')); $('.foto').style.background = sc ? sc.style.getPropertyValue('--fondo') : '';
     if (scheda.dataset.gusto) d.dataset.gusto = scheda.dataset.gusto; else delete d.dataset.gusto;
     $('.foto').hidden = !$('.foto').childElementCount;
-    $('h2').textContent = scheda.querySelector('.body > h3')!.textContent;
+    $('h2').textContent = scheda.querySelector('.body > h3, .b > h3')!.textContent;
     $('.prezzo').textContent = scheda.querySelector('.price')!.textContent;
     const resa = scheda.querySelector('.resa');
     $('.resa').hidden = !resa; $('.resa').replaceChildren(...(resa ? [...resa.cloneNode(true).childNodes] : [])); // bilancia e testo, come nella scheda

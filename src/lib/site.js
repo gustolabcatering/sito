@@ -85,7 +85,7 @@ const byName = Object.fromEntries(catalogo.cat.map((c) => [c.c, c]));
 // (prezzi, foto e carrello restano quelli). Un nome che non esiste più nel preventivo viene saltato.
 const TUTTI = Object.fromEntries(catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)).map((i) => [i.n, i]));
 const FINGER_FOOD = [
-  { t: 'Bocconcini e tramezzini', nomi: ['Tramezzini mignon', 'Vol au vent mix', 'Spiedini salati', 'Crostini hummus e pomodorini confit', 'Mini quiche', 'Cornetti salati'] },
+  { t: 'Bocconcini e tramezzini', nomi: ['Tramezzini mignon', 'Vol au vent mix', 'Spiedini salati', 'Crostini hummus e pomodorini confit', 'Crostini burro e salmone', 'Mini quiche', 'Cornetti salati'] },
   { t: 'Fritti', nomi: ['Mini panzerotti', 'Fiori di zucca (alici e mozzarella)', 'Olive ascolane', 'Nuggets di pollo', 'Mini burger vegetariani', 'Crocchette di patate', 'Mini supplì', 'Polpette provola e melanzane'] },
   { t: 'Dalla cucina', nomi: ['Frittatine di verdure', 'Involtini di bresaola', 'Involtini di zucchine'] },
 ].map((g) => ({ t: g.t, items: g.nomi.filter((n) => TUTTI[n]).map((n) => TUTTI[n]) })).filter((g) => g.items.length);

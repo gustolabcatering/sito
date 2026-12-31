@@ -1,0 +1,18 @@
+// "Novità dal listino" in Home. Due tipi di novità:
+// - con ricetta: il campo `novita` in ricette.js (la scheda porta alla pagina della ricetta);
+// - senza ricetta: l'elenco qui sotto (la scheda apre "Dettagli", come in Specialità).
+// `prodotto` è il nome esatto nel preventivo: foto, prezzo, resa, allergeni e "Aggiungi" vengono da lì.
+// `testo` è la frase breve sotto il titolo. Facoltativi `dal` e `al` (mese-giorno, es. '01-10').
+import catalogo from './catalogo.json';
+import { RICETTE } from './ricette.js';
+
+const SENZA_RICETTA = [
+  { prodotto: 'Lasagna al salmone e zucchine', testo: 'Salmone, zucchine e besciamella vellutata: un primo di mare cremoso e delicato.' },
+];
+
+const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items));
+/** Novità da mostrare, le più recenti per prime. Un prodotto tolto dal preventivo non compare. */
+export const NOVITA = [
+  ...SENZA_RICETTA.map((n) => ({ titolo: n.prodotto, ...n })),
+  ...RICETTE.filter((r) => r.novita).map((r) => ({ prodotto: r.prodotto, titolo: r.titolo, testo: r.sottotitolo, ...r.novita, slug: r.slug, foto: r.foto[0].file })),
+].map((n) => ({ ...n, p: tutti.find((i) => i.n === n.prodotto) })).filter((n) => n.p);

@@ -1,33 +1,41 @@
 ---
-// Home: "Novità dal listino". Prende le ricette con `novita` da src/data/ricette.js.
-import catalogo from '../data/catalogo.json';
-import { RICETTE } from '../data/ricette.js';
-import { u, img, prezzo, idCarrello } from '../lib/site.js';
-
-const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items));
-const novita = RICETTE.filter((r) => r.novita).map((r) => {
-  const p = tutti.find((i) => i.n === r.prodotto);
-  return p ? { r, p } : null; // tolto dal preventivo: non compare
-}).filter(Boolean);
+// Home: "Novità dal listino" (elenco in src/data/novita.js). Con ricetta porta alla sua pagina, senza ricetta apre "Dettagli".
+import { NOVITA } from '../data/novita.js';
+import { u, img, foto, prezzo, idCarrello } from '../lib/site.js';
+import Icona from './Icona.astro';
+import DettaglioProdotto from './DettaglioProdotto.astro';
+const resa = (p) => (p.nota ?? '').replace(/1kg/g, '1 kg').replace(/(\d) pz\b/g, '$1 pezzi');
+const veg = { true: 'Vegetariano', anche: 'Anche vegetariano' };
 ---
-{novita.length > 0 && (
+{NOVITA.length > 0 && (
   <section class="wrap section novita" aria-labelledby="t-novita">
     <h2 class="section-title" id="t-novita">Novità dal listino</h2>
-    <div class:list={['lista', { una: novita.length === 1 }]}>
-      {novita.map(({ r, p }) => (
-        <article class="card nv" data-mostra-dal={r.novita.dal} data-mostra-al={r.novita.al}>
-          <a href={u(`/ricette/${r.slug}/`)} class="media" tabindex="-1" aria-hidden="true">
-            <img src={img(r.foto[0].file)} alt="" loading="lazy" width="600" height="750" />
-          </a>
+    <div class:list={['lista', { una: NOVITA.length === 1 }]}>
+      {NOVITA.map((n) => (
+        <article class="card nv" data-mostra-dal={n.dal} data-mostra-al={n.al} data-scheda={n.slug ? undefined : ''}>
+          {n.slug && <a href={u(`/ricette/${n.slug}/`)} class="media" tabindex="-1" aria-hidden="true"><img src={img(n.foto)} alt="" loading="lazy" width="600" height="750" /></a>}
+          {!n.slug && n.p.foto && <div class="media"><img src={foto(n.p.foto)} alt={n.titolo} loading="lazy" width="600" height="450" /></div>}
+          {!n.slug && !n.p.foto && <div class="ph" aria-hidden="true"><span>{n.titolo[0]}</span><small>Foto in arrivo</small></div>}
           <div class="b">
             <span class="badge badge-brand">Nuovo</span>
-            <h3><a href={u(`/ricette/${r.slug}/`)}>{r.titolo}</a></h3>
-            <p class="muted">{r.sottotitolo}</p>
-            <p class="price">{prezzo(p.p, p.u)}</p>
-            <p class="small muted">Allergeni: {p.all.join(', ')}</p>
+            <h3>{n.slug ? <a href={u(`/ricette/${n.slug}/`)}>{n.titolo}</a> : n.titolo}</h3>
+            <p class="muted">{n.testo}</p>
+            <p class="price">{prezzo(n.p.p, n.p.u)}</p>
+            {resa(n.p) && <p class="resa"><Icona nome="bilancia" size={16} /><span>{resa(n.p)}</span></p>}
+            <p class="small muted">Allergeni: {n.p.all.join(', ')}</p>
+            {!n.slug && (
+              <div class="det" hidden>
+                {veg[n.p.veg] && <p><span class="badge badge-veg">{veg[n.p.veg]}</span></p>}
+                {n.p.desc && <p>{n.p.desc}</p>}
+                <h3>Allergeni</h3>
+                <p class="tag">{n.p.all.map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}</p>
+              </div>
+            )}
             <div class="btns">
-              <div class="acq" data-acq data-t="p" data-i={idCarrello(p.n)}><button type="button" class="btn btn-primary btn-sm add">+ Aggiungi</button></div>
-              <a href={u(`/ricette/${r.slug}/`)} class="btn btn-secondary btn-sm">Storia e ricetta</a>
+              <div class="acq" data-acq data-t="p" data-i={idCarrello(n.p.n)}><button type="button" class="btn btn-primary btn-sm add" aria-label={`Aggiungi al preventivo: ${n.titolo}`}>+ Aggiungi</button></div>
+              {n.slug
+                ? <a href={u(`/ricette/${n.slug}/`)} class="btn btn-secondary btn-sm">Storia e ricetta</a>
+                : <button type="button" class="btn btn-secondary btn-sm" data-det aria-haspopup="dialog" aria-label={`Dettagli: ${n.titolo}`}>Dettagli</button>}
             </div>
           </div>
         </article>
@@ -35,6 +43,7 @@ const novita = RICETTE.filter((r) => r.novita).map((r) => {
     </div>
   </section>
 )}
+{NOVITA.some((n) => !n.slug) && <DettaglioProdotto />}
 
 <style>
   .lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
@@ -47,6 +56,16 @@ const novita = RICETTE.filter((r) => r.novita).map((r) => {
   .b h3 a { color: inherit; text-decoration: none; }
   .b .muted:first-of-type { font-size: 17px; }
   .price { font-family: var(--font-display); font-size: 26px; color: var(--brand-strong); }
+  .resa { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--brand-strong); }
+  .resa :global(svg) { flex: none; }
+  .det[hidden] { display: none; }
+  .ph { aspect-ratio: 4 / 3; background: var(--surface-tint); color: var(--brand-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ph span { font: 600 64px/1 var(--font-display); }
+  [data-scheda] .media img { cursor: pointer; }
+  .lista:not(.una) .nv { grid-template-rows: auto 1fr; }
+  .lista:not(.una) .b { justify-content: flex-start; padding: 22px; }
+  .lista:not(.una) .b h3 { font-size: 30px; }
+  .lista:not(.una) .btns { margin-top: auto; padding-top: 8px; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; align-items: center; }
   @media (max-width: 719px) {
     .una .nv { grid-template-columns: 1fr; }

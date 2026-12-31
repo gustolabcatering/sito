@@ -1,10 +1,9 @@
 ---
 import { u, img, CATEGORIE, CONTATTI } from '../lib/site.js';
 import scontrino from './scontrino.svg?raw'; // il segno del preventivo, uguale su telefono e computer (Simone, 27/12/2026)
-import { RICETTE } from '../data/ricette.js';
+import { NOVITA as nov } from '../data/novita.js';
 // Voce "Novità dal listino": con una sola novità porta alla sua pagina, con più novità alla sezione della Home.
-const nov = RICETTE.filter((r) => r.novita);
-const novHref = nov.length === 1 ? u(`/ricette/${nov[0].slug}/`) : u('/#t-novita');
+const novHref = nov.length === 1 && nov[0].slug ? u(`/ricette/${nov[0].slug}/`) : u('/#t-novita');
 const { current, sub } = Astro.props;
 const voci = [
   { id: 'ricette', label: 'Ricette', href: u('/ricette/') },
