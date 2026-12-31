@@ -7,7 +7,7 @@
 export const STAGIONI = [
   {
     id: 'natale',
-    dal: '12-01', al: '01-06',
+    dal: '12-01', al: '12-30', // fino al 6 gennaio era troppo: dal 31 dicembre non serve più (Simone, 31/12/2026)
     eyebrow: 'Per le feste di Natale e Capodanno',
     titolo: 'Natale e Capodanno, fatti in casa',
     testo: 'Biscotti assortiti e pangiallo da portare in tavola o da regalare.',
