@@ -80,17 +80,23 @@ const schema = {
         // scheda rimasta aperta (o ripresa con "indietro"): se nel frattempo è scaduto, si ricarica pulita
         function torna() { var s = scaduto(); segna(); if (s) location.reload(); }
         scaduto(); segna();
-        // 31/12/2026: "Scaloppine funghi e formaggio" è entrato nel listino alla posizione 77 e i prodotti dopo sono scalati di uno.
-        // Chi aveva già un preventivo salvato deve ritrovare gli stessi prodotti: si aggiorna una volta sola ("gl-num").
+        // Prodotti inseriti in mezzo al listino: quelli dopo scalano di uno. Chi aveva già un preventivo salvato deve ritrovare
+        // gli stessi prodotti, quindi le posizioni si aggiornano una volta sola ("gl-num" = ultimo passo fatto).
+        // Passo 1 (31/12/2026): "Scaloppine funghi e formaggio" alla 77. Passo 2 (31/12/2026): "Lasagna al salmone e zucchine" alla 61.
+        // Un inserimento nuovo aggiunge la sua posizione in fondo.
         try {
-          if (!localStorage.getItem('gl-num')) {
+          var passi = [77, 61], fatto = +localStorage.getItem('gl-num') || 0;
+          if (fatto < passi.length) {
             var p = JSON.parse(localStorage.getItem('gl-prev') || 'null');
             if (p && p.qty) {
-              var q = {};
-              Object.keys(p.qty).forEach(function (k) { q[+k >= 77 && +k < 1000 ? +k + 1 : k] = p.qty[k]; });
-              p.qty = q; localStorage.setItem('gl-prev', JSON.stringify(p));
+              passi.slice(fatto).forEach(function (da) {
+                var q = {};
+                Object.keys(p.qty).forEach(function (k) { q[+k >= da && +k < 1000 ? +k + 1 : k] = p.qty[k]; });
+                p.qty = q;
+              });
+              localStorage.setItem('gl-prev', JSON.stringify(p));
             }
-            localStorage.setItem('gl-num', '1');
+            localStorage.setItem('gl-num', String(passi.length));
           }
         } catch (e) {}
         document.addEventListener('visibilitychange', function () { if (document.hidden) segna(); else torna(); });
