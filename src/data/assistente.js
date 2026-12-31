@@ -45,7 +45,7 @@ export const ARGOMENTI = [
   {
     id: 'consegna', t: 'Consegna e ritiro',
     k: ['consegna', 'la consegna', 'consegnate', 'domicilio', 'ritiro', 'ritirare', 'portate', 'spedizione', 'km', 'zona', 'zone', 'guidonia', 'roma', 'villanova', 'villalba', 'setteville', 'montecelio', 'dove'],
-    r: `Puoi ritirare in sede, in ${CONTATTI.indirizzo}, su appuntamento. Oppure consegniamo a domicilio: <strong>gratis entro 5 km</strong>, oltre la consegna si concorda.`,
+    r: `Puoi ritirare in sede, in ${CONTATTI.indirizzo}, su appuntamento. Oppure consegniamo a domicilio per ordini da <strong>50 €</strong>: <strong>gratis entro 5 km</strong>, oltre la consegna si concorda.`,
     a: [['Le zone che serviamo', u('/catering-guidonia-montecelio/')], ['Servizi', u('/servizi/')]],
   },
   {
