@@ -19,14 +19,7 @@ const passi = [
   ['Aggiungi la formina', `Nel riepilogo del preventivo spunta la sua casella. Costa ${PREZZO} €.`],
   ['Decidi con calma', 'La ritrovi nel preventivo che ti mandiamo: scegli lì se confermarla.'],
 ];
-// avvertenze obbligatorie: non toglierne
-const avvertenze = [
-  ['Niente lavastoviglie', 'Nemmeno forno, microonde o acqua bollente: con il calore si deforma.', '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/><path d="M4 4l16 16"/>'],
-  ['Lavala a mano', 'Prima del primo uso e subito dopo ogni uso, con acqua tiepida e sapone. Poi asciugala bene.', '<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11Z"/>'],
-  ['Solo per la pasta fredda', 'Taglia i biscotti e togli la formina prima di infornare.', '<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17"/>'],
-  ['Se è rovinata, non usarla', 'Se vedi scheggiature o crepe, è il momento di buttarla.', '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/>'],
-  ['Non è un giocattolo', 'Contiene pezzi piccoli: tienila lontana dai bambini piccoli.', '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15h6"/>'],
-];
+// La sezione "Prima di usarla" (avvertenze) è stata tolta da Simone il 1/1/2027: i testi sono in "Formina del mese - procedura" e vanno sul cartoncino.
 const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
 ---
 <Base title="Dodici mesi, dodici formine" description="La collezione 2027 di Gustino: ogni mese una nuova formina per biscotti, sempre con il suo cappello da cuoco. Si parte da gennaio." image={f(ora.scena)} noindex={!ATTIVA} avviso={false} current="formine">
@@ -80,14 +73,6 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
           {passi.map(([t, d], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><p><strong>{t}</strong>{d}</p></li>)}
         </ol>
       </div>
-    </section>
-    <section class="wrap prima">
-      <h2>Prima di usarla</h2>
-      {/* Frase sul materiale ("in PLA Pure, un filamento per uso alimentare") nascosta da Simone il 1/1/2027: si rimette quando il contatto con gli alimenti è chiarito */}
-      <p>La formina è stampata in 3D.</p>
-      <ul>
-        {avvertenze.map(([t, d, ic]) => <li><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ic} /><p><strong>{t}</strong>{d}</p></li>)}
-      </ul>
     </section>
   </SeFormine>
 
@@ -146,18 +131,12 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
   .dove { display: flex; gap: 12px; margin: 20px 0; padding: 16px; border-radius: 14px; background: #faf4e8; }
   .dove :global(svg) { flex: none; width: 28px; height: 28px; color: var(--brand); }
   .dove p { margin: 0; font-size: 17px; line-height: 1.4; }
-  .dove strong, .come strong, .prima strong { display: block; font-weight: 600; }
+  .dove strong, .come strong { display: block; font-weight: 600; }
   .come { background: #faf4e8; border-block: 1px solid var(--line); padding: 52px 0; }
   .come ol { display: grid; gap: 22px 32px; margin-top: 24px; }
   .come li { display: flex; gap: 14px; }
   .come .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); font-size: 19px; font-weight: 600; line-height: 40px; text-align: center; }
   .come li p { margin: 0; font-size: 18px; line-height: 1.4; }
-  .prima { padding-block: 52px; }
-  .prima > p { margin: 14px 0 0; max-width: 720px; font-size: 18px; line-height: 1.45; }
-  .prima ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
-  .prima li { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-card); }
-  .prima li svg { flex: none; color: var(--brand); }
-  .prima li p { margin: 0; font-size: 17px; line-height: 1.4; }
   .ricetta { background: var(--surface-tint); padding: 48px 0; }
   .testa { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; }
   .testa > img { width: 180px; height: auto; }
@@ -173,6 +152,6 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
     .frolla { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 26px 24px; }
     .mese { grid-template-columns: 1fr 1fr; }
     .fasi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .come ol, .prima ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .come ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
