@@ -81,8 +81,8 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
     </section>
     <section class="wrap prima">
       <h2>Prima di usarla</h2>
-      {/* Solo il tipo di filamento: niente "per uso alimentare" finché il contatto con gli alimenti non è chiarito */}
-      <p>La formina è stampata in 3D in PLA Pure.</p>
+      {/* "per uso alimentare" rimesso da Simone il 1/1/2027: riguarda il filamento. Mai "formina certificata" */}
+      <p>La formina è stampata in 3D in PLA&nbsp;Pure, un filamento per uso alimentare.</p>
       <ul>
         {avvertenze.map(([t, d, ic]) => <li><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ic} /><p><strong>{t}</strong>{d}</p></li>)}
       </ul>
