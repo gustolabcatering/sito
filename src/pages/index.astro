@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
 import Icona from '../components/Icona.astro';
+import HeroSezioni from '../components/HeroSezioni.astro';
 import ComponiHome from '../components/ComponiHome.astro';
 import FormineHome from '../components/FormineHome.astro';
 import MenuPeriodo from '../components/MenuPeriodo.astro';
@@ -25,15 +26,6 @@ const specialita = [
   { t: 'Salato', d: 'Pizzette, rustici, tramezzini, torte rustiche e fritti.', img: img('cat-salato.webp'), alt: 'Rustici di pasta sfoglia dorati con wurstel', href: u('/specialita/salato/') },
   { t: 'Primi e secondi', d: 'Lasagne, timballi, arrosti e polpette al sugo, a porzione.', img: img('cat-primi-secondi.webp'), alt: 'Lasagna al sugo e polpette al sugo in teglia', href: u('/specialita/primi-piatti/') },
   { t: 'Dolci', d: 'Crostate, ciambelloni, tartellette e torte su richiesta.', img: img('cat-dolci.webp'), alt: 'Bombe zuccherate con crema e cioccolato', href: u('/specialita/dolci/') },
-];
-// Foto dell'hero: si alternano da sole (dissolvenza), con i pallini per sceglierle
-const SLIDE = [
-  { src: img('hero.webp'), t: 'Buffet per le feste', alt: 'Buffet GustoLab con bottoncini farciti, tramezzini, bombe e mini dolci' },
-  { src: foto('rustici-mix-2'), t: 'Rustici mix', alt: 'Rustici di pasta sfoglia assortiti appena sfornati' },
-  { src: foto('tramezzini-mignon'), t: 'Tramezzini mignon', alt: 'Vassoio di tramezzini mignon farciti' },
-  { src: foto('polpette-al-sugo-2'), t: 'Polpette al sugo', alt: 'Teglia di polpette al sugo di pomodoro' },
-  { src: foto('rolle-di-mozzarella-con-bresaola-o-salmo'), t: 'Rollè di mozzarella', alt: 'Fette di rollè di mozzarella con bresaola e rucola' },
-  { src: foto('ciambelline-bombette-2'), t: 'Ciambelline e bombette', alt: 'Ciambelline e bombette fritte zuccherate' },
 ];
 // Dal 29 dicembre 2026, finiti gli ordini di Capodanno, i menu buffet salgono sotto il riquadro dei gourmet (scelta di Simone).
 // Il sito si ricostruisce ogni ora: il cambio avviene da solo. PROVA_DATA=2026-12-29 per vederlo prima.
@@ -58,32 +50,8 @@ const insta = [
   ['plumcake-salato-3', 'Plumcake salato'], ['vol-au-vent-mix', 'Vol-au-vent mix'], ['cheesecake', 'Cheesecake'],
 ];
 ---
-<Base title="GustoLab – Cucina di famiglia e catering homemade a Guidonia e Roma" description="Catering di famiglia a Guidonia: ricette della tradizione fatte in casa, prezzi trasparenti e allergeni su ogni prodotto. Preventivo online con il totale subito.">
-  <section class="wrap hero">
-    <div class="txt">
-      <p class="eyebrow">Catering homemade</p>
-      <h1>La cucina di famiglia per le tue feste</h1>
-      <p class="payoff">il gusto che sa di casa</p>
-      <p class="lead">Ricette della tradizione, preparate in casa come una volta: salato da buffet, piatti caldi e dolci per compleanni, feste ed eventi aziendali.</p>
-      <div class="btns">
-        <a href={CONTATTI.inizia} class="btn btn-primary">Organizza il tuo evento</a>
-        <a href={u('/specialita/')} class="btn btn-secondary">Vedi le nostre specialità</a>
-      </div>
-      <p class="richiesta">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a> o <a href={CONTATTI.whatsapp}>scrivici su WhatsApp</a></p>
-      <p class="small muted">Listino e prezzi online · Consegna gratuita entro 5 km, da 50 € · Ritiro in sede</p>
-    </div>
-    <div class="slider" aria-roledescription="carosello" aria-label="Le nostre specialità in foto">
-      {SLIDE.map((f, i) => (
-        <figure class:list={['slide', { on: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
-          <img src={f.src} alt={f.alt} width="640" height="512" fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} />
-          <figcaption>{f.t}</figcaption>
-        </figure>
-      ))}
-      <div class="dots" role="group" aria-label="Scegli la foto">
-        {SLIDE.map((f, i) => <button type="button" aria-label={`Foto ${i + 1}: ${f.t}`} aria-current={i === 0 ? 'true' : undefined} data-i={i} />)}
-      </div>
-    </div>
-  </section>
+<Base avviso={false} title="GustoLab – Cucina di famiglia e catering homemade a Guidonia e Roma" description="Catering di famiglia a Guidonia: ricette della tradizione fatte in casa, prezzi trasparenti e allergeni su ogni prodotto. Preventivo online con il totale subito.">
+  <HeroSezioni />
 
   <section class="punti">
     <div class="wrap grid punti-g">
@@ -207,26 +175,6 @@ const insta = [
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 48px; }
-  .hero .txt { display: flex; flex-direction: column; gap: 18px; }
-  .hero h1 { font-size: 68px; line-height: 0.98; }
-  .hero .payoff { font-size: 34px; margin-top: -8px; }
-  .slider { position: relative; aspect-ratio: 5 / 4; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-bg); }
-  .slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 0.9s ease; }
-  .slide.on { opacity: 1; }
-  .slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 6s ease; }
-  .slide.on img { transform: scale(1.08); }
-  .slide figcaption { position: absolute; left: 14px; bottom: 14px; background: rgba(255, 255, 255, 0.92); color: var(--ink); font-size: 13px; border-radius: var(--radius-pill); padding: 3px 12px; }
-  /* area da toccare di 24px, pallino visibile di 10px */
-  .dots { position: absolute; right: 8px; top: 7px; display: flex; }
-  .dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; transition: width 0.3s; }
-  .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.6); transition: width 0.3s; }
-  .dots button[aria-current='true'] { width: 34px; }
-  .dots button[aria-current='true']::before { width: 26px; background: #fff; }
-  @media (prefers-reduced-motion: reduce) { .slide, .slide img { transition: none; } .slide.on img { transform: none; } }
-  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
-  .richiesta { margin: 0; }
-  .richiesta a { display: inline-block; padding: 4px 0; font-weight: 500; }
   .punti { background: var(--surface-card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 28px 0; }
   .punti h2 { font-size: 26px; color: var(--brand-strong); }
   .punti-g { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
@@ -278,15 +226,7 @@ const insta = [
   .valori h3 { font-size: 22px; }
   .insta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
   .insta img { aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-sm); width: 100%; }
-  @media (max-width: 1023px) {
-    .hero { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 52px; }
-  }
   @media (max-width: 719px) {
-    .hero { padding-top: 28px; gap: 20px; }
-    .hero h1 { font-size: 44px; }
-    .hero .payoff { font-size: 26px; }
-    .btns { flex-direction: column; }
     .punti .grid { grid-template-columns: 1fr 1fr; gap: 18px; }
     .posa { width: 72px; }
     .punti-g > :last-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 22px; }
@@ -318,33 +258,6 @@ const insta = [
     track.addEventListener('scroll', stato, { passive: true });
     stato();
   });
-</script>
-
-<script>
-  // Hero: le foto cambiano ogni 5 secondi; si fermano se passi sopra col mouse, se la scheda non è visibile
-  // o se il dispositivo chiede meno animazioni. I pallini permettono di scegliere la foto.
-  const sl = document.querySelector<HTMLElement>('.slider');
-  if (sl) {
-    const slides = [...sl.querySelectorAll<HTMLElement>('.slide')];
-    const dots = [...sl.querySelectorAll<HTMLButtonElement>('.dots button')];
-    let cur = 0, t = 0;
-    const vai = (n: number) => {
-      cur = (n + slides.length) % slides.length;
-      slides.forEach((s, i) => { s.classList.toggle('on', i === cur); s.setAttribute('aria-hidden', String(i !== cur)); });
-      dots.forEach((d, i) => (i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
-    };
-    const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const parti = () => { if (!ridotto) { clearInterval(t); t = window.setInterval(() => vai(cur + 1), 5000); } };
-    const ferma = () => clearInterval(t);
-    dots.forEach((d) => d.addEventListener('click', () => { vai(+d.dataset.i!); parti(); }));
-    sl.addEventListener('mouseenter', ferma); sl.addEventListener('mouseleave', parti);
-    document.addEventListener('visibilitychange', () => (document.hidden ? ferma() : parti()));
-    // scorrimento col dito
-    let x0 = 0;
-    sl.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    sl.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { vai(cur + (dx < 0 ? 1 : -1)); parti(); } });
-    parti();
-  }
 </script>
 
 <script>
