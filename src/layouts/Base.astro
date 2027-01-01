@@ -173,11 +173,12 @@ const schema = {
     {rapidi && <Carrello />}
     <script>
       // Su telefono il pulsante dell'assistente resta sempre alla stessa altezza. Se a pagina ferma coprirebbe
-      // un pulsante ("Aggiungi", "Avanti: i tuoi dati"…) sfuma sul posto e torna appena c'è spazio: non si sposta mai.
+      // un pulsante piccolo (il "+" delle schede) sfuma sul posto e torna appena c'è spazio: non si sposta mai. Se di un
+      // pulsante largo copre solo un'estremità resta dov'è, perché il pulsante si usa lo stesso (Simone, 1/1/2027: sparendo sembrava un bug).
       const fab = document.querySelector<HTMLElement>('.contatti-rapidi .fab, .prev-app .fab');
       if (fab) {
         const stretto = matchMedia('(max-width: 719px)');
-        const SEL = 'main .btn, main .add, main .acq, main .cta, main .fatto, main .prev-app .tot, main .prev-app .formina input, main .invito-formina a, main .pcard .pani, main .pcard .mix, main button[type="submit"]';
+        const SEL = 'main .btn, main .add, main .acq, main .acq .stp button, main .cta, main .fatto, main .prev-app .tot, main .prev-app .formina input, main .invito-formina a, main .pcard .pani, main .pcard .mix, main button[type="submit"]';
         let t = 0;
         const controlla = () => {
           const f = fab.getBoundingClientRect();
@@ -185,7 +186,9 @@ const schema = {
             && [...document.querySelectorAll<HTMLElement>(SEL)].some((e) => {
               if (e.contains(fab) || fab.contains(e)) return false;
               const r = e.getBoundingClientRect();
-              return r.width > 0 && r.height > 0 && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom;
+              if (!(r.width > 0 && r.height > 0 && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom)) return false;
+              const cx = r.left + r.width / 2; // coperto davvero: il centro del pulsante sta sotto Gustino. Totale e casella della formina contano sempre
+              return e.matches('.tot, input') || (cx > f.left && cx < f.right);
             });
           (fab.closest('.contatti-rapidi') ?? fab).classList.toggle('coperto', copre);
         };

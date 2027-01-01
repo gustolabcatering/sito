@@ -1,0 +1,161 @@
+---
+// Hero della Home a slide (idea di Simone dall'app Apple Fitness, 1/1/2027): le sezioni più importanti, ognuna con la sua pagina.
+// Sotto: "Organizza il tuo evento" sempre in vista e la riga di card con le sezioni (versione B).
+// Scorrimento vero (dito, rotella, tastiera); da sole le slide fanno un giro e poi si fermano, subito se qualcuno le tocca.
+import { u, img, foto, CONTATTI } from '../lib/site.js';
+import { FORMINE, CORRENTE, ATTIVA } from '../data/formine.js';
+import { NOVITA } from '../data/novita.js';
+const f = FORMINE[CORRENTE - 1];
+const nomi = NOVITA.slice(0, 2).map((n) => n.titolo);
+// fondo = colore della sfumatura su telefono e del riquadro di testo su computer
+const SLIDE = [
+  { sopra: 'Catering homemade', t: 'La cucina di famiglia per le tue feste', d: 'il gusto che sa di casa', payoff: true, cta: 'Vedi le nostre specialità', href: u('/specialita/'), src: img('chi-treccine.webp'), alt: 'Mani che intrecciano la pasta frolla', pos: '62% 50%', fondo: '#3b2a20' },
+  { sopra: 'Menu buffet', t: 'Al buffet pensiamo noi', d: 'Per 20, 30 o 40 persone, a un prezzo speciale.', cta: 'Scegli il menu', href: u('/menu-buffet/'), src: foto('rustici-mix-2'), alt: 'Rustici di pasta sfoglia assortiti appena sfornati', pos: '50% 50%', fondo: '#6b3a12' },
+  { sopra: 'Bottoncini, tramezzini, panettone', t: 'Componi come piace a te', d: 'Scegli tu i gusti, noi prepariamo il resto.', cta: 'Inizia a comporre', href: u('/') + '#componi', src: foto('mediterraneo'), alt: 'Bottoncino gourmet Mediterraneo con pane alla curcuma', pos: '50% 78%', fondo: '#4a2413' },
+  { sopra: 'Novità dal listino', t: 'Appena arrivati in cucina', d: nomi.join(' e ') + '.', cta: 'Scopri le novità', href: u('/') + '#t-novita', src: img('brookies-2.webp'), alt: 'Brookies con gocce di cioccolato', pos: '50% 40%', fondo: '#35201a' },
+  ...(ATTIVA ? [{ sopra: 'Dodici mesi, dodici formine', t: `La formina di ${f.mese.toLowerCase()} è arrivata`, d: 'Vieni a conoscerla.', cta: 'Scopri la collezione', href: u('/formine/'), formina: true, fondo: '#9a4727' }] : []),
+];
+const CARD = [
+  { t: 'Specialità', d: 'Salato, piatti caldi e dolci', href: u('/specialita/'), src: foto('polpette-al-sugo-2') },
+  { t: 'Menu buffet', d: 'Small, Medium e Large', href: u('/menu-buffet/'), src: foto('tramezzini') },
+  { t: 'Listino', d: 'Tutti i prezzi e gli allergeni', href: u('/listino-prezzi/'), src: foto('pizza-bianca-con-mortadella') },
+  { t: 'Ricette', d: 'Fase per fase, con i video', href: u('/ricette/'), src: img('biscotti-frolla-confettura.webp') },
+];
+---
+<section class="vetrina" aria-roledescription="carosello" aria-label="Le sezioni principali">
+  <div class="binario">
+    {SLIDE.map((s, i) => (
+      <div class="sl" role="group" aria-roledescription="slide" aria-label={`${i + 1} di ${SLIDE.length}`} style={`--f:${s.fondo}`}>
+        {s.formina
+          ? <div class="foto coppia"><img src={u(`/formine/formina-${f.id}.webp`)} alt={`La formina di ${f.mese.toLowerCase()}: ${f.nome}`} width="400" height="476" loading="lazy" /><img src={u(`/formine/biscotto-${f.id}.webp`)} alt="Il biscotto fatto con la formina" width="400" height="400" loading="lazy" /></div>
+          : <div class="foto"><img src={s.src} alt={s.alt} style={`object-position:${s.pos}`} width="900" height="900" fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} /></div>}
+        <div class="testo">
+          <p class="sopra">{s.sopra}</p>
+          {i === 0 ? <h1>{s.t}</h1> : <h2>{s.t}</h2>}
+          <p class:list={['d', { pay: s.payoff }]}>{s.d}</p>
+          <a class="apri" href={s.href}>{s.cta}</a>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="comandi">
+    <button type="button" class="fr" data-v="-1" aria-label="Slide precedente">‹</button>
+    <div class="dots" role="group" aria-label="Scegli la slide">
+      {SLIDE.map((s, i) => <button type="button" aria-label={`${i + 1}: ${s.t}`} aria-current={i === 0 ? 'true' : undefined} />)}
+    </div>
+    <button type="button" class="fr" data-v="1" aria-label="Slide successiva">›</button>
+    <button type="button" class="pausa" aria-label="Ferma lo scorrimento" hidden><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+  </div>
+</section>
+
+<section class="wrap subito" aria-label="Da dove vuoi iniziare">
+  <div class="via">
+    <a href={CONTATTI.inizia} class="btn btn-primary">Organizza il tuo evento</a>
+    <p class="richiesta">Preferisci che ti contattiamo noi? <a href={CONTATTI.form} target="_blank" rel="noopener">Inviaci una richiesta</a> o <a href={CONTATTI.whatsapp}>scrivici su WhatsApp</a></p>
+  </div>
+  <nav class="sezioni" aria-label="Sezioni principali">
+    {CARD.map((c) => <a href={c.href}><img src={c.src} alt="" width="300" height="300" /><span><strong>{c.t}</strong><small>{c.d}</small></span></a>)}
+  </nav>
+  <p class="small muted info">Listino e prezzi online · Consegna gratuita entro 5 km · Ritiro in sede</p>
+</section>
+
+<style>
+  .vetrina { position: relative; }
+  .binario { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .binario::-webkit-scrollbar { display: none; }
+  .sl { position: relative; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: var(--f); color: #fff; }
+  .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .coppia { display: flex; align-items: center; justify-content: center; }
+  .foto.coppia img { width: 42%; height: auto; object-fit: contain; transform: rotate(-6deg); filter: drop-shadow(0 10px 14px rgba(50, 20, 5, 0.4)); }
+  .foto.coppia img + img { width: 44%; margin-left: -3%; transform: rotate(7deg); }
+  .sopra { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; color: #ffdcc2; }
+  h1, h2 { margin: 0; color: #fff; line-height: 1; text-wrap: balance; }
+  .d { margin: 0; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+  .pay { font-family: var(--font-display); font-style: italic; font-size: 25px; line-height: 1.1; }
+  .apri { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: var(--radius-pill); background: #fff; color: var(--brand-strong); font-weight: 500; text-decoration: none; }
+  .apri::after { content: ''; position: absolute; inset: 0; } /* tutta la slide porta alla pagina */
+  .apri:focus-visible { outline: 3px solid #ffdcc2; outline-offset: 3px; }
+  .comandi { display: flex; align-items: center; justify-content: center; }
+  .dots { display: flex; }
+  .dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; transition: width 0.3s; }
+  .dots button::before { content: ''; width: 9px; height: 9px; border-radius: 5px; background: rgba(255, 255, 255, 0.55); transition: width 0.3s; }
+  .dots button[aria-current='true'] { width: 34px; } .dots button[aria-current='true']::before { width: 24px; background: #fff; }
+  .pausa, .fr { border: 0; background: none; color: #fff; cursor: pointer; padding: 0; display: grid; place-items: center; width: 32px; height: 32px; }
+  .pausa[hidden] { display: none; }
+  .richiesta { margin: 0; } .richiesta a { display: inline-block; padding: 4px 0; font-weight: 500; }
+  .sezioni a { color: var(--ink); text-decoration: none; }
+  .sezioni img { display: block; object-fit: cover; }
+  .sezioni strong { display: block; font-weight: 500; }
+  .info { margin: 0; }
+
+  @media (max-width: 719px) {
+    .sl { height: clamp(400px, 62svh, 540px); display: flex; align-items: flex-end; }
+    .foto { position: absolute; inset: 0 0 34%; }
+    .foto.coppia { bottom: 46%; padding-top: 12px; }
+    .foto.coppia img { width: 36%; } .foto.coppia img + img { width: 38%; }
+    .sl::before { content: ''; position: absolute; z-index: 1; inset: 20% 0 33%; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--f) 72%, transparent) 62%, var(--f) 97%); }
+    .testo { z-index: 2; /* senza position: il link deve coprire tutta la slide */ width: 100%; padding: 0 20px 50px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+    .apri { margin-top: 6px; }
+    .testo h1, .testo h2 { font-size: clamp(34px, 10vw, 42px); }
+    .comandi { position: absolute; z-index: 3; left: 0; right: 0; bottom: 9px; }
+    .fr { display: none; } .pausa { position: absolute; right: 12px; }
+    .subito { padding-top: 16px; padding-bottom: 28px; }
+    .via .btn { width: 100%; }
+    .via { display: contents; } .subito { display: flex; flex-direction: column; gap: 16px; } .richiesta { order: 3; } .info { order: 4; }
+    .sezioni { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
+    .sezioni::-webkit-scrollbar { display: none; }
+    .sezioni a { flex: 0 0 29.5%; scroll-snap-align: start; text-align: center; font-size: 16px; line-height: 1.2; }
+    .sezioni img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; margin-bottom: 8px; }
+    .sezioni small { display: none; }
+  }
+  @media (min-width: 720px) {
+    .vetrina { max-width: calc(var(--wrap) - 48px); margin: 28px auto 0; width: calc(100% - 48px); }
+    .binario { border-radius: 24px; }
+    .sl { display: grid; grid-template-columns: 1fr 1fr; height: clamp(420px, 38vw, 520px); }
+    .foto { order: 2; min-height: 0; overflow: hidden; }
+    .foto.coppia { background: #f2dfb6; }
+    .testo { padding: 40px 40px 72px 56px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; }
+    .testo h1, .testo h2 { font-size: clamp(44px, 5vw, 68px); }
+    .sopra { font-size: 16px; } .d { font-size: 20px; } .pay { font-size: 32px; } .apri { margin-top: 6px; min-height: 48px; padding: 0 24px; }
+    .comandi { position: absolute; z-index: 3; left: 44px; bottom: 22px; }
+    .fr { font-size: 30px; line-height: 1; width: 40px; height: 40px; padding-bottom: 5px; }
+    .subito { padding-top: 24px; padding-bottom: 40px; display: grid; gap: 22px; }
+    .via { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .sezioni { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .sezioni a { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface-card); font-size: 20px; line-height: 1.2; }
+    .sezioni img { flex: none; width: 104px; height: 104px; } .sezioni small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.3; color: var(--ink-muted); } .sezioni span { padding-right: 12px; }
+  }
+  @media (min-width: 720px) and (max-width: 1023px) { .sezioni { grid-template-columns: 1fr 1fr; } }
+  @media (hover: hover) and (pointer: fine) { .sezioni a:hover { border-color: #e3c3ae; background: var(--surface-tint); } .apri:hover { background: #ffeadb; } }
+</style>
+
+<script>
+  const v = document.querySelector<HTMLElement>('.vetrina');
+  if (v) {
+    const b = v.querySelector<HTMLElement>('.binario')!, sl = [...b.children] as HTMLElement[], dots = [...v.querySelectorAll<HTMLButtonElement>('.dots button')];
+    const pausa = v.querySelector<HTMLButtonElement>('.pausa')!, ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, t = 0, auto = !ridotto, sopra = false, inVista = true;
+    const vai = (n: number) => b.scrollTo({ left: ((n + sl.length) % sl.length) * b.clientWidth, behavior: ridotto ? 'instant' : 'smooth' });
+    const segna = () => {
+      const n = Math.round(b.scrollLeft / b.clientWidth); if (n === cur) return;
+      cur = n; dots.forEach((d, i) => (i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      sl.forEach((s, i) => s.querySelector('a')!.toggleAttribute('inert', i !== cur));
+    };
+    sl.forEach((s, i) => s.querySelector('a')!.toggleAttribute('inert', i !== 0));
+    // da sole: 5 secondi a slide, un giro solo, poi si torna alla prima e ci si ferma
+    const basta = () => { auto = false; clearInterval(t); pausa.hidden = true; };
+    if (auto) { pausa.hidden = false; t = window.setInterval(() => {
+      if (sopra || !inVista || document.hidden) return;
+      const fine = cur === sl.length - 1; vai(cur + 1); if (fine) basta();
+    }, 5000); }
+    b.addEventListener('scroll', segna, { passive: true });
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach((e) => b.addEventListener(e, basta, { passive: true }));
+    v.addEventListener('focusin', basta);
+    v.addEventListener('mouseenter', () => { sopra = true; }); v.addEventListener('mouseleave', () => { sopra = false; });
+    new IntersectionObserver(([e]) => { inVista = e.isIntersecting; }, { threshold: 0.4 }).observe(v);
+    dots.forEach((d, i) => d.addEventListener('click', () => { basta(); vai(i); }));
+    v.querySelectorAll<HTMLElement>('.fr').forEach((f) => f.addEventListener('click', () => { basta(); vai(cur + +f.dataset.v!); }));
+    pausa.addEventListener('click', basta);
+    addEventListener('resize', () => b.scrollTo({ left: cur * b.clientWidth, behavior: 'instant' }));
+  }
+</script>

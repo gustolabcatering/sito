@@ -12,7 +12,7 @@ const im = (g, s) => u(`/tramezzini/${g.foto}-classico-${s}.webp`);
 const minuscola = (x) => x[0].toLowerCase() + x.slice(1);
 const pani = (g) => ({ n: g.titolo, pane: 'classico', ids: F.ids[g.n], pani: PANI_TRAMEZZINI, colori: COLORI });
 ---
-<Base title={`${F.n}: scegli gusto e pane`} description={`${mini ? 'I tramezzini mignon' : 'I tramezzini'} di GustoLab: ${GUSTI.length} gusti, con pane classico o integrale. ${euro(F.p)} al pezzo, IVA inclusa.`} current="specialita" sub={mini ? 'tramezzini-mignon' : 'tramezzini'} image={foto(mini ? 'tramezzini-mignon' : 'tramezzini')}>
+<Base avviso={false} title={`${F.n}: scegli gusto e pane`} description={`${mini ? 'I tramezzini mignon' : 'I tramezzini'} di GustoLab: ${GUSTI.length} gusti, con pane classico o integrale. ${euro(F.p)} al pezzo, IVA inclusa.`} current="specialita" sub={mini ? 'tramezzini-mignon' : 'tramezzini'} image={foto(mini ? 'tramezzini-mignon' : 'tramezzini')}>
   <div class="gm">
     <section class="corsa" aria-label="I gusti uno per uno" style={`--n:${GUSTI.length}`}>
       <div class:list={['scena tramez', { mignon: mini }]} style={`background:rgb(${GUSTI[0].c})`}>

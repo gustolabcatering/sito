@@ -11,7 +11,7 @@ const cap = (x) => x[0].toUpperCase() + x.slice(1);
 const dati = JSON.stringify({ base: BASE, posti: POSTI, classico: CLASSICO, img: u('/panettone/'), g: GUSTI.map((g) => ({ k: g.k, t: g.t, b: g.b, n: g.n, c: g.c.join(), s: g.scuro, a: g.extra })) });
 const g0 = GUSTI[CLASSICO[0]];
 ---
-<Base title="Panettone gastronomico: scegli i gusti" description={`Il panettone gastronomico di GustoLab: tre strati farciti da scegliere tra ${GUSTI.length} gusti, circa 1 kg. ${euro(PANETTONE.p)}, IVA inclusa.`} current="specialita" sub="panettone-gastronomico" image={u('/foto/panettone-gastronomico.webp')}>
+<Base avviso={false} title="Panettone gastronomico: scegli i gusti" description={`Il panettone gastronomico di GustoLab: tre strati farciti da scegliere tra ${GUSTI.length} gusti, circa 1 kg. ${euro(PANETTONE.p)}, IVA inclusa.`} current="specialita" sub="panettone-gastronomico" image={u('/foto/panettone-gastronomico.webp')}>
   <div class="pg">
     <script type="application/json" id="pan-dati" set:html={dati} />
     <article class:list={['scena', { scuro: g0.scuro }]} style={`--c:rgb(${g0.c})`}>

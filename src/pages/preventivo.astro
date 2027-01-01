@@ -11,7 +11,7 @@ const F = 'fill="none" stroke-width="7"';
 const conto = gustino('<path d="M130 534Q104 552 96 540" ' + F + '/><circle cx="94" cy="538" r="10" fill="#fff"/>',
   '<path d="M250 536Q268 546 276 526" ' + F + '/><path d="M244 424H312V522L300.7 513L289.3 522L278 513L266.7 522L255.3 513L244 522Z" fill="#fff"/><path d="M257 444H299M257 461H299M257 478H280" fill="none" stroke="#d9b9a6" stroke-dasharray="1 8"/><circle cx="279" cy="522" r="10" fill="#fff"/>');
 ---
-<Base title="Calcola preventivo" description="Calcola il preventivo per il tuo evento con GustoLab Catering Homemade: scegli prodotti e menu, poi invia la richiesta su WhatsApp o via email." current="preventivo" rapidi={false}>
+<Base avviso={false} title="Calcola preventivo" description="Calcola il preventivo per il tuo evento con GustoLab Catering Homemade: scegli prodotti e menu, poi invia la richiesta su WhatsApp o via email." current="preventivo" rapidi={false}>
   <style is:inline set:html={css}></style>
   <!-- in testata "Il tuo preventivo" resta visibile, segnato come pagina attiva (Header.astro) -->
   <style is:inline>html { scroll-padding-top: calc(var(--header-h) + 70px); } .prev-app .fab { transition: opacity .18s ease, visibility .18s, background .15s; } .prev-app .fab.coperto { opacity: 0; visibility: hidden; } #contenuto { padding: 0; }</style>
