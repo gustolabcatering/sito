@@ -124,6 +124,8 @@ const extra = `
 .prev-app .ln .rm{font-size:0;width:36px;height:36px;color:var(--muted);text-decoration:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/22px no-repeat}
 .prev-app .ln .rm:hover{color:var(--terra-d)}
 .prev-app .cart .tot{padding:18px 22px 0}
+.prev-app .cart .formina{margin:18px 22px 0}
+@media(max-width:480px){.prev-app .cart .formina{margin:18px 18px 0}}
 .prev-app .cart .iva,.prev-app .cart>p{padding:0 22px}
 .prev-app .cart>.cta{margin:14px 22px 8px;width:auto}
 .prev-app .cart>.azz{margin:0 22px 18px}

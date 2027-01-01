@@ -1,0 +1,6 @@
+---
+// Contenuto della campagna formine: visibile a tutti con ATTIVA, altrimenti solo a chi è in prova (?prova=formine).
+// In prova spenta resta dentro <template>: non si vede, non carica immagini e Google non lo legge come testo della pagina.
+import { ATTIVA } from '../data/formine.js';
+---
+{ATTIVA ? <slot /> : <><template><slot /></template><script is:inline>(function (s) { var t = s.previousElementSibling; if (window.GL_FORMINE) t.replaceWith(t.content); s.remove(); })(document.currentScript);</script></>}

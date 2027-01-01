@@ -4,6 +4,8 @@ import Base from '../../layouts/Base.astro';
 import Slider from '../../components/Slider.astro';
 import Blocchi from '../../components/Blocchi.astro';
 import Icona from '../../components/Icona.astro';
+import SeFormine from '../../components/SeFormine.astro';
+import { FORMINE, CORRENTE } from '../../data/formine.js';
 import catalogo from '../../data/catalogo.json';
 import { RICETTE, categoriaRicetta } from '../../data/ricette.js';
 import { u, img, prezzo, euro, idCarrello } from '../../lib/site.js';
@@ -12,6 +14,7 @@ export function getStaticPaths() {
   return RICETTE.map((r) => ({ params: { slug: r.slug }, props: { r } }));
 }
 const { r } = Astro.props;
+const formina = FORMINE[CORRENTE - 1];
 const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items.map((i) => ({ ...i, cat: c.c }))));
 const p = tutti.find((i) => i.n === r.prodotto);
 if (!p) console.warn(`Ricetta "${r.slug}": prodotto "${r.prodotto}" non trovato nel preventivo`);
@@ -166,7 +169,18 @@ const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
                       <ul>{gr.voci.map((v) => <li>{v}</li>)}</ul>
                     </details>
                   )}
-                  <ol class="passi">{f.passi.map((x) => <li>{x}</li>)}</ol>
+                  {r.formina?.fase === k + 1 ? (
+                    <>
+                      <ol class="passi">{f.passi.slice(0, r.formina.dopo).map((x) => <li>{x}</li>)}</ol>
+                      <SeFormine>
+                        <div class="formina-box">
+                          <img src={u(`/formine/formina-${formina.id}.webp`)} alt={`Formina: ${formina.nome}`} width="64" height="76" loading="lazy" />
+                          <p><strong>La formina di {formina.mese.toLowerCase()}</strong><a href={u('/formine/')}>Scopri come averla</a></p>
+                        </div>
+                      </SeFormine>
+                      <ol class="passi segue" start={r.formina.dopo + 1} style={`counter-reset: p ${r.formina.dopo}`}>{f.passi.slice(r.formina.dopo).map((x) => <li>{x}</li>)}</ol>
+                    </>
+                  ) : <ol class="passi">{f.passi.map((x) => <li>{x}</li>)}</ol>}
                   <button type="button" class="btn btn-secondary fatto" data-k={`f${k + 1}`} aria-pressed="false" data-no={ultima ? 'Ho finito' : 'Fatto, vai alla prossima fase'}>{ultima ? 'Ho finito' : 'Fatto, vai alla prossima fase'}</button>
                 </div>
               </li>
@@ -194,6 +208,22 @@ const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
         ))}
       </div>
     </section>
+  )}
+
+  {r.formina && (
+    <SeFormine>
+      <section class="wrap section">
+        <div class="invito-formina">
+          <h2>Dai ai biscotti<br />la forma di {formina.nome}</h2>
+          <div class="coppia">
+            <img src={u(`/formine/formina-${formina.id}.webp`)} alt={`Formina: ${formina.nome}`} width="138" height="164" loading="lazy" />
+            <img src={u(`/formine/biscotto-${formina.id}.webp`)} alt={`Biscotto: ${formina.nome}`} width="150" height="150" loading="lazy" />
+          </div>
+          <p>Dodici formine da collezionare, una al mese.</p>
+          <a href={u('/formine/')}>Scopri la collezione</a>
+        </div>
+      </section>
+    </SeFormine>
   )}
 
   <Blocchi esigenza={false} />
@@ -261,6 +291,19 @@ const all = (p?.all ?? []).map((a) => a[0].toUpperCase() + a.slice(1));
   .passo { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--brand-strong); }
   .fase h4 { font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 700; margin: 2px 0 14px; }
   .passi { list-style: none; counter-reset: p; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 680px; }
+  .passi.segue { margin-top: 14px; }
+  .formina-box { display: flex; align-items: center; gap: 14px; max-width: 680px; margin: 16px 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #faf4e8; }
+  .formina-box img { flex: none; display: block; }
+  .formina-box p { margin: 0; font-size: 16px; line-height: 1.35; }
+  .formina-box strong { display: block; font-family: var(--font-display); font-size: 22px; line-height: 1.1; }
+  .formina-box a { display: inline-block; padding: 8px 0; color: var(--brand-strong); font-weight: 500; }
+  .invito-formina { padding: 28px 20px; border-radius: 28px; background: var(--brand); color: var(--on-brand); text-align: center; }
+  .invito-formina h2 { font-size: clamp(38px, 5vw, 56px); line-height: 1; color: inherit; }
+  .coppia { display: flex; justify-content: center; align-items: center; margin: 18px 0; }
+  .coppia img { display: block; transform: rotate(-6deg); }
+  .coppia img + img { transform: rotate(7deg); }
+  .invito-formina p { margin: 0 0 18px; font-size: 18px; line-height: 1.4; }
+  .invito-formina a { display: inline-block; padding: 14px 32px; border-radius: var(--radius-pill); background: #fff; color: var(--brand-strong); font-size: 17px; font-weight: 500; text-decoration: none; }
   .passi li { counter-increment: p; display: grid; grid-template-columns: 28px 1fr; gap: 12px; font-size: 18px; line-height: 1.5; }
   .passi li::before { content: counter(p); width: 28px; height: 28px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); font-size: 15px; font-weight: 600; display: grid; place-items: center; }
   .serve { display: none; }

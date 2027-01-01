@@ -154,7 +154,10 @@ const tr = CARRELLO.tramezzini;
   function aggiorna(attivo?: Element) {
     const s = leggi();
     const rr = righe(s);
-    const totale = rr.reduce((a, r) => a + r.tot, 0);
+    // formina del mese aggiunta nel riepilogo (campagna 2027): qui si vede e conta nel totale, si toglie da /preventivo/
+    type Formina = { id: string; mese: string; prezzo: number };
+    const fo = rr.length ? ((window as unknown as { GL_FORMINE?: Formina[] }).GL_FORMINE || []).filter((f) => ((s.F.formine as string[]) || []).includes(f.id)) : [];
+    const totale = rr.reduce((a, r) => a + r.tot, 0) + fo.reduce((a, f) => a + f.prezzo, 0);
     // schede prodotto e menu
     document.querySelectorAll<HTMLElement>('[data-acq]').forEach((el) => {
       const tipo = el.dataset.t!, id = el.dataset.i!;
@@ -199,10 +202,12 @@ const tr = CARRELLO.tramezzini;
         ? rr.map((r) => `<li><span class="n">${r.n}</span><span class="t">${eur(r.tot)}</span>${stepper(r)}${r.st || r.un === 'pers.' ? `<span class="stima">${r.st}</span>` : ''}</li>`).join('')
         : '<li class="vuoto">Non hai ancora aggiunto nulla. Tocca "Aggiungi" sui prodotti che ti interessano.</li>';
       lista.dataset.chiavi = chiavi;
+      lista.querySelectorAll('.fo').forEach((x) => x.remove());
+      fo.forEach((f) => lista.insertAdjacentHTML('beforeend', `<li class="fo"><span class="n">Formina di ${f.mese}</span><span class="t">${eur(f.prezzo)}</span></li>`));
       el.querySelector('.totale')!.textContent = eur(totale);
       el.querySelector<HTMLAnchorElement>('.vai')!.classList.toggle('off', !rr.length);
     });
-    segnaConto(rr.length, eur(totale)); // testata e menu: sempre "Il tuo preventivo", con il numero dei prodotti
+    segnaConto(rr.length + fo.length, eur(totale)); // testata e menu: sempre "Il tuo preventivo", con il numero dei prodotti
   }
 
   document.addEventListener('click', (e) => {

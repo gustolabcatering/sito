@@ -11,6 +11,7 @@ import catalogo from './catalogo.json';
 export const RICETTE = [
   {
     slug: 'biscotti-di-pasta-frolla',
+    formina: { fase: 3, dopo: 2 }, // riquadro con la formina del mese dopo il taglio, e invito in fondo (src/data/formine.js)
     prodotto: 'Biscotti',
     titolo: 'Biscotti di pasta frolla',
     sottotitolo: 'Burro, farina, zucchero e uova: la frolla di casa, da stendere e tagliare nella forma che preferisci.',

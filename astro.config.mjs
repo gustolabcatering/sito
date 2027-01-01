@@ -1,4 +1,5 @@
 // @ts-check
+import { ATTIVA } from './src/data/formine.js';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
@@ -26,7 +27,7 @@ export default defineConfig({
   base: '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (p) => !/\/(preventivo|formine)\/$/.test(p) }), rimandiSenzaNoindex],
+  integrations: [sitemap({ filter: (p) => !(ATTIVA ? /\/preventivo\/$/ : /\/(preventivo|formine)\/$/).test(p) }), rimandiSenzaNoindex],
   // Vecchi indirizzi del sito su Google Sites → pagine nuove (chi ha i vecchi link o li trova su Google non vede un errore)
   redirects: {
     '/home-page': '/',

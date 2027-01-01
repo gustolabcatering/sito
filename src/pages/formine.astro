@@ -1,9 +1,11 @@
 ---
-// Collezione delle formine di Gustino (campagna 2027). Versione di attesa: presenta la collezione e porta alla nostra ricetta.
+// Collezione delle formine di Gustino (campagna 2027). Due versioni nella stessa pagina: di attesa (.attesa) e con l'offerta (SeFormine), vedi ATTIVA in src/data/formine.js.
 // È l'unica pagina con Gustino in 3D (scelta di Simone, 1/1/2027): nel resto del sito resta in 2D.
 import Base from '../layouts/Base.astro';
 import { u } from '../lib/site.js';
-import { FORMINE, CORRENTE, IN_PROVA } from '../data/formine.js';
+import scontrino from '../components/scontrino.svg?raw';
+import SeFormine from '../components/SeFormine.astro';
+import { FORMINE, CORRENTE, ATTIVA, PREZZO } from '../data/formine.js';
 const f = (n: string) => u('/formine/' + n);
 const ora = FORMINE[CORRENTE - 1];
 const fasi = [
@@ -12,9 +14,22 @@ const fasi = [
   ['3-v2', 'Stendi e taglia', 'Stendi la frolla e taglia i biscotti', 'Mani che stendono la frolla con il mattarello'],
   ['4-v2', 'Cottura', '20 minuti a 170 °C, ventilato', 'Biscotti a forma di Gustino sulla teglia'],
 ];
+const passi = [
+  ['Componi il tuo ordine', 'Scegli le specialità e aggiungile al preventivo.'],
+  ['Aggiungi la formina', `Nel riepilogo del preventivo spunta la sua casella. Costa ${PREZZO} €.`],
+  ['Decidi con calma', 'La ritrovi nel preventivo che ti mandiamo: scegli lì se confermarla.'],
+];
+// avvertenze obbligatorie: non toglierne
+const avvertenze = [
+  ['Niente lavastoviglie', 'Nemmeno forno, microonde o acqua bollente: con il calore si deforma.', '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/><path d="M4 4l16 16"/>'],
+  ['Lavala a mano', 'Prima del primo uso e subito dopo ogni uso, con acqua tiepida e sapone. Poi asciugala bene.', '<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11Z"/>'],
+  ['Solo per la pasta fredda', 'Taglia i biscotti e togli la formina prima di infornare.', '<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17"/>'],
+  ['Se è rovinata, non usarla', 'Se vedi scheggiature o crepe, è il momento di buttarla.', '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/>'],
+  ['Non è un giocattolo', 'Contiene pezzi piccoli: tienila lontana dai bambini piccoli.', '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15h6"/>'],
+];
 const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
 ---
-<Base title="Dodici mesi, dodici formine" description="La collezione 2027 di Gustino: ogni mese una formina per biscotti nuova, sempre con il suo cappello da cuoco. Si parte da gennaio." image={f(ora.scena)} noindex={IN_PROVA}>
+<Base title="Dodici mesi, dodici formine" description="La collezione 2027 di Gustino: ogni mese una formina per biscotti nuova, sempre con il suo cappello da cuoco. Si parte da gennaio." image={f(ora.scena)} noindex={!ATTIVA} avviso={false}>
   <section class="hero">
     <div class="wrap">
       <p class="briciole"><a href={u('/')}>Home</a> › Formine</p>
@@ -42,18 +57,52 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
     <div>
       <p class="num">{ora.mese}, n. {CORRENTE} di 12</p>
       <h2>{ora.titolo}</h2>
-      <p>Una formina per i tuoi biscotti di pasta frolla, la prima della collezione. Presto ti raccontiamo come averla.</p>
-      <p>Le altre per ora hanno lasciato solo l’impronta: ogni mese ne scopriamo una.</p>
+      {!ATTIVA && <div class="attesa">
+        <p>Una formina per i tuoi biscotti di pasta frolla, la prima della collezione. Presto ti raccontiamo come averla.</p>
+        <p>Le altre per ora hanno lasciato solo l’impronta: ogni mese ne scopriamo una.</p>
+      </div>}
+      <SeFormine>
+        <p>Una formina per i tuoi biscotti di pasta frolla. Puoi averla aggiungendo al tuo ordine un piccolo supplemento di {PREZZO}&nbsp;€.</p>
+        <div class="dove">
+          <Fragment set:html={scontrino} />
+          <p><strong>La trovi nel tuo preventivo</strong>Scegli le specialità che preferisci: nel riepilogo potrai aggiungere anche la formina.</p>
+        </div>
+        <a class="btn btn-primary" href={u('/specialita/')}>Scopri le specialità</a>
+      </SeFormine>
     </div>
   </section>
+
+  <SeFormine>
+    <section class="come">
+      <div class="wrap">
+        <h2>Come averla</h2>
+        <ol>
+          {passi.map(([t, d], i) => <li><span class="n" aria-hidden="true">{i + 1}</span><p><strong>{t}</strong>{d}</p></li>)}
+        </ol>
+      </div>
+    </section>
+    <section class="wrap prima">
+      <h2>Prima di usarla</h2>
+      <p>La formina è stampata in 3D in PLA&nbsp;Pure, un filamento per uso alimentare.</p>
+      <ul>
+        {avvertenze.map(([t, d, ic]) => <li><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ic} /><p><strong>{t}</strong>{d}</p></li>)}
+      </ul>
+    </section>
+  </SeFormine>
 
   <section class="ricetta">
     <div class="wrap">
       <div class="testa">
         <img src={f('gustino-invita.webp')} alt="Gustino ti invita a provare la ricetta" width="580" height="520" loading="lazy" />
         <div>
-          <h2>Intanto, scalda il forno</h2>
-          <p>La nostra ricetta dei biscotti di pasta frolla è già pronta: 4 fasi, ognuna con il video e la spiegazione.</p>
+          {!ATTIVA && <div class="attesa">
+            <h2>Intanto, scalda il forno</h2>
+            <p>La nostra ricetta dei biscotti di pasta frolla è già pronta: 4 fasi, ognuna con il video e la spiegazione.</p>
+          </div>}
+          <SeFormine>
+            <h2>Provala subito</h2>
+            <p>Con la nostra ricetta dei biscotti di pasta frolla: 4 fasi, ognuna con la sua scheda, il video e la spiegazione.</p>
+          </SeFormine>
         </div>
       </div>
       <ol class="fasi">
@@ -92,6 +141,22 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
   .mese > img { display: block; width: 100%; height: auto; border-radius: 28px; }
   .mese p { font-size: 18px; line-height: 1.45; margin: 14px 0 0; }
   .mese .num { display: inline-block; margin: 0 0 14px; padding: 7px 16px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--brand-strong); font-size: 16px; font-weight: 600; }
+  :global(.formine-on) .attesa { display: none; }
+  .dove { display: flex; gap: 12px; margin: 20px 0; padding: 16px; border-radius: 14px; background: #faf4e8; }
+  .dove :global(svg) { flex: none; width: 28px; height: 28px; color: var(--brand); }
+  .dove p { margin: 0; font-size: 17px; line-height: 1.4; }
+  .dove strong, .come strong, .prima strong { display: block; font-weight: 600; }
+  .come { background: #faf4e8; border-block: 1px solid var(--line); padding: 52px 0; }
+  .come ol { display: grid; gap: 22px 32px; margin-top: 24px; }
+  .come li { display: flex; gap: 14px; }
+  .come .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-tint); color: var(--brand-strong); font-size: 19px; font-weight: 600; line-height: 40px; text-align: center; }
+  .come li p { margin: 0; font-size: 18px; line-height: 1.4; }
+  .prima { padding-block: 52px; }
+  .prima > p { margin: 14px 0 0; max-width: 720px; font-size: 18px; line-height: 1.45; }
+  .prima ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+  .prima li { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-card); }
+  .prima li svg { flex: none; color: var(--brand); }
+  .prima li p { margin: 0; font-size: 17px; line-height: 1.4; }
   .ricetta { background: var(--surface-tint); padding: 48px 0; }
   .testa { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; }
   .testa > img { width: 180px; height: auto; }
@@ -107,5 +172,6 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
     .frolla { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 26px 24px; }
     .mese { grid-template-columns: 1fr 1fr; }
     .fasi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .come ol, .prima ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

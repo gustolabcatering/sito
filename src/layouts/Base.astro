@@ -6,7 +6,10 @@ import Contatti from '../components/Contatti.astro';
 import Carrello from '../components/Carrello.astro';
 import Evento from '../components/Evento.astro';
 import Consenso from '../components/Consenso.astro';
+import AvvisoFormina from '../components/AvvisoFormina.astro';
 import { u, CONTATTI } from '../lib/site.js';
+import { ATTIVA, formineOrdinabili } from '../data/formine.js';
+const FORMINE_ORA = formineOrdinabili(u), FORMINE_ATTIVA = ATTIVA;
 
 interface Props {
   title: string;
@@ -18,8 +21,10 @@ interface Props {
   image?: string;
   /** true = pagina fuori da Google (per esempio in prova) */
   noindex?: boolean;
+  /** false = senza l'avviso della formina del mese (nella pagina delle formine sarebbe un doppione) */
+  avviso?: boolean;
 }
-const { title, description, current, sub, image, rapidi = true, noindex = false } = Astro.props;
+const { title, description, current, sub, image, rapidi = true, noindex = false, avviso = true } = Astro.props;
 const fullTitle = title.includes('GustoLab') ? title : `${title} – GustoLab Catering`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? u('/img/hero.webp'), Astro.site);
@@ -68,6 +73,19 @@ const schema = {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline define:vars={{ FORMINE_ORA, FORMINE_ATTIVA }}>
+      // Campagna formine: window.GL_FORMINE c'è se l'offerta è attiva per tutti o se questo dispositivo è in prova (?prova=formine, ?prova=no)
+      (function () {
+        var on = FORMINE_ATTIVA;
+        if (!on) try {
+          var p = new URLSearchParams(location.search).get('prova');
+          if (p === 'formine') { localStorage.setItem('gl-prova-formine', '1'); localStorage.removeItem('gl-formina-chiusa'); }
+          if (p === 'no') localStorage.removeItem('gl-prova-formine');
+          on = localStorage.getItem('gl-prova-formine') === '1' || p === 'formine';
+        } catch (e) {}
+        if (on) { window.GL_FORMINE = FORMINE_ORA; document.documentElement.classList.add('formine-on'); }
+      })();
+    </script>
     <script is:inline>
       // Il preventivo salvato nel browser scade 24 ore dopo l'ultima visita ("gl-prev-t"), poi si riparte da zero.
       // Deve restare prima degli altri script, che leggono "gl-prev".
@@ -125,6 +143,7 @@ const schema = {
   <body>
     <a class="sr-only" href="#contenuto">Vai al contenuto</a>
     <Header current={current} sub={sub} />
+    {avviso && <AvvisoFormina />}
     <main id="contenuto">
       <slot />
     </main>
@@ -158,7 +177,7 @@ const schema = {
       const fab = document.querySelector<HTMLElement>('.contatti-rapidi .fab, .prev-app .fab');
       if (fab) {
         const stretto = matchMedia('(max-width: 719px)');
-        const SEL = 'main .btn, main .add, main .acq, main .cta, main .fatto, main .prev-app .tot, main .pcard .pani, main .pcard .mix, main button[type="submit"]';
+        const SEL = 'main .btn, main .add, main .acq, main .cta, main .fatto, main .prev-app .tot, main .prev-app .formina input, main .invito-formina a, main .pcard .pani, main .pcard .mix, main button[type="submit"]';
         let t = 0;
         const controlla = () => {
           const f = fab.getBoundingClientRect();

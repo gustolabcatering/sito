@@ -1,5 +1,6 @@
-// Formine da collezione di Gustino, campagna 2027. Un solo punto da cambiare ogni mese: `corrente`, più titolo e scena del mese.
-// La pagina è /formine/. Immagini in public/formine/: biscotto-<id>.webp, impronta-<id>.webp e la scena del mese.
+// Formine da collezione di Gustino, campagna 2027. Un solo punto da cambiare ogni mese: `CORRENTE`, più titolo e scena del mese.
+// Da qui si aggiornano insieme preventivo, avviso in alto, ricetta e pagina dedicata.
+// La pagina è /formine/. Immagini in public/formine/: biscotto-<id>.webp, impronta-<id>.webp, formina-<id>.webp (solo quando esce) e la scena del mese.
 export const FORMINE = [
   { mese: 'Gennaio', id: 'gustino', nome: 'Gustino', titolo: 'Il primo è proprio lui, Gustino', scena: 'gennaio.webp', alt: 'La formina di Gustino, il suo biscotto di frolla e Gustino che li presenta' },
   { mese: 'Febbraio', id: 'mascherina', nome: 'Mascherina' },
@@ -16,6 +17,16 @@ export const FORMINE = [
 ];
 // Mese in corso (1 = gennaio). I mesi fino a questo sono biscotti, i prossimi restano impronte.
 export const CORRENTE = 1;
-// Versione di attesa: niente supplemento, "Come averla" e avvertenze finché la formina non è stampata, provata e con gli ok.
-// true = la pagina non va su Google e non è nella sitemap (vedi anche astro.config.mjs). Da togliere quando parte la pubblicità.
-export const IN_PROVA = true;
+// L'OFFERTA (casella nel preventivo, avviso in alto, rimando dalla ricetta, pagina completa con "Come averla").
+// false = la vede solo chi apre il sito con ?prova=formine (resta accesa su quel dispositivo; ?prova=no la spegne).
+//         Tutti gli altri vedono la pagina /formine/ in versione di attesa e nient'altro.
+// true  = la vedono tutti, e /formine/ va anche su Google. Si accende con l'ok di Simone: formina stampata, provata e controlli chiusi.
+export const ATTIVA = false;
+// Supplemento in euro: compare solo nel preventivo e nella pagina dedicata.
+export const PREZZO = 2;
+// Formine che si possono aggiungere adesso: solo quella del mese. A luglio anche agosto (Simone, 31/12/2026).
+export const ORDINABILI = CORRENTE === 7 ? [7, 8] : CORRENTE === 8 ? [] : [CORRENTE];
+export const formineOrdinabili = (u) => ORDINABILI.map((n) => {
+  const f = FORMINE[n - 1];
+  return { id: `2027-${String(n).padStart(2, '0')}`, n, mese: f.mese.toLowerCase(), nome: f.nome, prezzo: PREZZO, img: u(`/formine/formina-${f.id}.webp`) };
+});

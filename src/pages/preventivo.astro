@@ -43,7 +43,7 @@ const conto = gustino('<path d="M130 534Q104 552 96 540" ' + F + '/><circle cx="
     // numero dei prodotti in testata: qui non c'è Carrello.astro, si legge il preventivo salvato quando la pagina si ridisegna
     import { segnaConto } from '../lib/conto';
     const conta = () => {
-      try { const s = JSON.parse(localStorage.getItem('gl-prev') || '{}'); segnaConto([...Object.values(s.qty || {}), ...Object.values(s.mq || {})].filter((q) => +(q as number) > 0).length); } catch { /* niente numero */ }
+      try { const s = JSON.parse(localStorage.getItem('gl-prev') || '{}'); segnaConto([...Object.values(s.qty || {}), ...Object.values(s.mq || {})].filter((q) => +(q as number) > 0).length + document.querySelectorAll('.prev-app .cart .formina input:checked').length); } catch { /* niente numero */ }
     };
     const cart = document.querySelector('.prev-app .cart');
     if (cart) new MutationObserver(conta).observe(cart, { childList: true, subtree: true });

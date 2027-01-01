@@ -1,0 +1,38 @@
+---
+// Avviso della formina del mese sotto la testata. Si chiude con la X e torna solo con la formina del mese dopo (Simone, 30/12/2026).
+// Mai la cifra del supplemento qui.
+import { u } from '../lib/site.js';
+import { FORMINE, CORRENTE } from '../data/formine.js';
+import SeFormine from './SeFormine.astro';
+const ora = FORMINE[CORRENTE - 1], chiave = `2027-${CORRENTE}`;
+---
+<SeFormine>
+  <aside class="avviso-formina" data-mese={chiave} aria-label="Formina del mese">
+    <div class="wrap riga">
+      <a href={u('/formine/')}>
+        <img src={u(`/formine/biscotto-${ora.id}.webp`)} alt="" width="48" height="48" />
+        <span><strong>La formina di {ora.mese.toLowerCase()} è arrivata</strong> <span class="sotto">Tua con un piccolo supplemento.</span></span>
+      </a>
+      <button type="button" aria-label="Chiudi l'avviso"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </aside>
+  <script is:inline>
+    (function () {
+      var a = document.querySelector('.avviso-formina'), m = a && a.dataset.mese;
+      if (!a) return;
+      try { if (localStorage.getItem('gl-formina-chiusa') === m) return a.remove(); } catch (e) {}
+      a.querySelector('button').onclick = function () { try { localStorage.setItem('gl-formina-chiusa', m); } catch (e) {} a.remove(); };
+    })();
+  </script>
+</SeFormine>
+
+<style>
+  .avviso-formina { background: var(--surface-tint); color: var(--ink); }
+  .riga { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  a { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 0; color: inherit; text-decoration: none; font-size: 15px; line-height: 1.3; }
+  img { flex: none; display: block; width: 48px; height: 48px; }
+  strong { font-weight: 600; color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .sotto { display: block; }
+  button { flex: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: transparent; color: var(--brand-strong); display: grid; place-items: center; cursor: pointer; }
+  @media (min-width: 720px) { .riga { justify-content: center; } .sotto { display: inline; } button { margin: 0; } }
+</style>

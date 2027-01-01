@@ -137,6 +137,7 @@
 .prev-app .iva{color:var(--muted);font-size:13px;margin:0 0 12px}
 .prev-app .cta{width:100%;height:50px;border-radius:25px;border:0;background:var(--terra);color:#fff;font-weight:600;font-size:16px}
 .prev-app .cta:disabled{opacity:.45;cursor:default}
+.prev-app .formina{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px 12px 10px;border:1px solid var(--linea);border-radius:4px;background:var(--bg);cursor:pointer}.prev-app .formina.on{border-color:var(--terra)}.prev-app .formina img{flex:none;display:block}.prev-app .formina span{flex:1;min-width:0;font-size:15px;line-height:1.4}.prev-app .formina b{display:block;font:600 22px/1.15 'Cormorant Garamond',serif}.prev-app .formina strong{display:block;font-size:16px;font-weight:600;color:var(--terra-d)}.prev-app .formina input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--terra);cursor:pointer}
 .prev-app .int-riep{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0;line-height:1.4}.prev-app .int-riep p{margin:0}.prev-app .int-riep b{font-weight:600}.prev-app .int-riep span{display:block;font-size:14px;color:var(--muted)}.prev-app .int-riep button{flex:none;padding:0;border:0;background:none;color:var(--terra-d);font:500 15px/1.5 Jost,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .prev-app .vuotoc{color:var(--muted);font-size:15px;padding:12px 0}
 .prev-app .azz{margin-top:10px;border:0;background:none;color:var(--muted);text-decoration:underline;font-size:14px}
@@ -265,6 +266,8 @@
 .prev-app .ln .rm{font-size:0;width:36px;height:36px;color:var(--muted);text-decoration:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E") center/22px no-repeat}
 .prev-app .ln .rm:hover{color:var(--terra-d)}
 .prev-app .cart .tot{padding:18px 22px 0}
+.prev-app .cart .formina{margin:18px 22px 0}
+@media(max-width:480px){.prev-app .cart .formina{margin:18px 18px 0}}
 .prev-app .cart .iva,.prev-app .cart>p{padding:0 22px}
 .prev-app .cart>.cta{margin:14px 22px 8px;width:auto}
 .prev-app .cart>.azz{margin:0 22px 18px}
