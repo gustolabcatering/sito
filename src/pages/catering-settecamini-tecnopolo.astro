@@ -1,0 +1,74 @@
+---
+// Pagina di zona per Roma Est: Settecamini e Tecnopolo Tiburtino. Consegna su richiesta, non regolare (Simone, 01/01/2027).
+// I nomi delle aziende servite non si scrivono senza il loro permesso.
+import Base from '../layouts/Base.astro';
+import Blocchi from '../components/Blocchi.astro';
+import { u, img, prezzo, CONTATTI } from '../lib/site.js';
+import catalogo from '../data/catalogo.json';
+
+const menu = (gruppo) => catalogo.menu.find((g) => g.gruppo === gruppo).menu[0];
+const salato = menu('Menu Buffet Salato');
+const apericena = menu('Menu Apericena');
+const PROPOSTE = [
+  { nome: 'Buffet Salato', href: '/menu-buffet/buffet-salato/', foto: 'menu-salato.webp', alt: 'Tramezzini, rustici di sfoglia, plumcake salato e torta rustica', testo: `Per riunioni e pranzi in piedi: tramezzini, pizzette, rustici, bottoncini, plumcake salato e torta rustica. Per ${salato.persone} persone ${prezzo(salato.prezzo)}.` },
+  { nome: 'Apericena', href: '/menu-buffet/apericena/', foto: 'menu-apericena.webp', alt: 'Assaggi del menu Apericena', testo: `Per un brindisi con i colleghi o un’inaugurazione. ${prezzo(apericena.prezzo)} a persona, per almeno 10 persone.` },
+  { nome: 'Bottoncini e salato', href: '/specialita/salato/', foto: 'cat-bottoncini.webp', alt: 'Bottoncini farciti', testo: 'Per comporre tu il buffet: bottoncini classici e gourmet, tramezzini, pizze e rustici, al pezzo o al kg.' },
+];
+---
+<Base title="Catering a Settecamini e Tecnopolo" description="Catering homemade per aziende e feste a Settecamini e al Tecnopolo Tiburtino, Roma Est: buffet salato, apericena e bottoncini. Consegna da concordare." current="servizi">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/servizi/')}>Servizi</a> › Settecamini e Tecnopolo</p>
+    <p class="eyebrow" style="margin-top:22px">Catering homemade a Roma Est</p>
+    <h1>Catering a Settecamini e Tecnopolo Tiburtino</h1>
+    <p class="lead">Una riunione, un pranzo di lavoro o un’inaugurazione: prepariamo il buffet nella nostra cucina di Guidonia e lo portiamo in azienda, pronto da servire.</p>
+    <ul class="focus">{['Pranzi di lavoro', 'Riunioni', 'Inaugurazioni', 'Feste in casa'].map((f) => <li class="badge">{f}</li>)}</ul>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Cosa possiamo portarti</h2>
+    <div class="grid grid-3">
+      {PROPOSTE.map((p) => (
+        <a href={u(p.href)} class="card cat">
+          <img src={img(p.foto)} alt={p.alt} loading="lazy" width="400" height="300" />
+          <span><h3>{p.nome}</h3><span class="small muted">{p.testo}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section due">
+    <div>
+      <h2 class="section-title">Per le aziende della zona</h2>
+      <p>Abbiamo già preparato buffet per diverse aziende tra Settecamini e il Tecnopolo Tiburtino. Ci dici quante persone siete e per quale occasione, scegli i prodotti e vedi subito il totale.</p>
+      <p>Ogni prodotto riporta gli allergeni principali. Se tra i colleghi c’è chi ha intolleranze, segnalacelo nella richiesta: definiamo insieme un’alternativa.</p>
+      <p>Abiti a Settecamini? Prepariamo volentieri anche compleanni e feste in casa.</p>
+    </div>
+    <div>
+      <h2 class="section-title">Come funziona la consegna</h2>
+      <p>In questa zona consegniamo su richiesta, per ordini da 50 €. Giorno, orario e costo li concordiamo insieme prima della conferma.</p>
+      <p>Ti chiediamo almeno 3 giorni di preavviso. Se preferisci, puoi ritirare tutto in {CONTATTI.indirizzo}, su appuntamento.</p>
+      <div class="btns">
+        <a href={CONTATTI.inizia} class="btn btn-primary">Organizza il tuo evento</a>
+        <a href={CONTATTI.whatsapp} class="btn btn-secondary" target="_blank" rel="noopener">Chiedici se ci siamo quel giorno</a>
+      </div>
+    </div>
+  </section>
+
+  <Blocchi cta={false} />
+</Base>
+
+<style>
+  .focus { list-style: none; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+  .focus .badge { font-size: 14px; padding: 3px 10px; background: var(--surface-tint); border-color: var(--surface-tint); color: var(--brand-strong); }
+  .cat { text-decoration: none; color: var(--ink); }
+  .cat img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .cat > span { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 18px; }
+  .cat h3 { font-size: 28px; color: var(--brand-strong); }
+  .due { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .due p + p { margin-top: 14px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  @media (max-width: 719px) {
+    .due { grid-template-columns: 1fr; gap: 28px; }
+    .btns { flex-direction: column; }
+  }
+</style>
