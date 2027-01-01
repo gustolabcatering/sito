@@ -1,0 +1,34 @@
+---
+// Sezione della Home con la collezione delle formine (idea di Simone, 1/1/2027): chi chiude l'avviso in alto la ritrova qui.
+// Presenta solo la collezione: niente supplemento né ordine, così vale anche con l'offerta spenta. Gustino 3D resta nella pagina /formine/.
+import { u } from '../lib/site.js';
+import { FORMINE, CORRENTE } from '../data/formine.js';
+const f = FORMINE[CORRENTE - 1];
+---
+<section class="wrap section" aria-labelledby="t-formine">
+  <div class="fascia">
+    <div class="coppia">
+      <img src={u(`/formine/formina-${f.id}.webp`)} alt={`La formina di ${f.mese.toLowerCase()}: ${f.nome}`} width="150" height="178" loading="lazy" />
+      <img src={u(`/formine/biscotto-${f.id}.webp`)} alt={`Il biscotto fatto con la formina: ${f.nome}`} width="165" height="165" loading="lazy" />
+    </div>
+    <div>
+      <h2 id="t-formine">Dodici mesi, <span class="riga">dodici formine</span></h2>
+      <p>La collezione 2027 di Gustino: ogni mese una formina per biscotti nuova.{CORRENTE === 1 && ' Si parte da gennaio.'}</p>
+      <a href={u('/formine/')} class="btn btn-primary">Scopri la collezione</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fascia { display: grid; gap: 20px; justify-items: center; text-align: center; padding: 28px 20px 30px; border-radius: 28px; background: #f2dfb6; }
+  .coppia { display: flex; align-items: center; justify-content: center; }
+  .coppia img { display: block; width: 128px; height: auto; transform: rotate(-6deg); filter: drop-shadow(0 4px 4px rgba(107, 58, 26, 0.25)); }
+  .coppia img + img { width: 140px; transform: rotate(7deg); }
+  h2 { font-size: clamp(36px, 4.4vw, 52px); line-height: 1; color: var(--brand-strong); }
+  .riga { white-space: nowrap; }
+  p { margin: 12px 0 20px; max-width: 480px; font-size: 18px; line-height: 1.45; }
+  @media (min-width: 720px) {
+    .fascia { grid-template-columns: auto minmax(0, 1fr); gap: 48px; justify-items: start; align-items: center; text-align: left; padding: 30px 56px; }
+    .coppia img { width: 150px; } .coppia img + img { width: 165px; }
+  }
+</style>

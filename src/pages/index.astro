@@ -6,6 +6,7 @@ import Recensioni from '../components/Recensioni.astro';
 import Blocchi from '../components/Blocchi.astro';
 import Icona from '../components/Icona.astro';
 import ComponiHome from '../components/ComponiHome.astro';
+import FormineHome from '../components/FormineHome.astro';
 import MenuPeriodo from '../components/MenuPeriodo.astro';
 import Novita from '../components/Novita.astro';
 import { GALLERY } from '../data/gallery.js';
@@ -93,6 +94,8 @@ const insta = [
   <MenuPeriodo />
 
   <ComponiHome />
+
+  <FormineHome />
 
   {(menuInAlto ? ['menu', 'altre'] : ['altre', 'menu']).map((zona) => zona === 'menu' ? (
   <section class="wrap section">
