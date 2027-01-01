@@ -19,11 +19,10 @@ const passi = [
   ['Aggiungi la formina', `Nel riepilogo del preventivo spunta la sua casella. Costa ${PREZZO} €.`],
   ['Decidi con calma', 'La ritrovi nel preventivo che ti mandiamo: scegli lì se confermarla.'],
 ];
-// Avvertenze rimesse da Simone il 1/1/2027 senza "Se è rovinata, non usarla" e "Non è un giocattolo": quelle due vanno sul cartoncino.
+// Avvertenze rimesse da Simone il 1/1/2027 solo queste due. "Solo per la pasta fredda", "Se è rovinata, non usarla" e "Non è un giocattolo" vanno sul cartoncino.
 const avvertenze = [
   ['Niente lavastoviglie', 'Nemmeno forno, microonde o acqua bollente: con il calore si deforma.', '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/><path d="M4 4l16 16"/>'],
   ['Lavala a mano', 'Prima del primo uso e subito dopo ogni uso, con acqua tiepida e sapone. Poi asciugala bene.', '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>'],
-  ['Solo per la pasta fredda', 'Taglia i biscotti e togli la formina prima di infornare.', '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>'],
 ];
 const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
 ---
@@ -171,6 +170,7 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
     .frolla { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 26px 24px; }
     .mese { grid-template-columns: 1fr 1fr; }
     .fasi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .come ol, .prima ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .come ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .prima ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
