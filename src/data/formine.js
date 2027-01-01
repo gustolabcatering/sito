@@ -21,7 +21,7 @@ export const CORRENTE = 1;
 // false = la vede solo chi apre il sito con ?prova=formine (resta accesa su quel dispositivo; ?prova=no la spegne).
 //         Tutti gli altri vedono la pagina /formine/ in versione di attesa e nient'altro.
 // true  = la vedono tutti, e /formine/ va anche su Google. Si accende con l'ok di Simone: formina stampata, provata e controlli chiusi.
-export const ATTIVA = false;
+export const ATTIVA = true; // aperta a tutti da Simone il 1/1/2027
 // Supplemento in euro: compare solo nel preventivo e nella pagina dedicata.
 export const PREZZO = 2;
 // Formine che si possono aggiungere adesso: solo quella del mese. A luglio anche agosto (Simone, 31/12/2026).

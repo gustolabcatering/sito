@@ -5,7 +5,10 @@
 // (tutti i link a /specialita/#inizia) e da "Modifica" nel riquadro dei filtri ([data-evento]).
 // Senza JavaScript i link portano come prima alle Specialità.
 import { u, ALLERGENI, CONTATTI, TIPI, CATEGORIE, MENU, NO_CELIACHIA } from '../lib/site.js';
+import SeFormine from './SeFormine.astro';
+import { FORMINE, CORRENTE } from '../data/formine.js';
 import gustino from './gustino.svg?raw';
+const formina = FORMINE[CORRENTE - 1];
 import scontrino from './scontrino.svg?raw';
 const cap = (a: string) => (a === 'latte' ? 'Latte e lattosio' : a[0].toUpperCase() + a.slice(1));
 // caselle di "Filtri": categorie con le loro sottocategorie (le stesse foglie di src/lib/scelte.ts)
@@ -130,6 +133,13 @@ const RAMI = [
         <span class="segno" aria-hidden="true"><span class="tondo" set:html={scontrino} /></span></span></li>
       <li><span class="n">3</span><span>Quando è pronto, <strong>ce lo invii</strong> e ti confermiamo tutto noi.</span></li>
     </ol>
+    <SeFormine>
+      {/* formina del mese (idea di Simone, 1/1/2027): solo qui, non tra le domande; senza link e senza cifra */}
+      <div class="formina-ev" data-passo="4" hidden>
+        <img src={u(`/formine/formina-${formina.id}.webp`)} alt="" width="52" height="62" />
+        <p><strong>È uscita la formina di {formina.mese.toLowerCase()}!</strong>Scegli le tue specialità: la trovi nel riepilogo, da aggiungere con un piccolo supplemento.</p>
+      </div>
+    </SeFormine>
     <div class="azioni">
       <div class="coppia">
         <button type="button" class="btn btn-secondary" data-ev-indietro hidden>Indietro</button>
@@ -365,6 +375,20 @@ const RAMI = [
 </script>
 
 <style>
+  .formina-ev { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #faf4e8; }
+  .formina-ev[hidden] { display: none; }
+  /* telefono: lo scontrino accanto al testo e meno aria, così il riquadro si vede senza scorrere */
+  @media (max-width: 719px) {
+    .evento .dopo li:nth-child(2) > span:last-child { display: block; position: relative; padding-right: 54px; }
+    .evento .dopo .segno { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; }
+    .evento .dopo { gap: 12px; }
+    .evento .formina-ev[data-passo] { margin-top: 14px; padding: 10px 12px; gap: 12px; }
+    .formina-ev p { font-size: 15px; }
+    .formina-ev strong { font-size: 19px; }
+  }
+  .formina-ev img { flex: none; display: block; }
+  .formina-ev p { margin: 0; font-size: 16px; line-height: 1.35; }
+  .formina-ev strong { display: block; font-family: var(--font-display); font-size: 21px; line-height: 1.15; }
   .evento { width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; border: 0; border-radius: var(--radius-md); padding: 0; color: var(--ink); background: var(--surface-card); box-shadow: var(--shadow-float); }
   .evento::backdrop { background: rgba(59, 42, 32, 0.45); }
   form { padding: 26px 26px 0; position: relative; }
