@@ -6,13 +6,13 @@ import { u, img, foto, CONTATTI } from '../lib/site.js';
 import { FORMINE, CORRENTE, ATTIVA } from '../data/formine.js';
 import { NOVITA } from '../data/novita.js';
 const f = FORMINE[CORRENTE - 1];
-const nomi = NOVITA.slice(0, 2).map((n) => n.titolo);
+const nomi = NOVITA.slice(0, 4).map((n) => n.breve ?? n.titolo); // le foto della slide (Brookies) restano tra i nomi
 // fondo = colore della sfumatura su telefono e del riquadro di testo su computer
 const SLIDE = [
   { sopra: 'Catering homemade', t: 'La cucina di famiglia per le tue feste', d: 'il gusto che sa di casa', payoff: true, cta: 'Vedi le nostre specialità', href: u('/specialita/'), src: img('chi-treccine.webp'), alt: 'Mani che intrecciano la pasta frolla', pos: '62% 50%', fondo: '#3b2a20' },
   { sopra: 'Menu buffet', t: 'Al buffet pensiamo noi', d: 'Per 20, 30 o 40 persone, a un prezzo speciale.', cta: 'Scegli il menu', href: u('/menu-buffet/'), src: foto('rustici-mix-2'), alt: 'Rustici di pasta sfoglia assortiti appena sfornati', pos: '50% 50%', fondo: '#6b3a12' },
   { sopra: 'Bottoncini, tramezzini, panettone', t: 'Componi come piace a te', d: 'Scegli tu i gusti, noi prepariamo il resto.', cta: 'Inizia a comporre', href: u('/') + '#componi', src: foto('mediterraneo'), alt: 'Bottoncino gourmet Mediterraneo con pane alla curcuma', pos: '50% 78%', fondo: '#4a2413' },
-  { sopra: 'Novità dal listino', t: 'Appena arrivati in cucina', d: nomi.join(' e ') + '.', cta: 'Scopri le novità', href: u('/') + '#t-novita', src: img('brookies-2.webp'), alt: 'Brookies con gocce di cioccolato', pos: '50% 40%', fondo: '#35201a' },
+  { sopra: 'Novità dal listino', t: 'Appena arrivati in cucina', d: (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' : '') + nomi.at(-1) + '.', cta: 'Scopri le novità', href: u('/') + '#t-novita', src: img('brookies-2.webp'), alt: 'Brookies con gocce di cioccolato', pos: '50% 40%', fondo: '#35201a' },
   ...(ATTIVA ? [{ sopra: 'Dodici mesi, dodici formine', t: `La formina di ${f.mese.toLowerCase()} è arrivata`, d: 'Vieni a conoscerla.', cta: 'Scopri la collezione', href: u('/formine/'), formina: true, fondo: '#9a4727' }] : []),
 ];
 const CARD = [

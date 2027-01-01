@@ -2,12 +2,14 @@
 // - con ricetta: il campo `novita` in ricette.js (la scheda porta alla pagina della ricetta);
 // - senza ricetta: l'elenco qui sotto (la scheda apre "Dettagli", come in Specialità).
 // `prodotto` è il nome esatto nel preventivo: foto, prezzo, resa, allergeni e "Aggiungi" vengono da lì.
-// `testo` è la frase breve sotto il titolo. Facoltativi `dal` e `al` (mese-giorno, es. '01-10').
+// `testo` è la frase breve sotto il titolo, `breve` il nome corto per la slide della Home. Facoltativi `dal` e `al` (mese-giorno, es. '01-10').
 import catalogo from './catalogo.json';
 import { RICETTE } from './ricette.js';
 
 const SENZA_RICETTA = [
-  { prodotto: 'Lasagna al salmone e zucchine', testo: 'Salmone, zucchine e besciamella vellutata: un primo di mare cremoso e delicato.' },
+  { prodotto: 'Crostini burro e salmone', breve: 'Crostini al salmone', testo: 'Pane tostato, burro e salmone affumicato: piccoli, eleganti, pronti per l’aperitivo.' },
+  { prodotto: 'Filetto di orata al cartoccio', breve: 'orata al cartoccio', testo: 'Cotto nel suo cartoccio con pomodorini, olive taggiasche e limone: morbido e profumato.' },
+  { prodotto: 'Lasagna al salmone e zucchine', breve: 'lasagna', testo: 'Salmone, zucchine e besciamella vellutata: un primo di mare cremoso e delicato.' },
 ];
 
 const tutti = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items));

@@ -10,7 +10,7 @@ const veg = { true: 'Vegetariano', anche: 'Anche vegetariano' };
 {NOVITA.length > 0 && (
   <section class="wrap section novita" aria-labelledby="t-novita">
     <h2 class="section-title" id="t-novita">Novità dal listino</h2>
-    <div class:list={['lista', { una: NOVITA.length === 1, scroller: NOVITA.length > 1 }]} role={NOVITA.length > 1 ? 'region' : undefined} aria-label={NOVITA.length > 1 ? 'Novità dal listino' : undefined}>
+    <div class:list={['lista', { una: NOVITA.length === 1, quattro: NOVITA.length === 4, scroller: NOVITA.length > 1 }]} role={NOVITA.length > 1 ? 'region' : undefined} aria-label={NOVITA.length > 1 ? 'Novità dal listino' : undefined}>
       {NOVITA.map((n) => (
         <article class="card nv" data-mostra-dal={n.dal} data-mostra-al={n.al} data-scheda={n.slug ? undefined : ''}>
           {n.slug && <a href={u(`/ricette/${n.slug}/`)} class="media" tabindex="-1" aria-hidden="true"><img src={img(n.foto)} alt="" loading="lazy" width="600" height="750" /></a>}
@@ -50,6 +50,12 @@ const veg = { true: 'Vegetariano', anche: 'Anche vegetariano' };
   /* telefono, con più novità: slider come gli altri della Home (.scroller) (Simone, 31/12/2026) */
   .una { display: grid; }
   @media (min-width: 720px) { .lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; } }
+  /* quattro novità: due colonne su tablet, quattro in fila su computer, mai una da sola a capo */
+  @media (min-width: 720px) { .quattro { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) {
+    .quattro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .lista.quattro .b { padding: 18px; } .lista.quattro .b h3 { font-size: 27px; } .lista.quattro .btns { gap: 8px; } .lista.quattro .btn { padding-inline: 12px; }
+  }
   .nv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); overflow: hidden; }
   .lista:not(.una) .nv { grid-template-columns: 1fr; }
   .media img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
