@@ -1,6 +1,6 @@
 ---
 // Avviso della formina del mese sotto la testata. Si chiude con la X e torna solo con la formina del mese dopo (Simone, 30/12/2026).
-// Mai la cifra del supplemento qui.
+// Qui non si parla di supplemento, nemmeno senza cifra (Simone, 1/1/2027).
 import { u } from '../lib/site.js';
 import { FORMINE, CORRENTE } from '../data/formine.js';
 import SeFormine from './SeFormine.astro';
@@ -11,7 +11,7 @@ const ora = FORMINE[CORRENTE - 1], chiave = `2027-${CORRENTE}`;
     <div class="wrap riga">
       <a href={u('/formine/')}>
         <img src={u(`/formine/biscotto-${ora.id}.webp`)} alt="" width="48" height="48" />
-        <span><strong>La formina di {ora.mese.toLowerCase()} è arrivata</strong> <span class="sotto">Tua con un piccolo supplemento.</span></span>
+        <span><strong>La formina di {ora.mese.toLowerCase()} è arrivata</strong> <span class="sotto">Vieni a conoscerla.</span></span>
       </a>
       <button type="button" aria-label="Chiudi l'avviso"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
