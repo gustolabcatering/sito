@@ -142,12 +142,12 @@ const CARD = [
       sl.forEach((s, i) => s.querySelector('a')!.toggleAttribute('inert', i !== cur));
     };
     sl.forEach((s, i) => s.querySelector('a')!.toggleAttribute('inert', i !== 0));
-    // da sole: 5 secondi a slide, un giro solo, poi si torna alla prima e ci si ferma
+    // da sole: 6 secondi a slide, un giro solo, poi si torna alla prima e ci si ferma
     const basta = () => { auto = false; clearInterval(t); pausa.hidden = true; };
     if (auto) { pausa.hidden = false; t = window.setInterval(() => {
       if (sopra || !inVista || document.hidden) return;
       const fine = cur === sl.length - 1; vai(cur + 1); if (fine) basta();
-    }, 5000); }
+    }, 6000); }
     b.addEventListener('scroll', segna, { passive: true });
     ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach((e) => b.addEventListener(e, basta, { passive: true }));
     v.addEventListener('focusin', basta);
