@@ -26,7 +26,7 @@ export default defineConfig({
   base: '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (p) => !/\/preventivo\/$/.test(p) }), rimandiSenzaNoindex],
+  integrations: [sitemap({ filter: (p) => !/\/(preventivo|formine)\/$/.test(p) }), rimandiSenzaNoindex],
   // Vecchi indirizzi del sito su Google Sites → pagine nuove (chi ha i vecchi link o li trova su Google non vede un errore)
   redirects: {
     '/home-page': '/',

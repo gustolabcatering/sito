@@ -1,0 +1,111 @@
+---
+// Collezione delle formine di Gustino (campagna 2027). Versione di attesa: presenta la collezione e porta alla nostra ricetta.
+// È l'unica pagina con Gustino in 3D (scelta di Simone, 1/1/2027): nel resto del sito resta in 2D.
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/site.js';
+import { FORMINE, CORRENTE, IN_PROVA } from '../data/formine.js';
+const f = (n: string) => u('/formine/' + n);
+const ora = FORMINE[CORRENTE - 1];
+const fasi = [
+  ['1', "L'impasto", 'Burro, zucchero, uovo e farina', 'Cubetti di burro in una ciotola'],
+  ['2', 'Il riposo', 'Almeno 2 ore in frigo', 'Panetto di frolla avvolto nella pellicola'],
+  ['3-v2', 'Stendi e taglia', 'Stendi la frolla e taglia i biscotti', 'Mani che stendono la frolla con il mattarello'],
+  ['4-v2', 'Cottura', '20 minuti a 170 °C, ventilato', 'Biscotti a forma di Gustino sulla teglia'],
+];
+const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
+---
+<Base title="Dodici mesi, dodici formine" description="La collezione 2027 di Gustino: ogni mese una formina per biscotti nuova, sempre con il suo cappello da cuoco. Si parte da gennaio." image={f(ora.scena)} noindex={IN_PROVA}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="briciole"><a href={u('/')}>Home</a> › Formine</p>
+      <h1>Dodici mesi,<br />dodici formine</h1>
+      <p class="intro">La collezione 2027 di Gustino: ogni mese una formina per biscotti nuova, sempre con il suo cappello da cuoco.</p>
+      <div class="tavola">
+        <img class="gus" src={f('gustino-saluta.webp')} alt="Gustino saluta" width="580" height="520" />
+        <ol class="frolla">
+          {FORMINE.map((m, i) => {
+            const uscita = i < CORRENTE;
+            return (
+              <li class:list={{ ora: i === CORRENTE - 1, uscita }}>
+                <img src={f(`${uscita ? 'biscotto' : 'impronta'}-${m.id}.webp`)} alt={uscita ? `Biscotto di frolla: ${m.nome}` : 'Impronta nella frolla, ancora da scoprire'} width="400" height="400" />
+                {m.mese}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap mese">
+    <img src={f(ora.scena)} alt={ora.alt} width="1280" height="721" />
+    <div>
+      <p class="num">{ora.mese}, n. {CORRENTE} di 12</p>
+      <h2>{ora.titolo}</h2>
+      <p>Una formina per i tuoi biscotti di pasta frolla, la prima della collezione. Presto ti raccontiamo come averla.</p>
+      <p>Le altre per ora hanno lasciato solo l’impronta: ogni mese ne scopriamo una.</p>
+    </div>
+  </section>
+
+  <section class="ricetta">
+    <div class="wrap">
+      <div class="testa">
+        <img src={f('gustino-invita.webp')} alt="Gustino ti invita a provare la ricetta" width="580" height="520" loading="lazy" />
+        <div>
+          <h2>Intanto, scalda il forno</h2>
+          <p>La nostra ricetta dei biscotti di pasta frolla è già pronta: 4 fasi, ognuna con il video e la spiegazione.</p>
+        </div>
+      </div>
+      <ol class="fasi">
+        {fasi.map(([n, t, d, alt], i) => (
+          <li>
+            <img src={u(`/video/ricette/biscotti-di-pasta-frolla-${n}.webp`)} alt={alt} width="640" height="400" loading="lazy" />
+            <p><strong>{i + 1}. {t}</strong>{d}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="btn btn-primary" href={ricetta}>Vai alla nostra ricetta</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { background: var(--brand); color: var(--on-brand); padding: 20px 0 52px; }
+  .briciole { margin: 0 0 22px; font-size: 14px; }
+  .briciole a { color: inherit; }
+  h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; }
+  h1 { color: var(--on-brand); font-size: clamp(50px, 9vw, 104px); line-height: 0.9; letter-spacing: -0.02em; }
+  h2 { color: var(--brand-strong); font-size: clamp(36px, 5vw, 56px); line-height: 1; }
+  .intro { margin: 18px 0 0; max-width: 620px; font-size: 20px; line-height: 1.4; }
+  .tavola { position: relative; margin-top: max(28px, calc(136px - 9vw)); }
+  .gus { position: absolute; right: clamp(14px, 5vw, 64px); bottom: 100%; width: clamp(118px, 17vw, 210px); height: auto; margin-bottom: -7px; filter: drop-shadow(0 6px 6px rgba(74, 28, 10, 0.35)); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .frolla {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; padding: 20px 16px;
+    border-radius: 44px 56px 40px 60px / 54px 40px 62px 44px; background: #f2dfb6; box-shadow: 0 8px 0 var(--brand-strong);
+    color: #6b3a1a; text-align: center; font-size: 16px; line-height: 1.2;
+  }
+  .frolla img { display: block; width: 100%; max-width: 150px; height: auto; margin: 0 auto 2px; }
+  .frolla .uscita img { filter: drop-shadow(0 4px 4px rgba(107, 58, 26, 0.35)); }
+  .frolla .ora { color: var(--brand-strong); font-weight: 600; }
+  .mese { display: grid; gap: 28px 48px; align-items: center; padding-block: 52px; }
+  .mese > img { display: block; width: 100%; height: auto; border-radius: 28px; }
+  .mese p { font-size: 18px; line-height: 1.45; margin: 14px 0 0; }
+  .mese .num { display: inline-block; margin: 0 0 14px; padding: 7px 16px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--brand-strong); font-size: 16px; font-weight: 600; }
+  .ricetta { background: var(--surface-tint); padding: 48px 0; }
+  .testa { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; }
+  .testa > img { width: 180px; height: auto; }
+  .testa > div { flex: 1 1 280px; }
+  .testa p { margin: 12px 0 0; font-size: 18px; line-height: 1.45; max-width: 620px; }
+  .fasi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 26px 0; }
+  .fasi li { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-card); }
+  .fasi img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .fasi p { margin: 0; padding: 12px 12px 14px; font-size: 16px; line-height: 1.35; }
+  .fasi strong { display: block; font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--brand-strong); margin-bottom: 3px; }
+  @media (min-width: 560px) { .frolla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 860px) {
+    .frolla { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 26px 24px; }
+    .mese { grid-template-columns: 1fr 1fr; }
+    .fasi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
