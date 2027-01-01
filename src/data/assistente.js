@@ -71,7 +71,7 @@ export const ARGOMENTI = [
     id: 'eventi', t: 'Per quali eventi',
     k: ['evento', 'eventi', 'compleanno', 'festa', 'feste', 'aziendale', 'azienda', 'ufficio', 'laurea', 'battesimo', 'comunione', 'cresima', 'anniversario', 'inaugurazione'],
     r: 'Prepariamo buffet per compleanni, feste in casa, anniversari, lauree, battesimi, comunioni e cresime, ma anche per pranzi di lavoro, aperitivi e inaugurazioni aziendali.',
-    a: [['Servizi', u('/servizi/')], ['Descrivi la tua richiesta', CONTATTI.form]],
+    a: [['Idee per un compleanno', u('/catering-compleanni-guidonia/')], ['Servizi', u('/servizi/')], ['Descrivi la tua richiesta', CONTATTI.form]],
   },
   ...(MENU_FESTE.attivo ? [{
     id: 'capodanno', t: MENU_FESTE.nome, dal: MENU_FESTE.dal, al: MENU_FESTE.al,

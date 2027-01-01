@@ -1,0 +1,108 @@
+---
+// Pagina per occasione: compleanni. Prezzi, quantità e recensioni arrivano dai dati del sito, mai scritti a mano.
+import Base from '../layouts/Base.astro';
+import Blocchi from '../components/Blocchi.astro';
+import { u, img, foto, prezzo, CONTATTI } from '../lib/site.js';
+import { RECENSIONI_HOME, RECENSIONI_CHI_SIAMO } from '../data/recensioni.js';
+import catalogo from '../data/catalogo.json';
+
+const formati = catalogo.menu.find((g) => g.gruppo === 'Menu Buffet Classico').menu;
+const prodotto = (n) => catalogo.cat.flatMap((c) => c.groups).flatMap((g) => g.items).find((i) => i.n === n);
+const torta = prodotto('Torta'), millefoglie = prodotto('Millefoglie');
+const ETA = [
+  { nome: 'Per i più piccoli', foto: 'nuggets-di-pollo', alt: 'Vassoio di nuggets di pollo', testo: 'Sapori semplici, da prendere con le mani: pizzette, tramezzini al prosciutto cotto, nuggets di pollo, crocchette di patate e mini muffin.' },
+  { nome: 'Per ragazzi e 18 anni', foto: 'mini-suppli', alt: 'Mini supplì filanti', testo: 'Tanto salato e tanti fritti: mini supplì, olive ascolane, mini panzerotti, pizza, rustici e bottoncini farciti.' },
+  { nome: 'Per i grandi', foto: 'vol-au-vent-mix', alt: 'Vol au vent misti', testo: 'Bottoncini gourmet, vol au vent, crostini e rollè di mozzarella. Se ci si siede a tavola, anche una lasagna.' },
+];
+const recensioni = [...RECENSIONI_HOME, ...RECENSIONI_CHI_SIAMO].filter((r) => /\d+ anni/.test(r.occasione));
+---
+<Base title="Catering per compleanni a Guidonia" description="Buffet e torte per compleanni a Guidonia, per bambini, 18 anni e adulti: menu per 20, 30 o 40 persone a prezzo fisso, fritti, tramezzini e bottoncini." current="servizi">
+  <section class="wrap page-head">
+    <p class="breadcrumb"><a href={u('/')}>Home</a> › <a href={u('/servizi/')}>Servizi</a> › Compleanni</p>
+    <p class="eyebrow" style="margin-top:22px">Catering homemade per feste</p>
+    <h1>Catering per compleanni a Guidonia</h1>
+    <p class="lead">Dal buffet salato alla torta con le candeline: prepariamo tutto in casa, per il compleanno dei bambini, i 18 anni o una festa tra grandi.</p>
+    <div class="btns">
+      <a href={CONTATTI.inizia} class="btn btn-primary">Organizza il tuo evento</a>
+      <a href={CONTATTI.whatsapp} class="btn btn-secondary" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+    </div>
+  </section>
+
+  <section class="wrap section due">
+    <div>
+      <h2 class="section-title">I pacchetti più scelti</h2>
+      <p>Per un compleanno il più richiesto è il Buffet Classico, salato e dolce insieme: tramezzini, pizzette, bottoncini, rustici, ciambellone e crostata. Scegli la misura, il prezzo è fisso.</p>
+      <ul class="formati">
+        {formati.map((m) => (
+          <li class="card"><strong>{m.nome}</strong><span class="muted">{m.persone} persone</span><span class="p">{prezzo(m.prezzo)}</span></li>
+        ))}
+      </ul>
+      <p><a href={u('/menu-buffet/buffet-classico/')}>Vedi cosa c’è in ogni pacchetto</a> · <a href={u('/menu-buffet/buffet-salato/')}>Preferisci solo salato?</a></p>
+    </div>
+    <img src={img('menu-classico.webp')} alt="Tramezzini, pizzette di sfoglia, bottoncini e crostata del Buffet Classico" loading="lazy" width="600" height="400" />
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Un’idea per ogni età</h2>
+    <div class="grid grid-3">
+      {ETA.map((e) => (
+        <div class="card eta">
+          <img src={foto(e.foto)} alt={e.alt} loading="lazy" width="400" height="300" />
+          <div><h3>{e.nome}</h3><p class="small muted">{e.testo}</p></div>
+        </div>
+      ))}
+    </div>
+    <p style="margin-top:16px">Puoi aggiungerli a un pacchetto o comporre tutto tu: <a href={u('/specialita/')}>guarda le nostre specialità</a>.</p>
+  </section>
+
+  <section class="wrap section due inversa">
+    <img src={foto('torta')} alt="Torta di compleanno rosa con scritta e decorazioni di crema" loading="lazy" width="600" height="400" />
+    <div>
+      <h2 class="section-title">La torta di compleanno</h2>
+      <p>Prepariamo torte da festa con gusti e decorazioni da scegliere insieme, a {prezzo(torta.p, torta.u)}. Se preferisci un classico, la millefoglie con crema è a {prezzo(millefoglie.p, millefoglie.u)}.</p>
+      <p>Raccontaci la festa quando ci scrivi: quanti siete, il gusto che piace al festeggiato e la scritta che vorresti.</p>
+      <p><a href={u('/specialita/dolci/')}>Vedi tutti i dolci</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Chi ha festeggiato con noi</h2>
+    <div class="rec">
+      {recensioni.map((r) => (
+        <figure class="card"><blockquote>{r.testo}</blockquote><figcaption><strong>{r.nome}</strong> · {r.occasione}</figcaption></figure>
+      ))}
+    </div>
+    <p class="small" style="margin-top:12px"><a href={CONTATTI.recensioni} target="_blank" rel="noopener">Leggi tutte le recensioni su Google</a></p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Quando e dove</h2>
+    <p>Scrivici almeno 3 giorni prima. Puoi ritirare in {CONTATTI.indirizzo}, su appuntamento, oppure ricevere tutto a domicilio per ordini da 50 €: gratis entro 5 km, oltre la consegna si concorda.</p>
+    <p style="margin-top:12px">Ogni prodotto riporta gli allergeni principali. Se tra gli invitati c’è chi ha intolleranze, segnalacelo nella richiesta: definiamo insieme un’alternativa.</p>
+  </section>
+
+  <Blocchi esigenza={false} />
+</Base>
+
+<style>
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .due { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+  .inversa { grid-template-columns: 1fr 1.1fr; }
+  .due > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); }
+  .due p + p { margin-top: 14px; }
+  .formati { list-style: none; padding: 0; margin: 18px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .formati li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; font-size: 15px; }
+  .formati strong { font: 700 24px/1.1 var(--font-display); }
+  .formati .p { font-weight: 600; color: var(--brand-strong); }
+  .eta img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .eta > div { padding: 14px 16px 18px; }
+  .eta h3 { font-size: 28px; color: var(--brand-strong); }
+  .rec { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .rec figure { margin: 0; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .rec blockquote { margin: 0; }
+  @media (max-width: 719px) {
+    .due, .inversa, .rec { grid-template-columns: 1fr; gap: 20px; }
+    .btns { flex-direction: column; }
+    .formati li { padding: 10px; }
+  }
+</style>
