@@ -218,6 +218,13 @@
 .prev-app .stp.pers.errato{border-color:#b3261e}
 .prev-app .stp.pers.errato input{color:#b3261e}
 .prev-app .riep{background:var(--bg);border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--linea)}
+/* barra sempre visibile: iPhone e Android nascondono la loro finché non si scorre, e il testo sembrava tagliato */
+.prev-app .riep-box{position:relative}.prev-app .riep-box.lungo .riep{padding-right:26px}
+.prev-app .riep-box::after{content:"";position:absolute;left:1px;right:20px;bottom:1px;height:44px;border-radius:0 0 0 12px;background:linear-gradient(to bottom,transparent,var(--bg));opacity:0;transition:opacity .2s;pointer-events:none}
+.prev-app .riep-box.lungo:not(.fine)::after{opacity:1}
+.prev-app .riep-barra{display:none;position:absolute;top:10px;bottom:10px;right:8px;width:6px;border-radius:3px;background:var(--linea);pointer-events:none}.prev-app .riep-barra i{position:absolute;left:0;top:0;width:100%;border-radius:3px;background:var(--terra)}
+.prev-app .riep-box.lungo .riep{scrollbar-width:none}.prev-app .riep-box.lungo .riep::-webkit-scrollbar{display:none}.prev-app .riep-box.lungo .riep-barra{display:block}
+@media (pointer:fine){.prev-app .riep-barra{pointer-events:auto;cursor:pointer}.prev-app .riep-barra::before{content:"";position:absolute;inset:0 -7px}}
 .prev-app .send{display:grid;gap:10px;margin-top:16px}
 .prev-app .send a{display:flex;justify-content:center;align-items:center;height:50px;border-radius:25px;text-decoration:none;font-weight:600}
 .prev-app .send a.wa{background:var(--terra);color:#fff}
