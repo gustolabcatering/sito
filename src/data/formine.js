@@ -25,7 +25,7 @@ export const ATTIVA = false;
 // Supplemento in euro: compare solo nel preventivo e nella pagina dedicata.
 export const PREZZO = 2;
 // Formine che si possono aggiungere adesso: solo quella del mese. A luglio anche agosto (Simone, 31/12/2026).
-export const ORDINABILI = CORRENTE === 7 ? [7, 8] : CORRENTE === 8 ? [] : [CORRENTE];
+export const ORDINABILI = CORRENTE === 7 ? [7, 8] : [CORRENTE];
 export const formineOrdinabili = (u) => ORDINABILI.map((n) => {
   const f = FORMINE[n - 1];
   return { id: `2027-${String(n).padStart(2, '0')}`, n, mese: f.mese.toLowerCase(), nome: f.nome, prezzo: PREZZO, img: u(`/formine/formina-${f.id}.webp`) };
