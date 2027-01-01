@@ -26,7 +26,7 @@ const avvertenze = [
 ];
 const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
 ---
-<Base title="Dodici mesi, dodici formine" description="La collezione 2027 di Gustino: ogni mese una nuova formina per biscotti, sempre con il suo cappello da cuoco. Si parte da gennaio." image={f(ora.scena)} noindex={!ATTIVA} avviso={false} current="formine">
+<Base title="Dodici mesi, dodici formine" description={`La collezione 2027 di Gustino: ogni mese una nuova formina per biscotti, sempre con il suo cappello da cuoco.${CORRENTE === 1 ? ' Si parte da gennaio.' : ''}`} image={f(ora.scena)} noindex={!ATTIVA} avviso={false} current="formine">
   <section class="hero">
     <div class="wrap">
       <p class="briciole"><a href={u('/')}>Home</a> › Formine</p>
