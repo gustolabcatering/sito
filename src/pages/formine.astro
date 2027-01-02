@@ -24,8 +24,6 @@ const avvertenze = [
   ['Niente lavastoviglie', 'Nemmeno forno, microonde o acqua bollente: con il calore si deforma.', '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/><path d="M4 4l16 16"/>'],
   ['Lavala a mano', 'Prima del primo uso e subito dopo ogni uso, con acqua tiepida e sapone. Poi asciugala bene.', '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>'],
 ];
-// Chi stampa le formine: collaborazione citata da Simone il 2/1/2027.
-const STAMPA = { nome: 'Kreo Family', url: 'https://www.instagram.com/kreo_family/' };
 const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
 ---
 <Base title="Dodici mesi, dodici formine" description={`La collezione 2027 di Gustino: ogni mese una nuova formina per biscotti, sempre con il suo cappello da cuoco.${CORRENTE === 1 ? ' Si parte da gennaio.' : ''}`} image={f(ora.scena)} noindex={!ATTIVA} avviso={false} current="formine">
@@ -68,7 +66,6 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
         </div>
         <a class="btn btn-primary" href={u('/specialita/')}>Scopri le specialità</a>
       </SeFormine>
-      <p class="insieme">Le formine nascono in collaborazione con <a href={STAMPA.url} target="_blank" rel="noopener">{STAMPA.nome}</a>.</p>
     </div>
   </section>
 
@@ -143,8 +140,6 @@ const ricetta = u('/ricette/biscotti-di-pasta-frolla/');
   .mese p { font-size: 18px; line-height: 1.45; margin: 14px 0 0; }
   .mese .num { display: inline-block; margin: 0 0 14px; padding: 7px 16px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--brand-strong); font-size: 16px; font-weight: 600; }
   :global(.formine-on) .attesa { display: none; }
-  .mese .insieme { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 17px; }
-  .mese .insieme a { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--brand-strong); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .dove { display: flex; gap: 12px; margin: 20px 0; padding: 16px; border-radius: 14px; background: #faf4e8; }
   .dove :global(svg) { flex: none; width: 28px; height: 28px; color: var(--brand); }
   .dove p { margin: 0; font-size: 17px; line-height: 1.4; }
