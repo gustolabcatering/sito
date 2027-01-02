@@ -1,4 +1,5 @@
 // Scelta del pane di bottoncini gourmet e tramezzini nelle schede prodotto e in "Dettagli".
+// Vale anche per le varianti di un prodotto (tiramisù: caffè o orzo), che cambiano la descrizione.
 // Ogni pane è un prodotto a sé nel preventivo (data-id): cambiando pane cambia l'immagine e la zona "Aggiungi".
 /** Chi torna sulla pagina ritrova il pane che ha già nel preventivo, con la sua quantità */
 export function paneScelto(dove: ParentNode) {
@@ -18,6 +19,7 @@ export function legaPane() {
     const k = b.dataset.pane!;
     document.querySelectorAll<HTMLElement>(`[data-gusto="${da.dataset.gusto}"]`).forEach((z) => {
       z.querySelectorAll<HTMLElement>('.pani [data-pane]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pane === k)));
+      z.querySelectorAll<HTMLElement>('[data-variante]').forEach((x) => (x.hidden = x.dataset.variante !== k));
       z.querySelectorAll('.pane-nome').forEach((x) => (x.textContent = b.dataset.nome!));
       z.querySelectorAll<HTMLImageElement>('img[data-scont]').forEach((i) => {
         i.srcset = ''; i.src = i.src.replace(/-(classico|barbabietola|curcuma|orzo|integrale)-(\d+)\.webp/, `-${k}-$2.webp`);

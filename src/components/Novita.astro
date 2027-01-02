@@ -32,7 +32,7 @@ const veg = { true: 'Vegetariano', anche: 'Anche vegetariano' };
               </div>
             )}
             <div class="btns">
-              <div class="acq" data-acq data-t="p" data-i={idCarrello(n.p.n)}><button type="button" class="btn btn-primary btn-sm add" aria-label={`Aggiungi al preventivo: ${n.titolo}`}>+ Aggiungi</button></div>
+              <div class="acq" data-acq data-t="p" data-i={n.variante ?? idCarrello(n.p.n)}><button type="button" class="btn btn-primary btn-sm add" aria-label={`Aggiungi al preventivo: ${n.titolo}`}>+ Aggiungi</button></div>
               {n.slug
                 ? <a href={u(`/ricette/${n.slug}/`)} class="btn btn-secondary btn-sm">Storia e ricetta</a>
                 : <button type="button" class="btn btn-secondary btn-sm" data-det aria-haspopup="dialog" aria-label={`Dettagli: ${n.titolo}`}>Dettagli</button>}

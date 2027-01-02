@@ -232,6 +232,11 @@ export const CARRELLO = (() => {
       });
     });
   });
+  // Varianti di un prodotto (campo "var" del preventivo, es. tiramisù al caffè o all'orzo): la prima è il prodotto stesso, le altre righe a sé con id fisso da 4000 (uguale in src.html)
+  for (const i of catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items))) {
+    const base = i.var ? p.findIndex((x) => x.n === i.n) : -1;
+    i.var?.voci.forEach((v, b) => varianti.push({ id: v.id, n: `${i.n} ${v.n}`, p: i.p, ord: base + (b + 1) / 10, u: i.u, step: i.step ?? 1, nota: i.nota || '' }));
+  }
   // Panettone gastronomico: ogni combinazione è un prodotto a sé, fuori dalla numerazione degli altri.
   // id = 3000 + gusto in alto × 100 + al centro × 10 + in basso (uguale in src.html del preventivo). Le combinazioni le crea Carrello.astro.
   const item = catalogo.cat.flatMap((c) => c.groups.flatMap((g) => g.items)).find((i) => i.comp);
@@ -244,6 +249,15 @@ const ID_PER_NOME = { ...Object.fromEntries(CARRELLO.p.map((x) => [x.n, x.id])),
 export function idCarrello(nome) {
   if (!(nome in ID_PER_NOME)) throw new Error(`Carrello: prodotto "${nome}" non trovato`);
   return ID_PER_NOME[nome];
+}
+
+/** Scelta della variante sulla scheda (es. tiramisù: caffè o orzo), con i nomi scritti: la foto è la stessa (Simone, 2/1/2027) */
+const COLORE_VARIANTE = { Caffè: '#4a2a1a', Orzo: '#b07a3e' };
+export function variantiDi(item) {
+  if (!item.var) return undefined;
+  const k = (t) => t.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
+  const voci = [{ t: item.var.base, id: idCarrello(item.n), desc: item.desc }, ...item.var.voci].map((v) => ({ ...v, k: k(v.t) }));
+  return { n: item.n, slug: k(item.n), pane: voci[0].k, voci, pani: voci.map((v) => ({ k: v.k, t: v.t, d: v.t })), ids: Object.fromEntries(voci.map((v) => [v.k, v.id])), colori: Object.fromEntries(voci.map((v) => [v.k, COLORE_VARIANTE[v.t] ?? '#b88a58'])) };
 }
 
 /** Scelta di Simone (24/12/2026): niente piatti senza glutine ("gluten free" non si scrive sul sito), quindi niente ordini per celiaci e "glutine" non è tra le scelte. Da dire subito, non a fine richiesta. */

@@ -1,6 +1,6 @@
 ---
 // Scheda prodotto: foto (con carosello se ci sono più foto), nome, prezzo e resa. Descrizione e allergeni si aprono con "Dettagli" (o toccando la foto).
-import { foto, prezzo, idCarrello, allFiltro, u } from '../lib/site.js';
+import { foto, prezzo, idCarrello, allFiltro, variantiDi, u } from '../lib/site.js';
 import { RICETTE } from '../data/ricette.js';
 import Icona from './Icona.astro';
 import Pani from './Pani.astro';
@@ -8,6 +8,7 @@ import { gourmetDi, scontornatoDi } from '../data/gourmet.js';
 import { tramezzinoDi } from '../data/tramezzini.js';
 const { item } = Astro.props;
 const gou = gourmetDi(item) ?? tramezzinoDi(item); // bottoncini gourmet e tramezzini: scontornato su fondo colorato e scelta del pane
+const va = variantiDi(item); // tiramisù: caffè o orzo
 const sc = scontornatoDi(item);
 const foto_ = [item.foto, ...(item.fx ?? [])].filter(Boolean);
 // Resa dalle grammature (campo "nota" del preventivo), mostrata sempre sulla scheda
@@ -15,7 +16,7 @@ const resa = (item.nota ?? '').replace(/1kg/g, '1 kg').replace(/(\d) pz\b/g, '$1
 const ric = RICETTE.find((r) => r.prodotto === item.n);
 const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche vegetariano' : null;
 ---
-<article class="pcard card" data-veg={item.veg ? 'si' : 'no'} data-all={allFiltro(item).join('|')} data-gusto={gou?.slug}>
+<article class="pcard card" data-veg={item.veg ? 'si' : 'no'} data-all={allFiltro(item).join('|')} data-gusto={(gou ?? va)?.slug} data-varianti={va?.voci.map((v) => v.t).join(' ')}>
   {sc && <div class:list={["scont", { mini: sc.mini }]} style={`--fondo:rgb(${sc.c})`}><img data-scont src={u(`/${sc.foto}-420.webp`)} alt={item.n} loading="lazy" width="420" height="420" /></div>}
   {!sc && foto_.length === 0 && (
     <div class="ph" aria-hidden="true"><span>{item.n[0]}</span><small>Foto in arrivo</small></div>
@@ -39,12 +40,13 @@ const veg = item.veg === true ? 'Vegetariano' : item.veg === 'anche' ? 'Anche ve
     {gou?.href && <p class="mix">Assortimento misto, oppure <a href={u(gou.href)}>scegli i gusti</a></p>}
     {item.comp && <p class="mix">Il nostro classico, oppure <a href={u('/panettone-gastronomico/')}>scegli i gusti</a></p>}
     {gou && <Pani g={gou} compatto />}
+    {va && <Pani g={va} nomi />}
     <div class="fondo">
     <button type="button" class="det-btn" data-det aria-haspopup="dialog" aria-label={`Dettagli: ${item.n}`}>Dettagli</button>
     {/* contenuto della finestra (DettaglioProdotto.astro): descrizione intera, allergeni, ricetta */}
     <div class="det" hidden>
       {veg && <p><span class="badge badge-veg">{veg}</span></p>}
-      {item.desc && <p>{item.desc}</p>}
+      {va ? va.voci.map((v, k) => <p data-variante={v.k} hidden={k > 0}>{v.desc}</p>) : item.desc && <p>{item.desc}</p>}
       <h3>Allergeni</h3>
       {(item.all ?? []).length ? <p class="tag">{item.all.map((a) => <span class="badge">{a[0].toUpperCase() + a.slice(1)}</span>)}</p> : <p>Senza allergeni principali</p>}
       {ric && <p><a href={u(`/ricette/${ric.slug}/`)}>Storia e ricetta</a></p>}

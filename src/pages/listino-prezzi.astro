@@ -38,7 +38,7 @@ const veg = (v) => (v === true ? 'Vegetariano' : v === 'anche' ? 'Anche vegetari
                     {g.items.map((i) => (
                       <li>
                         <span class="n">
-                          {i.n}
+                          {i.n}{i.var && `, al ${i.var.base.toLowerCase()} o ${i.var.voci.map((v) => v.n).join(' o ')}`}
                           {veg(i.veg) && <span class="badge badge-veg">{veg(i.veg)}</span>}
                           <span class="al">{i.all && i.all.length ? `Allergeni: ${i.all.join(', ')}` : 'Senza allergeni principali'}</span>
                         </span>

@@ -6,7 +6,7 @@
 // - [data-carrello]: pannello "Il tuo preventivo" (desktop, nelle pagine negozio)
 // - pulsanti "Il tuo preventivo": numerino; barra mobile: totale
 import { u, CARRELLO } from '../lib/site.js';
-const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti, v: CARRELLO.varianti.map((x) => [x.id, x.n, x.p, x.ord]), pan: { n: CARRELLO.pan.item.n, p: CARRELLO.pan.item.p, o: CARRELLO.pan.ord, g: CARRELLO.pan.gusti.map((g) => g.t.toLowerCase()) } });
+const dati = JSON.stringify({ p: CARRELLO.p.map((x) => [x.n, x.p, x.u, x.step, x.nota ?? '']), m: CARRELLO.m.map((x) => [x.id, x.n, x.p, x.tipo]), g: CARRELLO.conGusti, v: CARRELLO.varianti.map((x) => [x.id, x.n, x.p, x.ord, ...(x.u ? [x.u, x.step, x.nota] : [])]), pan: { n: CARRELLO.pan.item.n, p: CARRELLO.pan.item.p, o: CARRELLO.pan.ord, g: CARRELLO.pan.gusti.map((g) => g.t.toLowerCase()) } });
 const tr = CARRELLO.tramezzini;
 ---
 <script type="application/json" id="gl-carrello" data-prev={u('/preventivo/')} set:html={dati} />
@@ -36,12 +36,12 @@ const tr = CARRELLO.tramezzini;
   import { spruzzo, rimbalzo, vola } from '../lib/volo';
   type Stato = { qty: Record<string, number>; mq: Record<string, number>; nPers: number; F: Record<string, unknown> };
   const C = JSON.parse(document.getElementById('gl-carrello')!.textContent!) as {
-    p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[]; v: [number, string, number, number][];
+    p: [string, number, string, number, string][]; m: [string, string, number, string][]; g: string[]; v: [number, string, number, number, string?, number?, string?][];
     pan: { n: string; p: number; o: number; g: string[] };
   };
   // bottoncini gourmet con il pane scelto: prodotti a sé, elencati accanto agli altri bottoncini
   const ORD: Record<string, number> = {};
-  C.v.forEach(([id, n, p, ord]) => { C.p[id] = [n, p, 'pz', 1, '']; ORD[id] = ord; });
+  C.v.forEach(([id, n, p, ord, un = 'pz', step = 1, nota = '']) => { C.p[id] = [n, p, un, step, nota]; ORD[id] = ord; }); // e varianti (tiramisù all'orzo), con la loro unità
   // panettone gastronomico: una voce per ogni combinazione dei tre strati, id 3000 + alto × 100 + centro × 10 + basso (come nel preventivo)
   C.pan.g.forEach((x, a) => C.pan.g.forEach((y, b) => C.pan.g.forEach((z, c) => {
     const id = 3000 + a * 100 + b * 10 + c;

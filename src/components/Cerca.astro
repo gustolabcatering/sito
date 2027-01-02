@@ -28,7 +28,7 @@
   type Voce = { nome: string; testo: string; el: HTMLElement; gruppo?: string };
   const prodotti: Voce[] = [...document.querySelectorAll<HTMLElement>('.reparto .pcard')].map((el) => {
     const nome = el.querySelector('.body > h3')!.textContent!, g = el.closest<HTMLElement>('.gruppo')!, r = el.closest<HTMLElement>('.reparto')!;
-    return { nome, el, gruppo: r.getAttribute('aria-label')!, testo: `${nome} ${g.dataset.sotto ?? r.getAttribute('aria-label')}` };
+    return { nome, el, gruppo: r.getAttribute('aria-label')!, testo: `${nome} ${g.dataset.sotto ?? r.getAttribute('aria-label')} ${el.dataset.varianti ?? ''}` };
   });
   // sezioni: categorie e sottocategorie; per i menu basta il gruppo in pagina
   const sezioni = [...document.querySelectorAll<HTMLElement>('.reparto')].flatMap((r) => {

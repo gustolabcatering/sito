@@ -4,11 +4,12 @@
 import '../styles/pani.css';
 import { PANI } from '../lib/site.js';
 import { COLORE_PANE } from '../data/gourmet.js';
-const { g, compatto = false } = Astro.props;
+// nomi: varianti con il nome scritto accanto al pallino, quando la foto non cambia (tiramisù: caffè o orzo)
+const { g, compatto = false, nomi = false } = Astro.props;
 const lista = g.pani ?? PANI, colori = g.colori ?? COLORE_PANE;
 ---
-<div class:list={['pani', { compatto }]} role="group" aria-label={`Scegli il pane: ${g.n}`}>
-  <p>{compatto ? <>Pane: <b class="pane-nome">{lista.find((p) => p.k === g.pane).t}</b></> : 'Scegli il pane'}</p>
+<div class:list={['pani', { compatto, nomi }]} role="group" aria-label={`Scegli ${nomi ? 'la variante' : 'il pane'}: ${g.n}`}>
+  <p>{compatto ? <>Pane: <b class="pane-nome">{lista.find((p) => p.k === g.pane).t}</b></> : nomi ? 'Scegli la variante' : 'Scegli il pane'}</p>
   <div>
     {lista.map((p) => (
       <button type="button" data-pane={p.k} data-id={g.ids[p.k]} data-nome={p.t} aria-pressed={p.k === g.pane ? 'true' : 'false'} aria-label={compatto ? `Pane ${p.d}` : undefined} title={compatto ? p.t : undefined}><i style={`--p:${colori[p.k]}`}></i>{!compatto && p.t}</button>
